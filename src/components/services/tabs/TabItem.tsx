@@ -377,7 +377,13 @@ class TabItem extends Component<IProps, IState> {
           'has-custom-icon': service.hasCustomIcon,
           'is-disabled': !service.isEnabled,
           'is-label-enabled': showServiceNameSetting,
+          'is-grouped': Boolean(groupOutlineColor),
         })}
+        style={
+          groupOutlineColor
+            ? { borderLeft: `3px solid ${groupOutlineColor}` }
+            : undefined
+        }
         onClick={clickHandler}
         onKeyDown={noop}
         role="presentation"
@@ -391,18 +397,7 @@ class TabItem extends Component<IProps, IState> {
             : cmdOrCtrlShortcutKey(false),
         })}`}
       >
-        <ServiceIcon
-          service={service}
-          imageClassName="tab-item__icon"
-          style={
-            groupOutlineColor
-              ? {
-                  boxShadow: `0 0 0 2px ${groupOutlineColor}`,
-                  borderRadius: '4px',
-                }
-              : undefined
-          }
-        />
+        <ServiceIcon service={service} imageClassName="tab-item__icon" />
         {showServiceNameSetting && (
           <span className="tab-item__label">{service.name}</span>
         )}
