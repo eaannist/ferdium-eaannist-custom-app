@@ -64,6 +64,18 @@ const messages = defineMessages({
     id: 'settings.service.form.icon',
     defaultMessage: 'Custom icon',
   },
+  iconHue: {
+    id: 'settings.service.form.iconHue',
+    defaultMessage: 'Icon hue',
+  },
+  iconSaturation: {
+    id: 'settings.service.form.iconSaturation',
+    defaultMessage: 'Icon saturation',
+  },
+  iconLetters: {
+    id: 'settings.service.form.iconLetters',
+    defaultMessage: 'Icon letters',
+  },
   enableDarkMode: {
     id: 'settings.service.form.enableDarkMode',
     defaultMessage: 'Enable Dark Mode',
@@ -149,6 +161,16 @@ class EditServiceScreen extends Component<IProps> {
     delete data.darkReaderBrightness;
     // eslint-disable-next-line no-param-reassign
     delete data.darkReaderSepia;
+
+    // eslint-disable-next-line no-param-reassign
+    data.iconHue = Number(data.iconHue);
+    // eslint-disable-next-line no-param-reassign
+    data.iconSaturation = Number(data.iconSaturation);
+    // eslint-disable-next-line no-param-reassign
+    data.iconLetters =
+      typeof data.iconLetters === 'string'
+        ? data.iconLetters.trim().slice(0, 2)
+        : DEFAULT_SERVICE_SETTINGS.iconLetters;
 
     const serviceData = data;
     serviceData.isMuted = !serviceData.isMuted;
@@ -258,6 +280,30 @@ class EditServiceScreen extends Component<IProps> {
           label: intl.formatMessage(messages.icon),
           value: service?.hasCustomUploadedIcon ? service.icon : null,
           type: 'file',
+        },
+        iconHue: {
+          label: intl.formatMessage(messages.iconHue),
+          value: ifUndefined<number>(
+            service?.iconHue,
+            DEFAULT_SERVICE_SETTINGS.iconHue,
+          ),
+          default: DEFAULT_SERVICE_SETTINGS.iconHue,
+        },
+        iconSaturation: {
+          label: intl.formatMessage(messages.iconSaturation),
+          value: ifUndefined<number>(
+            service?.iconSaturation,
+            DEFAULT_SERVICE_SETTINGS.iconSaturation,
+          ),
+          default: DEFAULT_SERVICE_SETTINGS.iconSaturation,
+        },
+        iconLetters: {
+          label: intl.formatMessage(messages.iconLetters),
+          value: ifUndefined<string>(
+            service?.iconLetters,
+            DEFAULT_SERVICE_SETTINGS.iconLetters,
+          ),
+          default: DEFAULT_SERVICE_SETTINGS.iconLetters,
         },
         isDarkModeEnabled: {
           label: intl.formatMessage(messages.enableDarkMode),

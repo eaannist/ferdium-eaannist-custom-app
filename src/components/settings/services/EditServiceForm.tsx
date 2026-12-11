@@ -10,6 +10,7 @@ import {
 } from 'react-intl';
 import { Link } from 'react-router-dom';
 import { isMac } from '../../../environment';
+import { DEFAULT_SERVICE_SETTINGS } from '../../../config';
 import { normalizedUrl } from '../../../helpers/url-helpers';
 import globalMessages from '../../../i18n/globalMessages';
 import type Form from '../../../lib/Form';
@@ -24,6 +25,7 @@ import { H3 } from '../../ui/headline';
 import Icon from '../../ui/icon';
 import ImageUpload from '../../ui/imageUpload';
 import Input from '../../ui/input/index';
+import ServiceIcon from '../../ui/ServiceIcon';
 import Toggle from '../../ui/toggle';
 
 const messages = defineMessages({
@@ -155,6 +157,14 @@ const messages = defineMessages({
     id: 'settings.service.form.maxFileSizeError',
     defaultMessage: 'The file you are trying to submit is too large.',
   },
+  iconTintReset: {
+    id: 'settings.service.form.iconTintReset',
+    defaultMessage: 'Reset icon tint and letters',
+  },
+  iconPreview: {
+    id: 'settings.service.form.iconPreview',
+    defaultMessage: 'Icon preview',
+  },
 });
 
 interface IProps extends WrappedComponentProps {
@@ -183,6 +193,14 @@ class EditServiceForm extends Component<IProps, IState> {
     this.state = {
       isValidatingCustomUrl: false,
     };
+  }
+
+  resetIconTint(): void {
+    const { form } = this.props;
+
+    form.$('iconHue').set(DEFAULT_SERVICE_SETTINGS.iconHue);
+    form.$('iconSaturation').set(DEFAULT_SERVICE_SETTINGS.iconSaturation);
+    form.$('iconLetters').set(DEFAULT_SERVICE_SETTINGS.iconLetters);
   }
 
   submit(e: FormEvent): void {
@@ -226,6 +244,7 @@ class EditServiceForm extends Component<IProps, IState> {
   render(): ReactElement {
     const {
       recipe,
+      service: serviceProp,
       service = {} as Service,
       action = '',
       form,
@@ -412,6 +431,23 @@ class EditServiceForm extends Component<IProps, IState> {
                 <div className="settings__settings-group">
                   <H3>{intl.formatMessage(messages.headlineAppearance)}</H3>
                   <Toggle {...form.$('useFavicon').bind()} />
+                  <Slider
+                    field={form.$('iconHue')}
+                    min={0}
+                    max={360}
+                  />
+                  <Slider
+                    field={form.$('iconSaturation')}
+                    min={0}
+                    max={200}
+                  />
+                  <Input {...form.$('iconLetters').bind()} maxLength={2} />
+                  <Button
+                    type="button"
+                    buttonType="secondary"
+                    label={intl.formatMessage(messages.iconTintReset)}
+                    onClick={() => this.resetIconTint()}
+                  />
                   <Toggle {...form.$('isDarkModeEnabled').bind()} />
                   {form.$('isDarkModeEnabled').value && (
                     <>
@@ -429,6 +465,17 @@ class EditServiceForm extends Component<IProps, IState> {
                 </div>
               </div>
               <div className="service-icon">
+                {serviceProp ? (
+                  <div className="settings__settings-group">
+                    <H3>{intl.formatMessage(messages.iconPreview)}</H3>
+                    <ServiceIcon
+                      service={serviceProp}
+                      iconHue={Number(form.$('iconHue').value)}
+                      iconSaturation={Number(form.$('iconSaturation').value)}
+                      iconLetters={String(form.$('iconLetters').value ?? '')}
+                    />
+                  </div>
+                ) : null}
                 <ImageUpload
                   field={form.$('customIcon')}
                   textDelete={intl.formatMessage(messages.iconDelete)}

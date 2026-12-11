@@ -1,12 +1,20 @@
 import classnames from 'classnames';
 import { observer } from 'mobx-react';
-import { Component, type ReactNode } from 'react';
+import { type CSSProperties, Component, type ReactNode } from 'react';
 import withStyles, { type WithStylesProps } from 'react-jss';
+import {
+  buildServiceIconImageFilter,
+  getServiceIconLettersOverlay,
+} from '../../helpers/serviceIconStyle';
 import type ServiceModel from '../../models/Service';
 
 const styles = theme => ({
   root: {
     height: 'auto',
+    position: 'relative',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   icon: {
     width: theme.serviceIcon.width,
@@ -17,8 +25,17 @@ const styles = theme => ({
     borderRadius: theme.serviceIcon.isCustom.borderRadius,
   },
   isDisabled: {
-    filter: 'grayscale(100%)',
     opacity: '.5',
+  },
+  letters: {
+    position: 'absolute',
+    color: '#ffffff',
+    fontWeight: 700,
+    fontSize: '0.55em',
+    lineHeight: 1,
+    textShadow: '0 0 3px rgba(0, 0, 0, 0.85)',
+    pointerEvents: 'none',
+    userSelect: 'none',
   },
 });
 
@@ -26,19 +43,42 @@ interface IProps extends WithStylesProps<typeof styles> {
   service: ServiceModel;
   className?: string;
   imageClassName?: string;
+  iconHue?: number;
+  iconSaturation?: number;
+  iconLetters?: string;
 }
 
-// TODO: [TS DEBT] Should this file be converted into the coding style similar to './toggle/index.tsx'?
 @observer
 class ServiceIcon extends Component<IProps> {
   render(): ReactNode {
-    const { classes, className = '', imageClassName = '', service } =
-      this.props;
+    const {
+      classes,
+      className = '',
+      imageClassName = '',
+      iconHue,
+      iconSaturation,
+      iconLetters,
+      service,
+    } = this.props;
+
+    const resolvedHue = iconHue ?? service.iconHue;
+    const resolvedSaturation = iconSaturation ?? service.iconSaturation;
+    const resolvedLetters = iconLetters ?? service.iconLetters;
+    const imageFilter = buildServiceIconImageFilter(
+      resolvedHue,
+      resolvedSaturation,
+      service.isEnabled,
+    );
+    const imageStyle: CSSProperties | undefined = imageFilter
+      ? { filter: imageFilter }
+      : undefined;
+    const letters = getServiceIconLettersOverlay(resolvedLetters);
 
     return (
       <div className={classnames([classes.root, className])}>
         <img
           src={service.icon}
+          style={imageStyle}
           className={classnames([
             classes.icon,
             imageClassName,
@@ -47,6 +87,7 @@ class ServiceIcon extends Component<IProps> {
           ])}
           alt=""
         />
+        {letters ? <span className={classes.letters}>{letters}</span> : null}
       </div>
     );
   }

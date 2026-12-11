@@ -9,6 +9,8 @@ interface IProps {
   showLabel?: boolean;
   disabled?: boolean;
   type?: 'range' | 'number';
+  min?: number;
+  max?: number;
   onSliderChange?: (e: ChangeEvent) => void;
 }
 
@@ -28,6 +30,8 @@ class Slider extends Component<IProps> {
       showLabel = true,
       disabled = false,
       type = 'range',
+      min = 1,
+      max = 100,
     } = this.props;
 
     if (field.value === '' && field.default !== '') {
@@ -49,8 +53,8 @@ class Slider extends Component<IProps> {
             id={field.id}
             name={field.name}
             value={field.value}
-            min="1"
-            max="100"
+            min={min}
+            max={max}
             onChange={e => (disabled ? null : this.onChange(e))}
           />
         </div>
