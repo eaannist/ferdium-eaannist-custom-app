@@ -1,7 +1,7 @@
 import { ipcRenderer } from 'electron';
+import { runInAction } from 'mobx';
 import { inject, observer } from 'mobx-react';
 import { Component, type ReactElement } from 'react';
-import { runInAction } from 'mobx';
 import type { StoresProps } from '../../@types/ferdium-components.types';
 import UserDataPanel from '../../components/settings/userData/UserDataPanel';
 import ErrorBoundary from '../../components/util/ErrorBoundary';
@@ -31,7 +31,7 @@ class UserDataScreen extends Component<IProps, IState> {
             state.canImportFromFerdium;
         });
       })
-      .catch(() => undefined);
+      .catch(() => {});
   }
 
   importSessions = async (): Promise<void> => {

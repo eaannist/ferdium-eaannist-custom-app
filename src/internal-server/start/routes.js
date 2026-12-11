@@ -65,7 +65,6 @@ Route.get('health', ({ response }) =>
 // API is grouped under '/v1/' route
 Route.group(() => {
   // User authentication
-  Route.post('auth/signup', 'UserController.signup');
   Route.post('auth/login', 'UserController.login');
 
   // User info
@@ -96,10 +95,6 @@ Route.group(() => {
   .middleware(RequireTokenInQS);
 
 Route.group(() => {
-  // Franz account import
-  Route.post('import', 'UserController.import');
-  Route.get('import', ({ view }) => view.render('import'));
-
   // Account transfer
   Route.get('export', 'UserController.export');
   Route.post('transfer', 'UserController.importFerdium');

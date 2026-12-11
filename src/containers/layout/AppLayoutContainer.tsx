@@ -103,7 +103,7 @@ class AppLayoutContainer extends Component<IProps> {
         reload={reload}
         openSettings={openSettings}
         update={updateService}
-        userHasCompletedSignup={user.hasCompletedSignup}
+        userHasCompletedSignup={false}
         isSpellcheckerEnabled={settings.app.enableSpellchecking}
       />
     );

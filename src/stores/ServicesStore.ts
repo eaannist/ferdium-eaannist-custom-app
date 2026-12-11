@@ -1718,7 +1718,7 @@ export default class ServicesStore extends TypedStore {
   _checkForActiveService() {
     if (
       !this.stores.router.location ||
-      this.stores.router.location.pathname.includes('auth/signup')
+      this.stores.router.location.pathname.includes('/setup/local-profile')
     ) {
       return;
     }

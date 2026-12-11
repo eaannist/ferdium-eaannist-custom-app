@@ -15,25 +15,6 @@ export default class UserApi {
     return this.server.login(email, hash(password));
   }
 
-  logout() {
-    return this;
-  }
-
-  signup(data: { password: BinaryLike }) {
-    Object.assign(data, {
-      password: hash(data.password),
-    });
-    return this.server.signup(data);
-  }
-
-  password(email: string) {
-    return this.server.retrievePassword(email);
-  }
-
-  invite(data: any) {
-    return this.server.inviteUser(data);
-  }
-
   getInfo() {
     return this.server.userInfo();
   }
@@ -50,9 +31,5 @@ export default class UserApi {
     }
 
     return this.server.updateUserInfo(userData);
-  }
-
-  delete() {
-    return this.server.deleteAccount();
   }
 }

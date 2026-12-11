@@ -81,63 +81,6 @@ export default class ServerApi {
     }
   }
 
-  async signup(data: any) {
-    const request = await sendAuthRequest(
-      `${apiBase()}/auth/signup`,
-      {
-        method: 'POST',
-        body: JSON.stringify(data),
-      },
-      false,
-    );
-    try {
-      const responseJson = await request.json();
-
-      if (!request.ok) {
-        throw responseJson;
-      }
-
-      debug('ServerApi::signup resolves', responseJson);
-      return responseJson.token;
-    } catch (error) {
-      debug('ServerApi::signup ERROR:', error);
-      throw error;
-    }
-  }
-
-  async inviteUser(data: any) {
-    const request = await sendAuthRequest(`${apiBase()}/invite`, {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-    if (!request.ok) {
-      throw new Error(request.statusText);
-    }
-
-    debug('ServerApi::inviteUser');
-    return true;
-  }
-
-  async retrievePassword(email: string) {
-    const request = await sendAuthRequest(
-      `${apiBase()}/auth/password`,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          email,
-        }),
-      },
-      false,
-    );
-    if (!request.ok) {
-      throw new Error(request.statusText);
-    }
-    const r = await request.json();
-
-    debug('ServerApi::retrievePassword');
-    return r;
-  }
-
   async userInfo() {
     if (apiBase() === SERVER_NOT_LOADED) {
       throw new Error('Server not loaded');
@@ -186,19 +129,6 @@ export default class ServerApi {
     });
     debug('ServerApi::updateUserInfo resolves', user);
     return user;
-  }
-
-  async deleteAccount() {
-    const request = await sendAuthRequest(`${apiBase()}/me`, {
-      method: 'DELETE',
-    });
-    if (!request.ok) {
-      throw new Error(request.statusText);
-    }
-    const data = await request.json();
-
-    debug('ServerApi::deleteAccount resolves', data);
-    return data;
   }
 
   // Services

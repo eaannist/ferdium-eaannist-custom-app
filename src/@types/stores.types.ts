@@ -4,8 +4,6 @@ import type Service from '../models/Service';
 import type User from '../models/User';
 import type CachedRequest from '../stores/lib/CachedRequest';
 import type Reaction from '../stores/lib/Reaction';
-import type Request from '../stores/lib/Request';
-
 // TODO: This file will be removed in the future when all stores are
 // correctly typed and the use of these interfaces are obsolete.
 
@@ -287,48 +285,17 @@ interface UIStore extends TypedStore {
 }
 
 interface UserStore extends TypedStore {
-  BASE_ROUTE: '/auth';
-  CHANGE_SERVER_ROUTE: '/auth/server';
-  IMPORT_ROUTE: '/auth/signup/import';
-  INVITE_ROUTE: '/auth/signup/invite';
-  LOGIN_ROUTE: '/auth/login';
-  LOGOUT_ROUTE: '/auth/logout';
-  PASSWORD_ROUTE: '/auth/password';
-  SETUP_ROUTE: '/auth/signup/setup';
-  SIGNUP_ROUTE: '/auth/signup';
-  WELCOME_ROUTE: '/auth/welcome';
   LOCAL_PROFILE_ROUTE: string;
   canImportFromFerdium: boolean;
   localProfileReady: boolean;
-  accountType: () => void;
   authToken: () => void;
-  deleteAccountRequest: () => void;
-  getLegacyServicesRequest: () => void;
   getUserInfoRequest: CachedRequest;
-  hasCompletedSignup: () => void;
   id: () => void;
-  importLegacyServices: () => Promise<void>;
-  inviteRequest: () => void;
-  isImportLegacyServicesCompleted: boolean;
-  isImportLegacyServicesExecuting: boolean;
-  isLoggingOut: () => void;
   loginRequest: () => void;
-  logoutReason: () => void;
-  logoutReasonTypes: { SERVER: 'SERVER' };
-  passwordRequest: Request;
-  retrievePassword: Promise<void>;
-  signupRequest: () => void;
   updateUserInfoRequest: () => void;
   userData: () => void;
   _requireAuthenticatedUser: () => void;
-  _importLegacyServices: () => void;
-  _retrievePassword: () => void;
-  changeServerRoute: () => void;
   data: User;
   isLoggedIn: boolean;
   isTokenExpired: boolean;
-  loginRoute: string;
-  passwordRoute: string;
-  signupRoute: string;
-  team: () => void;
 }
