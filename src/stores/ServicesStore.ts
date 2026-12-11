@@ -76,6 +76,13 @@ export default class ServicesStore extends TypedStore {
 
   private hiddenWindowResumeServiceIds: string[] = [];
 
+  private notificationPollTurnServiceId: string | null = null;
+
+  private notificationPollGraceTimeout: ReturnType<typeof setTimeout> | null =
+    null;
+
+  private notificationPollRoundRobinIndex = 0;
+
   constructor(stores: Stores, api: ApiInterface, actions: Actions) {
     super(stores, api, actions);
 
@@ -244,6 +251,17 @@ export default class ServicesStore extends TypedStore {
         this._shareSettingsWithServiceProcess();
       },
     );
+
+    reaction(
+      () => this.stores.settings.all.app.notificationPollEnabled,
+      enabled => {
+        if (enabled) {
+          this._maybeStartNotificationPoll();
+        } else {
+          this._cancelNotificationPollTurn();
+        }
+      },
+    );
   }
 
   initialize() {
@@ -255,10 +273,13 @@ export default class ServicesStore extends TypedStore {
 
     // Check services to become hibernated
     this.serviceMaintenanceTick();
+    setTimeout(() => this._maybeStartNotificationPoll(), 0);
   }
 
   teardown() {
     super.teardown();
+
+    this._cancelNotificationPollTurn();
 
     ipcRenderer.off('toggle-to-talk', this.toggleToTalkCallback);
     ipcRenderer.off('service-host-hidden', this.serviceHostHiddenCallback);
@@ -321,6 +342,8 @@ export default class ServicesStore extends TypedStore {
         service.lostRecipeReloadAttempt = 0;
       }
     }
+
+    this._maybeStartNotificationPoll();
   }
 
   // Computed props
@@ -656,6 +679,10 @@ export default class ServicesStore extends TypedStore {
   }
 
   @action _setActive({ serviceId, keepActiveRoute = null }) {
+    if (this.notificationPollTurnServiceId === serviceId) {
+      this._cancelNotificationPollTurn();
+    }
+
     if (!keepActiveRoute) this.stores.router.push('/');
     const service = this.one(serviceId);
     const wasActive = service.isActive;
@@ -734,6 +761,9 @@ export default class ServicesStore extends TypedStore {
     const service = this.one(serviceId);
     if (service) {
       service.webview = webview;
+      service.onMainFrameStopLoading = () => {
+        this._onNotificationPollDidStopLoading(serviceId);
+      };
 
       if (!service.isAttached) {
         debug('Webview is not attached, initializing');
@@ -750,6 +780,8 @@ export default class ServicesStore extends TypedStore {
 
   @action _detachService({ service }) {
     service.userAgentModel.setWebviewReference(null);
+    // eslint-disable-next-line no-param-reassign
+    service.onMainFrameStopLoading = null;
     // eslint-disable-next-line no-param-reassign
     service.webview = null;
     // eslint-disable-next-line no-param-reassign
@@ -1181,6 +1213,8 @@ export default class ServicesStore extends TypedStore {
       return;
     }
 
+    this._cancelNotificationPollTurn();
+
     const threshold = ms(`${this.stores.settings.all.app.idleUnloadSeconds}s`);
     const now = Date.now();
     const resumeIds: string[] = [];
@@ -1197,6 +1231,7 @@ export default class ServicesStore extends TypedStore {
 
     this.hiddenWindowResumeServiceIds = resumeIds;
     this.hiddenWindowSuspended = true;
+    this._maybeStartNotificationPoll();
   }
 
   @action _resumeAfterShown() {
@@ -1210,6 +1245,107 @@ export default class ServicesStore extends TypedStore {
 
     this.hiddenWindowResumeServiceIds = [];
     this.hiddenWindowSuspended = false;
+    this._maybeStartNotificationPoll();
+  }
+
+  _isNotificationPollEligible(service: Service): boolean {
+    return (
+      service.isEnabled &&
+      service.isNotificationEnabled &&
+      service.isHibernating
+    );
+  }
+
+  _pickNextNotificationPollServiceId(): string | null {
+    const { enabled } = this;
+    if (enabled.length === 0) {
+      return null;
+    }
+
+    const start = this.notificationPollRoundRobinIndex;
+    for (let i = 0; i < enabled.length; i += 1) {
+      const index = (start + i) % enabled.length;
+      const service = enabled[index];
+      if (service && this._isNotificationPollEligible(service)) {
+        this.notificationPollRoundRobinIndex = (index + 1) % enabled.length;
+        return service.id;
+      }
+    }
+
+    return null;
+  }
+
+  @action _maybeStartNotificationPoll() {
+    if (!this.stores.settings.all.app.notificationPollEnabled) {
+      return;
+    }
+    if (this.notificationPollTurnServiceId) {
+      return;
+    }
+
+    const serviceId = this._pickNextNotificationPollServiceId();
+    if (!serviceId) {
+      return;
+    }
+
+    this.notificationPollTurnServiceId = serviceId;
+    this._awake({ serviceId });
+  }
+
+  @action _onNotificationPollDidStopLoading(serviceId: string) {
+    if (serviceId !== this.notificationPollTurnServiceId) {
+      return;
+    }
+
+    if (this.notificationPollGraceTimeout) {
+      clearTimeout(this.notificationPollGraceTimeout);
+    }
+
+    const graceMs = ms(
+      `${this.stores.settings.all.app.notificationPollGraceSeconds}s`,
+    );
+    this.notificationPollGraceTimeout = setTimeout(() => {
+      this.notificationPollGraceTimeout = null;
+      this._endNotificationPollTurn();
+    }, graceMs);
+  }
+
+  @action _cancelNotificationPollTurn() {
+    if (this.notificationPollGraceTimeout) {
+      clearTimeout(this.notificationPollGraceTimeout);
+      this.notificationPollGraceTimeout = null;
+    }
+
+    const turnId = this.notificationPollTurnServiceId;
+    if (turnId) {
+      this._stopRecipePolling(turnId);
+    }
+    this.notificationPollTurnServiceId = null;
+  }
+
+  @action _endNotificationPollTurn() {
+    const turnId = this.notificationPollTurnServiceId;
+    if (!turnId) {
+      return;
+    }
+
+    if (this.notificationPollGraceTimeout) {
+      clearTimeout(this.notificationPollGraceTimeout);
+      this.notificationPollGraceTimeout = null;
+    }
+
+    this.notificationPollTurnServiceId = null;
+    this._stopRecipePolling(turnId);
+    this._hibernate({ serviceId: turnId });
+    this._maybeStartNotificationPoll();
+  }
+
+  _stopRecipePolling(serviceId: string) {
+    const service = this.one(serviceId);
+    if (service?.timer) {
+      clearTimeout(service.timer);
+      service.timer = null;
+    }
   }
 
   @action _awake({ serviceId }: { serviceId: string }) {
@@ -1436,9 +1572,7 @@ export default class ServicesStore extends TypedStore {
     const delay = ms('2s');
 
     if (service) {
-      if (service.timer !== null) {
-        clearTimeout(service.timer);
-      }
+      this._stopRecipePolling(serviceId);
 
       const loop = () => {
         if (!service.webview) return;

@@ -54,6 +54,8 @@ export default class Service {
 
   timer: NodeJS.Timeout | null = null;
 
+  onMainFrameStopLoading: (() => void) | null = null;
+
   events = {};
 
   @observable isAttached: boolean = false;
@@ -634,6 +636,7 @@ export default class Service {
       debug('Did stop load', this.name, event);
 
       this._didStopLoading();
+      this.onMainFrameStopLoading?.();
     });
 
     this.webview.addEventListener('did-frame-finish-load', event => {
