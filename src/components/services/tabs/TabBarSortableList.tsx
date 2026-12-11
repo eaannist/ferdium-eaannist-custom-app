@@ -21,8 +21,6 @@ interface IProps {
   clearCache: (args: { serviceId: string }) => void;
   disableService: (args: { serviceId: string }) => void;
   enableService: (args: { serviceId: string }) => void;
-  hibernateService: (args: { serviceId: string }) => void;
-  wakeUpService: (args: { serviceId: string }) => void;
 }
 
 @observer
@@ -39,8 +37,6 @@ class TabBarSortableList extends Component<IProps> {
       clearCache,
       disableService,
       enableService,
-      hibernateService,
-      wakeUpService,
       openSettings,
       showMessageBadgeWhenMutedSetting,
       showServiceNameSetting,
@@ -79,8 +75,6 @@ class TabBarSortableList extends Component<IProps> {
             clearCache={() => clearCache({ serviceId: service.id })}
             disableService={() => disableService({ serviceId: service.id })}
             enableService={() => enableService({ serviceId: service.id })}
-            hibernateService={() => hibernateService({ serviceId: service.id })}
-            wakeUpService={() => wakeUpService({ serviceId: service.id })}
             openSettings={openSettings}
             showMessageBadgeWhenMutedSetting={showMessageBadgeWhenMutedSetting}
             showMessageBadgesEvenWhenMuted={showMessageBadgesEvenWhenMuted}

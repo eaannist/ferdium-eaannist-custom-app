@@ -32,14 +32,6 @@ const messages = defineMessages({
     id: 'settings.service.form.enableService',
     defaultMessage: 'Enable service',
   },
-  enableHibernation: {
-    id: 'settings.service.form.enableHibernation',
-    defaultMessage: 'Enable hibernation',
-  },
-  enableWakeUp: {
-    id: 'settings.service.form.enableWakeUp',
-    defaultMessage: 'Enable wake up',
-  },
   enableNotification: {
     id: 'settings.service.form.enableNotification',
     defaultMessage: 'Enable notifications',
@@ -206,24 +198,6 @@ class EditServiceScreen extends Component<IProps> {
             DEFAULT_SERVICE_SETTINGS.isEnabled,
           ),
           default: DEFAULT_SERVICE_SETTINGS.isEnabled,
-          type: 'checkbox',
-        },
-        isHibernationEnabled: {
-          label: intl.formatMessage(messages.enableHibernation),
-          value: ifUndefined<boolean>(
-            service?.isHibernationEnabled,
-            DEFAULT_SERVICE_SETTINGS.isHibernationEnabled,
-          ),
-          default: DEFAULT_SERVICE_SETTINGS.isHibernationEnabled,
-          type: 'checkbox',
-        },
-        isWakeUpEnabled: {
-          label: intl.formatMessage(messages.enableWakeUp),
-          value: ifUndefined<boolean>(
-            service?.isWakeUpEnabled,
-            DEFAULT_SERVICE_SETTINGS.isWakeUpEnabled,
-          ),
-          default: DEFAULT_SERVICE_SETTINGS.isWakeUpEnabled,
           type: 'checkbox',
         },
         isNotificationEnabled: {

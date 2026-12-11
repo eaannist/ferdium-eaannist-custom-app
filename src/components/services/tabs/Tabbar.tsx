@@ -21,8 +21,6 @@ interface IProps {
   toggleDarkMode: (args: { serviceId: string }) => void;
   deleteService: (args: { serviceId: string }) => void;
   clearCache: (args: { serviceId: string }) => void;
-  hibernateService: (args: { serviceId: string }) => void;
-  wakeUpService: (args: { serviceId: string }) => void;
   updateService: (args: {
     serviceId: string;
     serviceData: { isEnabled: boolean; isMediaPlaying: boolean };
@@ -64,18 +62,6 @@ class TabBar extends Component<IProps> {
     this.toggleService({ serviceId, isEnabled: true });
   }
 
-  hibernateService({ serviceId }) {
-    if (serviceId) {
-      this.props.hibernateService({ serviceId });
-    }
-  }
-
-  wakeUpService({ serviceId }) {
-    if (serviceId) {
-      this.props.wakeUpService({ serviceId });
-    }
-  }
-
   render() {
     const {
       services,
@@ -113,8 +99,6 @@ class TabBar extends Component<IProps> {
           clearCache={clearCache}
           disableService={args => this.disableService(args)}
           enableService={args => this.enableService(args)}
-          hibernateService={args => this.hibernateService(args)}
-          wakeUpService={args => this.wakeUpService(args)}
           openSettings={openSettings}
           distance={20}
           axis={axis}

@@ -107,8 +107,6 @@ interface IProps extends WrappedComponentProps {
   toggleDarkMode: (args: { serviceId: string }) => void;
   deleteService: (args: { serviceId: string }) => void;
   clearCache: (args: { serviceId: string }) => void;
-  hibernateService: (args: { serviceId: string }) => void;
-  wakeUpService: (args: { serviceId: string }) => void;
   updateService: (args: {
     serviceId: string;
     serviceData: { isEnabled: boolean; isMediaPlaying: boolean };
@@ -214,8 +212,6 @@ class Sidebar extends Component<IProps, IState> {
           deleteService={this.props.deleteService}
           updateService={this.props.updateService}
           clearCache={this.props.clearCache}
-          hibernateService={this.props.hibernateService}
-          wakeUpService={this.props.wakeUpService}
         />
         {numberActiveButtons <= 1 || hideCollapseButton ? null : (
           <button

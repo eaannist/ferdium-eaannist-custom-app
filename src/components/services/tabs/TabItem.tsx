@@ -68,14 +68,6 @@ const messages = defineMessages({
     id: 'tabs.item.enableService',
     defaultMessage: 'Enable service',
   },
-  hibernateService: {
-    id: 'tabs.item.hibernateService',
-    defaultMessage: 'Hibernate service',
-  },
-  wakeUpService: {
-    id: 'tabs.item.wakeUpService',
-    defaultMessage: 'Wake up service',
-  },
   deleteService: {
     id: 'tabs.item.deleteService',
     defaultMessage: 'Delete service',
@@ -143,8 +135,6 @@ interface IProps extends WrappedComponentProps, WithStylesProps<typeof styles> {
   clearCache: () => void;
   disableService: () => void;
   enableService: () => void;
-  hibernateService: () => void;
-  wakeUpService: () => void;
 }
 
 interface IState {
@@ -268,8 +258,6 @@ class TabItem extends Component<IProps, IState> {
       clearCache,
       disableService,
       enableService,
-      hibernateService,
-      wakeUpService,
       openSettings,
       showMessageBadgeWhenMutedSetting,
       showServiceNameSetting,
@@ -331,17 +319,6 @@ class TabItem extends Component<IProps, IState> {
         ),
         click: () => (service.isEnabled ? disableService() : enableService()),
         accelerator: `${cmdOrCtrlShortcutKey()}+${shiftKey()}+S`,
-      },
-      {
-        label: intl.formatMessage(
-          service.isHibernating
-            ? messages.wakeUpService
-            : messages.hibernateService,
-        ),
-
-        click: () =>
-          service.isHibernating ? wakeUpService() : hibernateService(),
-        enabled: service.isEnabled && service.canHibernate,
       },
       {
         label: intl.formatMessage(globalMessages.clearCache),

@@ -44,8 +44,6 @@ class AppLayoutContainer extends Component<IProps> {
       deleteService,
       updateService,
       clearCache,
-      hibernate,
-      awake,
     } = this.props.actions.service;
 
     const { retryRequiredRequests } = this.props.actions.requests;
@@ -103,8 +101,6 @@ class AppLayoutContainer extends Component<IProps> {
         deleteService={deleteService}
         updateService={updateService}
         clearCache={clearCache}
-        hibernateService={hibernate}
-        wakeUpService={awake}
         toggleMuteApp={toggleMuteApp}
         toggleCollapseMenu={toggleCollapseMenu}
         toggleWorkspaceDrawer={

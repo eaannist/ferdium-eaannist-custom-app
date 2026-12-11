@@ -102,11 +102,6 @@ const messages = defineMessages({
     defaultMessage:
       'When disabled, all notification sounds and audio playback are muted',
   },
-  isHibernationEnabledInfo: {
-    id: 'settings.service.form.isHibernatedEnabledInfo',
-    defaultMessage:
-      'When enabled, a service will be shut down after a period of time to save system resources.',
-  },
   headlineNotifications: {
     id: 'settings.service.form.headlineNotifications',
     defaultMessage: 'Notifications',
@@ -407,11 +402,6 @@ class EditServiceForm extends Component<IProps, IState> {
                 <div className="settings__settings-group">
                   <H3>{intl.formatMessage(messages.headlineGeneral)}</H3>
                   <Toggle {...form.$('isEnabled').bind()} />
-                  <Toggle {...form.$('isHibernationEnabled').bind()} />
-                  <p className="settings__help indented__help">
-                    {intl.formatMessage(messages.isHibernationEnabledInfo)}
-                  </p>
-                  <Toggle {...form.$('isWakeUpEnabled').bind()} />
                   <Toggle {...form.$('trapLinkClicks').bind()} />
                   {/* TODO: Need to figure out how to effect this change without a reload of the recipe */}
                   <p className="settings__help indented__help">
