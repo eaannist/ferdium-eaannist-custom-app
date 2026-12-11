@@ -8,9 +8,9 @@ import {
   readJson,
   remove,
 } from 'fs-extra';
-import type Settings from './Settings';
 import { LOCAL_SERVER } from '../config';
 import { userDataPath } from '../environment-remote';
+import type Settings from './Settings';
 
 export type LocalProfileMode = 'import' | 'fresh' | 'existing';
 

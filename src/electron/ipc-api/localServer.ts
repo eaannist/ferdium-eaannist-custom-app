@@ -2,9 +2,9 @@ import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:net';
 import { type BrowserWindow, ipcMain } from 'electron';
 import { LOCAL_HOSTNAME, LOCAL_PORT } from '../../config';
-import { hasLocalProfileFlag } from '../localProfile';
 import { userDataPath } from '../../environment-remote';
 import { server } from '../../internal-server/start';
+import { hasLocalProfileFlag } from '../localProfile';
 
 const debug = require('../../preload-safe-debug')('Ferdium:LocalServer');
 

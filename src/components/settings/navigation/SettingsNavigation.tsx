@@ -51,6 +51,10 @@ const messages = defineMessages({
     id: 'settings.navigation.exitSession',
     defaultMessage: 'Exit session',
   },
+  userData: {
+    id: 'settings.navigation.userData',
+    defaultMessage: 'User data',
+  },
 });
 
 interface IProps extends Partial<StoresProps>, WrappedComponentProps {
@@ -166,6 +170,16 @@ class SettingsNavigation extends Component<IProps> {
                 stores!.app.updateStatusTypes.DOWNLOADED) && (
               <span className="update-available">•</span>
             )}
+        </NavLink>
+        <NavLink
+          to="/settings/user-data"
+          className={({ isActive }) =>
+            isActive
+              ? 'settings-navigation__link is-active'
+              : 'settings-navigation__link'
+          }
+        >
+          {intl.formatMessage(messages.userData)}
         </NavLink>
         <NavLink
           to="/settings/releasenotes"

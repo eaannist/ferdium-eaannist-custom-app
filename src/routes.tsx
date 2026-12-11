@@ -33,6 +33,7 @@ import ServiceGroupsScreen from './containers/settings/ServiceGroupsScreen';
 import ServicesScreen from './containers/settings/ServicesScreen';
 import SettingsWindow from './containers/settings/SettingsWindow';
 import SupportFerdiumScreen from './containers/settings/SupportScreen';
+import UserDataScreen from './containers/settings/UserDataScreen';
 import TeamScreen from './containers/settings/TeamScreen';
 import FirstLocalProfileScreen from './containers/setup/FirstLocalProfileScreen';
 import type { RealStores } from './stores';
@@ -175,6 +176,10 @@ class FerdiumRoutes extends Component<IProps> {
                 path="/settings/app"
                 // @ts-expect-error Fix me
                 element={<EditSettingsScreen {...this.props} />}
+              />
+              <Route
+                path="/settings/user-data"
+                element={<UserDataScreen {...this.props} />}
               />
               <Route
                 path="/settings/invite"
