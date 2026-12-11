@@ -23,7 +23,6 @@ interface IProps {
   reload: (args: { serviceId: string }) => void;
   toggleNotifications: (args: { serviceId: string }) => void;
   toggleAudio: (args: { serviceId: string }) => void;
-  toggleDarkMode: (args: { serviceId: string }) => void;
   deleteService: (args: { serviceId: string }) => void;
   clearCache: (args: { serviceId: string }) => void;
   updateService: (args: {
@@ -115,7 +114,6 @@ class TabBar extends Component<IProps> {
       reload,
       toggleNotifications,
       toggleAudio,
-      toggleDarkMode,
       deleteService,
       clearCache,
       useHorizontalStyle,
@@ -138,7 +136,6 @@ class TabBar extends Component<IProps> {
         reload={reload}
         toggleNotifications={toggleNotifications}
         toggleAudio={toggleAudio}
-        toggleDarkMode={toggleDarkMode}
         deleteService={deleteService}
         clearCache={clearCache}
         disableService={args => this.disableService(args)}

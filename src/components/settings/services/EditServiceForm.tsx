@@ -11,17 +11,14 @@ import {
 import { Link } from 'react-router-dom';
 import { DEFAULT_SERVICE_SETTINGS } from '../../../config';
 import { isMac } from '../../../environment';
-import {
-  buildServiceIconImageFilter,
-  getServiceIconLettersOverlay,
-} from '../../../helpers/serviceIconStyle';
+import { getFaviconUrl } from '../../../helpers/favicon-helpers';
+import { buildServiceIconImageFilter } from '../../../helpers/serviceIconStyle';
 import { normalizedUrl } from '../../../helpers/url-helpers';
 import globalMessages from '../../../i18n/globalMessages';
 import type Form from '../../../lib/Form';
 import type { IRecipe } from '../../../models/Recipe';
 import type Service from '../../../models/Service';
 import Select from '../../ui/Select';
-import ServiceIcon from '../../ui/ServiceIcon';
 import Slider from '../../ui/Slider';
 import TabItem from '../../ui/Tabs/TabItem';
 import Tabs from '../../ui/Tabs/Tabs';
@@ -187,34 +184,23 @@ class EditServiceForm extends Component<IProps, IState> {
 
     form.$('iconHue').set(DEFAULT_SERVICE_SETTINGS.iconHue);
     form.$('iconSaturation').set(DEFAULT_SERVICE_SETTINGS.iconSaturation);
-    form.$('iconLetters').set(DEFAULT_SERVICE_SETTINGS.iconLetters);
   }
 
   renderIconPreview(): ReactElement | null {
-    const { form, recipe, service: serviceProp } = this.props;
+    const { form, recipe, service } = this.props;
     const iconHue = Number(form.$('iconHue').value);
     const iconSaturation = Number(form.$('iconSaturation').value);
-    const iconLetters = String(form.$('iconLetters').value ?? '');
+    const useFavicon = Boolean(form.$('useFavicon').value);
     const imageFilter = buildServiceIconImageFilter(
       iconHue,
       iconSaturation,
       true,
     );
-    const letters = getServiceIconLettersOverlay(iconLetters);
+    const pageUrl = service?.url || recipe.serviceURL;
+    const iconSrc = useFavicon
+      ? getFaviconUrl(pageUrl)
+      : service?.iconUrl || recipe.defaultIcon;
 
-    if (serviceProp) {
-      return (
-        <ServiceIcon
-          service={serviceProp}
-          iconHue={iconHue}
-          iconSaturation={iconSaturation}
-          iconLetters={iconLetters}
-          className="service-form-icon-preview__icon"
-        />
-      );
-    }
-
-    const iconSrc = recipe.defaultIcon;
     if (!iconSrc) {
       return null;
     }
@@ -222,13 +208,11 @@ class EditServiceForm extends Component<IProps, IState> {
     return (
       <div className="service-form-icon-preview__icon">
         <img
+          key={iconSrc}
           src={iconSrc}
           alt=""
           style={imageFilter ? { filter: imageFilter } : undefined}
         />
-        {letters ? (
-          <span className="service-form-icon-preview__letters">{letters}</span>
-        ) : null}
       </div>
     );
   }
@@ -472,7 +456,6 @@ class EditServiceForm extends Component<IProps, IState> {
                       min={0}
                       max={200}
                     />
-                    <Input {...form.$('iconLetters').bind()} maxLength={2} />
                     <Select field={form.$('groupId')} />
                     <Button
                       type="button"
@@ -486,17 +469,6 @@ class EditServiceForm extends Component<IProps, IState> {
 
               <div className="settings__settings-group">
                 <H3>{intl.formatMessage(messages.headlineAppearance)}</H3>
-                <Toggle {...form.$('isDarkModeEnabled').bind()} />
-                {form.$('isDarkModeEnabled').value && (
-                  <>
-                    <H3>
-                      {intl.formatMessage(messages.headlineDarkReaderSettings)}
-                    </H3>
-                    <Slider field={form.$('darkReaderBrightness')} />
-                    <Slider field={form.$('darkReaderContrast')} />
-                    <Slider field={form.$('darkReaderSepia')} />
-                  </>
-                )}
                 <Toggle {...form.$('isProgressbarEnabled').bind()} />
               </div>
             </div>
@@ -558,18 +530,6 @@ class EditServiceForm extends Component<IProps, IState> {
           {action === 'edit' && (
             <>
               <div className="settings__open-recipe-file-container">
-                <Button
-                  buttonType="secondary"
-                  label={intl.formatMessage(messages.openDarkmodeCss)}
-                  className="settings__open-recipe-file-button"
-                  onClick={() => openRecipeFile('darkmode.css')}
-                />
-                <Button
-                  buttonType="secondary"
-                  label={intl.formatMessage(messages.openUserCss)}
-                  className="settings__open-recipe-file-button"
-                  onClick={() => openRecipeFile('user.css')}
-                />
                 <Button
                   buttonType="secondary"
                   label={intl.formatMessage(messages.openUserJs)}

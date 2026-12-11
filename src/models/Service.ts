@@ -38,12 +38,6 @@ const RETRYABLE_LOAD_ERRORS = new Set([
 // WebContents listeners belong to each webview, not to its shared session.
 const initializedWebContents = new WeakSet<WebContents>();
 
-interface DarkReaderInterface {
-  brightness: number;
-  contrast: number;
-  sepia: number;
-}
-
 // TODO: Shouldn't most of these values default to what's defined in DEFAULT_SERVICE_SETTINGS?
 export default class Service {
   id: string = '';
@@ -102,17 +96,8 @@ export default class Service {
 
   @observable hasCrashed: boolean = false;
 
-  @observable isDarkModeEnabled: boolean =
-    DEFAULT_SERVICE_SETTINGS.isDarkModeEnabled;
-
   @observable isProgressbarEnabled: boolean =
     DEFAULT_SERVICE_SETTINGS.isProgressbarEnabled;
-
-  @observable darkReaderSettings: DarkReaderInterface = {
-    brightness: 100,
-    contrast: 90,
-    sepia: 10,
-  };
 
   @observable spellcheckerLanguage: string | null = null;
 
@@ -174,8 +159,6 @@ export default class Service {
 
   @observable iconSaturation: number = DEFAULT_SERVICE_SETTINGS.iconSaturation;
 
-  @observable iconLetters: string = DEFAULT_SERVICE_SETTINGS.iconLetters;
-
   @observable groupId: string = DEFAULT_SERVICE_SETTINGS.groupId;
 
   @action _setAutoRun() {
@@ -217,7 +200,6 @@ export default class Service {
       data.iconSaturation,
       this.iconSaturation,
     );
-    this.iconLetters = ifUndefined<string>(data.iconLetters, this.iconLetters);
     this.groupId = ifUndefined<string>(data.groupId, this.groupId);
     this.order = ifUndefined<number>(data.order, this.order);
     this.isEnabled = ifUndefined<boolean>(data.isEnabled, this.isEnabled);
@@ -243,14 +225,6 @@ export default class Service {
       this.isIndirectMessageBadgeEnabled,
     );
     this.isMuted = ifUndefined<boolean>(data.isMuted, this.isMuted);
-    this.isDarkModeEnabled = ifUndefined<boolean>(
-      data.isDarkModeEnabled,
-      this.isDarkModeEnabled,
-    );
-    this.darkReaderSettings = ifUndefined<DarkReaderInterface>(
-      data.darkReaderSettings,
-      this.darkReaderSettings,
-    );
     this.isProgressbarEnabled = ifUndefined<boolean>(
       data.isProgressbarEnabled,
       this.isProgressbarEnabled,
@@ -396,9 +370,7 @@ export default class Service {
     return {
       id: this.id,
       spellcheckerLanguage: this.spellcheckerLanguage,
-      isDarkModeEnabled: this.isDarkModeEnabled,
       isProgressbarEnabled: this.isProgressbarEnabled,
-      darkReaderSettings: this.darkReaderSettings,
       team: this.team,
       url: this.url,
       hasCustomIcon: this.hasCustomIcon,

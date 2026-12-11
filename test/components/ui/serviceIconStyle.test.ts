@@ -1,7 +1,6 @@
 import {
   buildServiceIconHueSaturationFilter,
   buildServiceIconImageFilter,
-  getServiceIconLettersOverlay,
 } from '../../../src/helpers/serviceIconStyle';
 
 describe('serviceIconStyle', () => {
@@ -31,22 +30,6 @@ describe('serviceIconStyle', () => {
       expect(filter).toContain('hue-rotate(90deg)');
       expect(filter).toContain('saturate(80%)');
       expect(filter).toContain('grayscale(100%)');
-    });
-  });
-
-  describe('getServiceIconLettersOverlay', () => {
-    it('returns null for empty letters', () => {
-      expect(getServiceIconLettersOverlay('')).toBeNull();
-      expect(getServiceIconLettersOverlay('   ')).toBeNull();
-    });
-
-    it('returns one letter unchanged', () => {
-      expect(getServiceIconLettersOverlay('A')).toBe('A');
-    });
-
-    it('returns at most two letters', () => {
-      expect(getServiceIconLettersOverlay('AB')).toBe('AB');
-      expect(getServiceIconLettersOverlay('ABC')).toBe('AB');
     });
   });
 });

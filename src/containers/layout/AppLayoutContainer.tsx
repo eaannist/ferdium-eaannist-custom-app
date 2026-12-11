@@ -36,7 +36,6 @@ class AppLayoutContainer extends Component<IProps> {
       reload,
       toggleNotifications,
       toggleAudio,
-      toggleDarkMode,
       deleteService,
       updateService,
       clearCache,
@@ -81,7 +80,6 @@ class AppLayoutContainer extends Component<IProps> {
         reload={reload}
         toggleNotifications={toggleNotifications}
         toggleAudio={toggleAudio}
-        toggleDarkMode={toggleDarkMode}
         deleteService={deleteService}
         updateService={updateService}
         clearCache={clearCache}

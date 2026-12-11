@@ -139,7 +139,6 @@ export default class ServicesStore extends TypedStore {
       this._toggleNotifications.bind(this),
     );
     this.actions.service.toggleAudio.listen(this._toggleAudio.bind(this));
-    this.actions.service.toggleDarkMode.listen(this._toggleDarkMode.bind(this));
     this.actions.service.openDevTools.listen(this._openDevTools.bind(this));
     this.actions.service.openDevToolsForActiveService.listen(
       this._openDevToolsForActiveService.bind(this),
@@ -198,13 +197,6 @@ export default class ServicesStore extends TypedStore {
 
     reaction(
       () => this.stores.settings.app.adaptableDarkMode,
-      () => {
-        this._shareSettingsWithServiceProcess();
-      },
-    );
-
-    reaction(
-      () => this.stores.settings.app.universalDarkMode,
       () => {
         this._shareSettingsWithServiceProcess();
       },
@@ -463,11 +455,9 @@ export default class ServicesStore extends TypedStore {
       useFavicon: DEFAULT_SERVICE_SETTINGS.useFavicon,
       isMuted: DEFAULT_SERVICE_SETTINGS.isMuted,
       customIcon: DEFAULT_SERVICE_SETTINGS.customIcon,
-      isDarkModeEnabled: DEFAULT_SERVICE_SETTINGS.isDarkModeEnabled,
       isProgressbarEnabled: DEFAULT_SERVICE_SETTINGS.isProgressbarEnabled,
       iconHue: DEFAULT_SERVICE_SETTINGS.iconHue,
       iconSaturation: DEFAULT_SERVICE_SETTINGS.iconSaturation,
-      iconLetters: DEFAULT_SERVICE_SETTINGS.iconLetters,
       groupId: DEFAULT_SERVICE_SETTINGS.groupId,
       spellcheckerLanguage:
         SPELLCHECKER_LOCALES[this.stores.settings.app.spellcheckerLanguage],
@@ -1131,18 +1121,6 @@ export default class ServicesStore extends TypedStore {
       serviceId,
       serviceData: {
         isMuted: !service.isMuted,
-      },
-      redirect: false,
-    });
-  }
-
-  @action _toggleDarkMode({ serviceId }) {
-    const service = this.one(serviceId);
-
-    this.actions.service.updateService({
-      serviceId,
-      serviceData: {
-        isDarkModeEnabled: !service.isDarkModeEnabled,
       },
       redirect: false,
     });

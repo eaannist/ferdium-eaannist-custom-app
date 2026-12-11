@@ -2,10 +2,7 @@ import classnames from 'classnames';
 import { observer } from 'mobx-react';
 import { type CSSProperties, Component, type ReactNode } from 'react';
 import withStyles, { type WithStylesProps } from 'react-jss';
-import {
-  buildServiceIconImageFilter,
-  getServiceIconLettersOverlay,
-} from '../../helpers/serviceIconStyle';
+import { buildServiceIconImageFilter } from '../../helpers/serviceIconStyle';
 import type ServiceModel from '../../models/Service';
 
 const styles = theme => ({
@@ -45,7 +42,6 @@ interface IProps extends WithStylesProps<typeof styles> {
   imageClassName?: string;
   iconHue?: number;
   iconSaturation?: number;
-  iconLetters?: string;
   style?: CSSProperties;
 }
 
@@ -58,14 +54,12 @@ class ServiceIcon extends Component<IProps> {
       imageClassName = '',
       iconHue,
       iconSaturation,
-      iconLetters,
       style,
       service,
     } = this.props;
 
     const resolvedHue = iconHue ?? service.iconHue;
     const resolvedSaturation = iconSaturation ?? service.iconSaturation;
-    const resolvedLetters = iconLetters ?? service.iconLetters;
     const imageFilter = buildServiceIconImageFilter(
       resolvedHue,
       resolvedSaturation,
@@ -74,8 +68,6 @@ class ServiceIcon extends Component<IProps> {
     const imageStyle: CSSProperties | undefined = imageFilter
       ? { filter: imageFilter }
       : undefined;
-    const letters = getServiceIconLettersOverlay(resolvedLetters);
-
     return (
       <div className={classnames([classes.root, className])} style={style}>
         <img
@@ -89,7 +81,6 @@ class ServiceIcon extends Component<IProps> {
           ])}
           alt=""
         />
-        {letters ? <span className={classes.letters}>{letters}</span> : null}
       </div>
     );
   }

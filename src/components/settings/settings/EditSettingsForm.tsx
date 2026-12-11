@@ -354,7 +354,6 @@ interface IProps extends WrappedComponentProps {
   automaticUpdates: boolean;
   isTwoFactorAutoCatcherEnabled: boolean;
   twoFactorAutoCatcherMatcher: string;
-  isDarkmodeEnabled: boolean;
   isAdaptableDarkModeEnabled: boolean;
   isUseGrayscaleServicesEnabled: boolean;
   isLockingFeatureEnabled: boolean;
@@ -492,7 +491,6 @@ class EditSettingsForm extends Component<IProps, IState> {
       getCacheSize,
       automaticUpdates,
       isTwoFactorAutoCatcherEnabled,
-      isDarkmodeEnabled,
       isSplitModeEnabled,
       openProcessManager,
       isTodosActivated,
@@ -871,25 +869,6 @@ class EditSettingsForm extends Component<IProps, IState> {
                 {!isAdaptableDarkModeEnabled && (
                   <Toggle {...form.$('darkMode').bind()} />
                 )}
-                {(isDarkmodeEnabled || isAdaptableDarkModeEnabled) && (
-                  <>
-                    <Toggle {...form.$('universalDarkMode').bind()} />
-                    <p
-                      className="settings__message"
-                      style={{
-                        borderTop: 0,
-                        marginTop: 0,
-                        paddingTop: 0,
-                        marginBottom: '2rem',
-                      }}
-                    >
-                      <span>
-                        {intl.formatMessage(messages.universalDarkModeInfo)}
-                      </span>
-                    </p>
-                  </>
-                )}
-
                 {isSplitModeEnabled && <Hr />}
                 <Toggle {...form.$('splitMode').bind()} />
                 {isSplitModeEnabled && (

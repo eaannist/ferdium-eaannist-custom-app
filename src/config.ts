@@ -586,7 +586,6 @@ export const DEFAULT_APP_SETTINGS = {
   notificationPollGraceSeconds: '20',
   inactivityLock: 0,
   automaticUpdates: true,
-  universalDarkMode: true,
   userAgentPref: '',
   downloadFolderPath: '',
   adaptableDarkMode: true,
@@ -630,7 +629,6 @@ export const DEFAULT_SERVICE_SETTINGS = {
   useFavicon: false,
   isMuted: false,
   customIcon: false,
-  isDarkModeEnabled: false,
   isProgressbarEnabled: false,
   // Note: Do NOT change these default values. If they change, then the corresponding changes in the recipes needs to be done
   hasDirectMessages: true,
@@ -648,12 +646,8 @@ export const DEFAULT_SERVICE_SETTINGS = {
   proxyPort: 0,
   proxyUser: '',
   proxyPassword: '',
-  darkReaderBrightness: 100,
-  darkReaderContrast: 90,
-  darkReaderSepia: 10,
   iconHue: 0,
   iconSaturation: 100,
-  iconLetters: '',
   groupId: '',
 };
 

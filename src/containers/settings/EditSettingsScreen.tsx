@@ -457,7 +457,6 @@ class EditSettingsScreen extends Component<
       showServiceName: Boolean(settingsData.showServiceName),
       darkMode: Boolean(settingsData.darkMode),
       adaptableDarkMode: Boolean(settingsData.adaptableDarkMode),
-      universalDarkMode: Boolean(settingsData.universalDarkMode),
       splitMode: Boolean(settingsData.splitMode),
       splitColumns: Number(settingsData.splitColumns),
       serviceRibbonWidth: Number(settingsData.serviceRibbonWidth),
@@ -1089,15 +1088,6 @@ class EditSettingsScreen extends Component<
           default: DEFAULT_APP_SETTINGS.adaptableDarkMode,
           type: 'checkbox',
         },
-        universalDarkMode: {
-          label: intl.formatMessage(messages.universalDarkMode),
-          value: ifUndefined<boolean>(
-            settings.all.app.universalDarkMode,
-            DEFAULT_APP_SETTINGS.universalDarkMode,
-          ),
-          default: DEFAULT_APP_SETTINGS.universalDarkMode,
-          type: 'checkbox',
-        },
         splitMode: {
           label: intl.formatMessage(messages.splitMode),
           value: ifUndefined<boolean>(
@@ -1404,7 +1394,6 @@ class EditSettingsScreen extends Component<
           onClearAllCache={clearAllCache}
           isLockingFeatureEnabled={isLockingFeatureEnabled}
           automaticUpdates={this.props.stores.settings.app.automaticUpdates}
-          isDarkmodeEnabled={this.props.stores.settings.app.darkMode}
           isAdaptableDarkModeEnabled={
             this.props.stores.settings.app.adaptableDarkMode
           }

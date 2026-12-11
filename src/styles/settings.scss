@@ -823,6 +823,14 @@
   padding: 0;
 }
 
+.service-groups-list__add {
+  margin-bottom: 8px;
+
+  button {
+    width: 100%;
+  }
+}
+
 .service-groups-list__item {
   align-items: center;
   background: transparent;

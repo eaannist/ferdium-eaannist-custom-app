@@ -34,15 +34,3 @@ export function buildServiceIconImageFilter(
 
   return parts.join(' ');
 }
-
-export function getServiceIconLettersOverlay(
-  iconLetters: string,
-): string | null {
-  const trimmed = iconLetters.trim();
-
-  if (!trimmed) {
-    return null;
-  }
-
-  return trimmed.slice(0, 2);
-}

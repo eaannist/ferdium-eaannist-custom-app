@@ -158,27 +158,9 @@ class EditServiceScreen extends Component<IProps> {
     const { recipes, services } = this.props.stores;
     const { createService, updateService } = this.props.actions.service;
     // eslint-disable-next-line no-param-reassign
-    data.darkReaderSettings = {
-      brightness: data.darkReaderBrightness,
-      contrast: data.darkReaderContrast,
-      sepia: data.darkReaderSepia,
-    };
-    // eslint-disable-next-line no-param-reassign
-    delete data.darkReaderContrast;
-    // eslint-disable-next-line no-param-reassign
-    delete data.darkReaderBrightness;
-    // eslint-disable-next-line no-param-reassign
-    delete data.darkReaderSepia;
-
-    // eslint-disable-next-line no-param-reassign
     data.iconHue = Number(data.iconHue);
     // eslint-disable-next-line no-param-reassign
     data.iconSaturation = Number(data.iconSaturation);
-    // eslint-disable-next-line no-param-reassign
-    data.iconLetters =
-      typeof data.iconLetters === 'string'
-        ? data.iconLetters.trim().slice(0, 2)
-        : DEFAULT_SERVICE_SETTINGS.iconLetters;
 
     const serviceData = data;
     serviceData.isMuted = !serviceData.isMuted;
@@ -317,14 +299,6 @@ class EditServiceScreen extends Component<IProps> {
           ),
           default: DEFAULT_SERVICE_SETTINGS.iconSaturation,
         },
-        iconLetters: {
-          label: intl.formatMessage(messages.iconLetters),
-          value: ifUndefined<string>(
-            service?.iconLetters,
-            DEFAULT_SERVICE_SETTINGS.iconLetters,
-          ),
-          default: DEFAULT_SERVICE_SETTINGS.iconLetters,
-        },
         groupId: {
           label: intl.formatMessage(messages.serviceGroup),
           value: ifUndefined<string>(
@@ -333,36 +307,6 @@ class EditServiceScreen extends Component<IProps> {
           ),
           default: DEFAULT_SERVICE_SETTINGS.groupId,
           options: groupOptions,
-        },
-        isDarkModeEnabled: {
-          label: intl.formatMessage(messages.enableDarkMode),
-          value: ifUndefined<boolean>(
-            service?.isDarkModeEnabled,
-            stores.settings.app.darkMode,
-          ),
-          default: stores.settings.app.darkMode,
-          type: 'checkbox',
-        },
-        darkReaderBrightness: {
-          label: intl.formatMessage(messages.darkReaderBrightness),
-          value: service?.darkReaderSettings
-            ? service.darkReaderSettings.brightness
-            : DEFAULT_SERVICE_SETTINGS.darkReaderBrightness,
-          default: DEFAULT_SERVICE_SETTINGS.darkReaderBrightness,
-        },
-        darkReaderContrast: {
-          label: intl.formatMessage(messages.darkReaderContrast),
-          value: service?.darkReaderSettings
-            ? service.darkReaderSettings.contrast
-            : DEFAULT_SERVICE_SETTINGS.darkReaderContrast,
-          default: DEFAULT_SERVICE_SETTINGS.darkReaderContrast,
-        },
-        darkReaderSepia: {
-          label: intl.formatMessage(messages.darkReaderSepia),
-          value: service?.darkReaderSettings
-            ? service.darkReaderSettings.sepia
-            : DEFAULT_SERVICE_SETTINGS.darkReaderSepia,
-          default: DEFAULT_SERVICE_SETTINGS.darkReaderSepia,
         },
         isProgressbarEnabled: {
           label: intl.formatMessage(messages.enableProgressbar),

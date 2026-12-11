@@ -3,10 +3,7 @@ import { ensureDirSync, outputFileSync, pathExistsSync } from 'fs-extra';
 import type Service from '../models/Service';
 import { userDataPath } from '../environment-remote';
 import { buildNotificationIconCacheFileName } from './notificationIconCache';
-import {
-  buildServiceIconImageFilter,
-  getServiceIconLettersOverlay,
-} from './serviceIconStyle';
+import { buildServiceIconImageFilter } from './serviceIconStyle';
 
 const debug = require('../preload-safe-debug')('Ferdium:NotificationIcon');
 
@@ -69,18 +66,6 @@ async function rasterizeServiceNotificationIcon(
   context.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
   context.filter = 'none';
 
-  const letters = getServiceIconLettersOverlay(service.iconLetters);
-
-  if (letters) {
-    context.fillStyle = '#ffffff';
-    context.font = `bold ${Math.round(ICON_SIZE * 0.35)}px sans-serif`;
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.shadowColor = 'rgba(0, 0, 0, 0.85)';
-    context.shadowBlur = 3;
-    context.fillText(letters, ICON_SIZE / 2, ICON_SIZE / 2);
-  }
-
   const dataUrl = canvas.toDataURL('image/png');
   const base64 = dataUrl.replace(/^data:image\/png;base64,/, '');
 
@@ -96,7 +81,6 @@ export async function resolveServiceNotificationIconPath(
     iconSource: service.icon,
     iconHue: service.iconHue,
     iconSaturation: service.iconSaturation,
-    iconLetters: service.iconLetters,
     isEnabled: service.isEnabled,
   });
   const filePath = join(cacheDir, fileName);

@@ -16,7 +16,6 @@ interface IProps {
   reload: (args: { serviceId: string }) => void;
   toggleNotifications: (args: { serviceId: string }) => void;
   toggleAudio: (args: { serviceId: string }) => void;
-  toggleDarkMode: (args: { serviceId: string }) => void;
   deleteService: (args: { serviceId: string }) => void;
   clearCache: (args: { serviceId: string }) => void;
   disableService: (args: { serviceId: string }) => void;
@@ -33,7 +32,6 @@ class TabBarSortableList extends Component<IProps> {
       reload,
       toggleNotifications,
       toggleAudio,
-      toggleDarkMode,
       deleteService,
       clearCache,
       disableService,
@@ -72,7 +70,6 @@ class TabBarSortableList extends Component<IProps> {
               toggleNotifications({ serviceId: service.id })
             }
             toggleAudio={() => toggleAudio({ serviceId: service.id })}
-            toggleDarkMode={() => toggleDarkMode({ serviceId: service.id })}
             deleteService={() => deleteService({ serviceId: service.id })}
             clearCache={() => clearCache({ serviceId: service.id })}
             disableService={() => disableService({ serviceId: service.id })}

@@ -3,30 +3,18 @@
 
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  disable as disableDarkMode,
-  enable as enableDarkMode,
-} from 'darkreader';
 import { contextBridge, ipcRenderer } from 'electron';
-import { pathExistsSync, readFileSync } from 'fs-extra';
+import { pathExistsSync } from 'fs-extra';
 import { noop } from 'lodash';
 import { autorun, computed, makeObservable, observable } from 'mobx';
 
 import AutomaticLanguageDetection from './AutomaticLanguageDetection';
-import customDarkModeCss from './darkmode/custom';
-import ignoreList from './darkmode/ignore';
 
 import RecipeWebview from './lib/RecipeWebview';
 import Userscript from './lib/Userscript';
 
 import BadgeHandler from './badge';
 import contextMenu from './contextMenu';
-import {
-  darkModeStyleExists,
-  injectDarkModeStyle,
-  isDarkModeStyleInjected,
-  removeDarkModeStyle,
-} from './darkmode';
 import DialogTitleHandler from './dialogTitle';
 import FindInPage from './find';
 import {
@@ -136,7 +124,6 @@ class RecipeController {
     app: DEFAULT_APP_SETTINGS,
     // @ts-expect-error Fix this
     service: {
-      isDarkModeEnabled: false,
       spellcheckerLanguage: '',
     },
   };
@@ -150,13 +137,9 @@ class RecipeController {
     'toggle-to-talk': 'toggleToTalk',
   };
 
-  universalDarkModeInjected = false;
-
   recipe: RecipeWebview | null = null;
 
   userscript: Userscript | null = null;
-
-  hasUpdatedBeforeRecipeLoaded = false;
 
   constructor() {
     makeObservable(this);
@@ -265,20 +248,6 @@ class RecipeController {
   }
 
   async loadUserFiles(recipe, config) {
-    const styles = document.createElement('style');
-
-    const userCss = join(recipe.path, 'user.css');
-    if (pathExistsSync(userCss)) {
-      const data = readFileSync(userCss);
-      // textContent, not innerHTML: innerHTML is a Trusted Types sink, so
-      // sites sending `require-trusted-types-for 'script'` reject the
-      // assignment. That threw here before reaching the user.js block below,
-      // so a single user.css took user.js down with it (ferdium#1086).
-      styles.textContent += data.toString();
-      debug('Loaded user.css from: ', userCss);
-    }
-    document.querySelector('head')?.append(styles);
-
     const userJs = join(recipe.path, 'user.js');
     if (pathExistsSync(userJs)) {
       const loadUserJs = () => {
@@ -306,7 +275,6 @@ class RecipeController {
 
   update() {
     debug('enableSpellchecking', this.settings.app.enableSpellchecking);
-    debug('isDarkModeEnabled', this.settings.service.isDarkModeEnabled);
     debug(
       'System spellcheckerLanguage',
       this.settings.app.spellcheckerLanguage,
@@ -315,7 +283,6 @@ class RecipeController {
       'Service spellcheckerLanguage',
       this.settings.service.spellcheckerLanguage,
     );
-    debug('darkReaderSettigs', this.settings.service.darkReaderSettings);
     debug('searchEngine', this.settings.app.searchEngine);
     debug('enableTranslator', this.settings.app.enableTranslator);
     debug('translatorEngine', this.settings.app.translatorEngine);
@@ -344,104 +311,6 @@ class RecipeController {
       this.automaticLanguageDetection.disable();
     }
 
-    if (!this.recipe) {
-      this.hasUpdatedBeforeRecipeLoaded = true;
-    }
-
-    debug(
-      'Darkmode enabled?',
-      this.settings.service.isDarkModeEnabled,
-      'Dark theme active?',
-      // @ts-expect-error Fix this
-      this.settings.app.isDarkThemeActive,
-    );
-
-    const handlerConfig = {
-      removeDarkModeStyle,
-      disableDarkMode,
-      enableDarkMode,
-      injectDarkModeStyle: () =>
-        injectDarkModeStyle(this.settings.service.recipe.path),
-      isDarkModeStyleInjected,
-    };
-
-    if (this.settings.service.isDarkModeEnabled) {
-      debug('Enable dark mode');
-
-      // Check if recipe has a custom dark mode handler
-      if (this.recipe?.darkModeHandler) {
-        debug('Using custom dark mode handler');
-
-        // Remove other dark mode styles if they were already loaded
-        if (this.hasUpdatedBeforeRecipeLoaded) {
-          this.hasUpdatedBeforeRecipeLoaded = false;
-          removeDarkModeStyle();
-          disableDarkMode();
-        }
-
-        this.recipe.darkModeHandler(true, handlerConfig);
-      } else if (darkModeStyleExists(this.settings.service.recipe.path)) {
-        debug('Injecting darkmode from recipe');
-        injectDarkModeStyle(this.settings.service.recipe.path);
-
-        // Make sure universal dark mode is disabled
-        disableDarkMode();
-        this.universalDarkModeInjected = false;
-      } else if (
-        this.settings.app.universalDarkMode &&
-        !ignoreList.includes(window.location.host)
-      ) {
-        debug('Injecting Dark Reader');
-
-        // Use Dark Reader instead
-        const { brightness, contrast, sepia } =
-          this.settings.service.darkReaderSettings;
-        enableDarkMode(
-          { brightness, contrast, sepia },
-          {
-            css: customDarkModeCss[window.location.host] || '',
-            invert: [],
-            ignoreImageAnalysis: [],
-            ignoreInlineStyle: [],
-            disableStyleSheetsProxy: false,
-          },
-        );
-        this.universalDarkModeInjected = true;
-      }
-    } else {
-      debug('Remove dark mode');
-      debug('DarkMode disabled - removing remaining styles');
-
-      if (this.recipe?.darkModeHandler) {
-        // Remove other dark mode styles if they were already loaded
-        if (this.hasUpdatedBeforeRecipeLoaded) {
-          this.hasUpdatedBeforeRecipeLoaded = false;
-          removeDarkModeStyle();
-          disableDarkMode();
-        }
-
-        this.recipe.darkModeHandler(false, handlerConfig);
-      } else if (isDarkModeStyleInjected()) {
-        debug('Removing injected darkmode from recipe');
-        removeDarkModeStyle();
-      } else {
-        debug('Removing Dark Reader');
-
-        disableDarkMode();
-        this.universalDarkModeInjected = false;
-      }
-    }
-
-    // Remove dark reader if (universal) dark mode was just disabled
-    if (
-      this.universalDarkModeInjected &&
-      (!this.settings.app.darkMode ||
-        !this.settings.service.isDarkModeEnabled ||
-        !this.settings.app.universalDarkMode)
-    ) {
-      disableDarkMode();
-      this.universalDarkModeInjected = false;
-    }
   }
 
   updateAppSettings(_event, data) {

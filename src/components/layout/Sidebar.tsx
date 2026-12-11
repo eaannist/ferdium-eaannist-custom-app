@@ -92,7 +92,6 @@ interface IProps extends WrappedComponentProps {
   reload: (args: { serviceId: string }) => void;
   toggleNotifications: (args: { serviceId: string }) => void;
   toggleAudio: (args: { serviceId: string }) => void;
-  toggleDarkMode: (args: { serviceId: string }) => void;
   deleteService: (args: { serviceId: string }) => void;
   clearCache: (args: { serviceId: string }) => void;
   updateService: (args: {
@@ -188,7 +187,6 @@ class Sidebar extends Component<IProps, IState> {
           reload={this.props.reload}
           toggleNotifications={this.props.toggleNotifications}
           toggleAudio={this.props.toggleAudio}
-          toggleDarkMode={this.props.toggleDarkMode}
           deleteService={this.props.deleteService}
           updateService={this.props.updateService}
           clearCache={this.props.clearCache}

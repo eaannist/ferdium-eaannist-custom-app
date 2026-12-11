@@ -1,4 +1,5 @@
 import classnames from 'classnames';
+import { noop } from 'lodash';
 import { inject, observer } from 'mobx-react';
 import { type ChangeEvent, Component, type ReactElement } from 'react';
 import {
@@ -10,6 +11,7 @@ import { v4 as uuidV4 } from 'uuid';
 import type { StoresProps } from '../../../@types/ferdium-components.types';
 import { type IServiceGroup, SERVICE_GROUP_COLORS } from '../../../config';
 import Button from '../../ui/button';
+import ColorPickerInput from '../../ui/colorPickerInput';
 import { H1 } from '../../ui/headline';
 
 const DRAFT_GROUP_ID = '__service-group-draft__';
@@ -26,6 +28,10 @@ const messages = defineMessages({
   deleteGroup: {
     id: 'settings.groups.deleteGroup',
     defaultMessage: 'Delete',
+  },
+  confirmGroup: {
+    id: 'settings.groups.confirmGroup',
+    defaultMessage: 'Confirm',
   },
   groupName: {
     id: 'settings.groups.groupName',
@@ -124,32 +130,29 @@ class ServiceGroupsDashboard extends Component<
     });
   };
 
-  persistDraftIfNeeded(next: IServiceGroup): void {
-    const exists = this.serviceGroups.some(group => group.id === next.id);
-    const stored = {
-      ...next,
-      name: next.name.trim() || 'New group',
-    };
-
-    if (!exists) {
-      this.saveGroups([...this.serviceGroups, stored]);
+  confirmDraft = (): void => {
+    const draft = this.state.draftGroup;
+    if (!draft) {
       return;
     }
 
-    this.saveGroups(
-      this.serviceGroups.map(group =>
-        group.id === stored.id ? stored : group,
-      ),
-    );
-  }
+    const stored: IServiceGroup = {
+      ...draft,
+      name: draft.name.trim() || 'New group',
+    };
+
+    this.saveGroups([...this.serviceGroups, stored]);
+    this.setState({
+      draftGroup: null,
+      selectedGroupId: stored.id,
+    });
+  };
 
   applyGroupEdit(groupId: string, patch: Partial<IServiceGroup>): void {
     if (groupId === DRAFT_GROUP_ID) {
-      this.setState(prev => {
-        const draft = { ...prev.draftGroup!, ...patch };
-        this.persistDraftIfNeeded(draft);
-        return { draftGroup: draft };
-      });
+      this.setState(prev => ({
+        draftGroup: { ...prev.draftGroup!, ...patch },
+      }));
       return;
     }
 
@@ -204,10 +207,10 @@ class ServiceGroupsDashboard extends Component<
       this.applyGroupEdit(groupId, { name: event.target.value });
     };
 
-  onHexColorChange =
+  onPickerColor =
     (groupId: string) =>
-    (event: ChangeEvent<HTMLInputElement>): void => {
-      const color = event.target.value.trim();
+    (value: ChangeEvent<HTMLInputElement> | string): void => {
+      const color = typeof value === 'string' ? value : value.currentTarget.value;
       if (/^#([\dA-Fa-f]{3}|[\dA-Fa-f]{6})$/.test(color)) {
         this.applyGroupEdit(groupId, { color });
       }
@@ -229,48 +232,38 @@ class ServiceGroupsDashboard extends Component<
           value={isDraft ? (this.state.draftGroup?.name ?? '') : group.name}
           onChange={this.onNameChange(isDraft ? DRAFT_GROUP_ID : group.id)}
         />
-        <div className="service-group-color-picker service-groups-editor__colors">
-          {SERVICE_GROUP_COLORS.map(color => (
-            <button
-              key={color}
-              type="button"
-              className={
-                group.color === color
-                  ? 'service-group-color-picker__swatch is-selected'
-                  : 'service-group-color-picker__swatch'
-              }
-              style={{ backgroundColor: color }}
-              aria-label={color}
-              onClick={() =>
-                this.applyGroupEdit(isDraft ? DRAFT_GROUP_ID : group.id, {
-                  color,
-                })
-              }
-            />
-          ))}
-        </div>
-        <label className="franz-form__label" htmlFor={`group-hex-${group.id}`}>
-          {intl.formatMessage(messages.groupColor)}
-        </label>
-        <input
-          id={`group-hex-${group.id}`}
-          className="franz-form__field service-groups-editor__hex"
-          type="text"
-          value={group.color}
-          onChange={this.onHexColorChange(isDraft ? DRAFT_GROUP_ID : group.id)}
-          spellCheck={false}
-        />
-        {isDraft ? null : (
+        {isDraft ? (
           <div className="service-groups-editor__actions">
-            <p className="settings__help">
-              {intl.formatMessage(messages.deleteGroupHint)}
-            </p>
             <Button
-              buttonType="danger"
-              label={intl.formatMessage(messages.deleteGroup)}
-              onClick={() => this.deleteGroup(group.id)}
+              label={intl.formatMessage(messages.confirmGroup)}
+              onClick={this.confirmDraft}
             />
           </div>
+        ) : (
+          <>
+            <ColorPickerInput
+              fields={{}}
+              name={`group-color-${group.id}`}
+              value={group.color}
+              onColorChange={noop}
+              onChange={
+                this.onPickerColor(group.id) as (
+                  event: ChangeEvent<HTMLInputElement>,
+                ) => void
+              }
+              className="color-picker-input"
+            />
+            <div className="service-groups-editor__actions">
+              <p className="settings__help">
+                {intl.formatMessage(messages.deleteGroupHint)}
+              </p>
+              <Button
+                buttonType="danger"
+                label={intl.formatMessage(messages.deleteGroup)}
+                onClick={() => this.deleteGroup(group.id)}
+              />
+            </div>
+          </>
         )}
       </div>
     );
@@ -291,18 +284,14 @@ class ServiceGroupsDashboard extends Component<
           <div className="service-groups-page">
             <div className="service-groups-layout">
               <ul className="service-groups-list">
-                <li>
-                  <button
-                    type="button"
-                    className={classnames(
-                      'service-groups-list__item',
-                      'service-groups-list__item--add',
-                      { 'is-selected': this.isDraftSelected },
-                    )}
+                <li className="service-groups-list__add">
+                  <Button
+                    label={intl.formatMessage(messages.addGroup)}
                     onClick={this.startDraftGroup}
-                  >
-                    {intl.formatMessage(messages.addGroup)}
-                  </button>
+                    className={
+                      this.isDraftSelected ? 'is-selected' : undefined
+                    }
+                  />
                 </li>
                 {groups.map(group => (
                   <li key={group.id}>

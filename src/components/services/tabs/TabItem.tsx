@@ -131,7 +131,6 @@ interface IProps extends WrappedComponentProps, WithStylesProps<typeof styles> {
   clickHandler: () => void;
   toggleNotifications: () => void;
   toggleAudio: () => void;
-  toggleDarkMode: () => void;
   openSettings: (args: { path: string }) => void;
   deleteService: () => void;
   clearCache: () => void;
@@ -255,7 +254,6 @@ class TabItem extends Component<IProps, IState> {
       reload,
       toggleNotifications,
       toggleAudio,
-      toggleDarkMode,
       deleteService,
       clearCache,
       disableService,
@@ -306,14 +304,6 @@ class TabItem extends Component<IProps, IState> {
           : intl.formatMessage(messages.disableAudio),
         click: () => toggleAudio(),
         accelerator: `${cmdOrCtrlShortcutKey()}+${shiftKey()}+A`,
-        enabled: service.isEnabled,
-      },
-      {
-        label: service.isDarkModeEnabled
-          ? intl.formatMessage(messages.disableDarkMode)
-          : intl.formatMessage(messages.enableDarkMode),
-        click: () => toggleDarkMode(),
-        accelerator: `${shiftKey()}+${altKey()}+D`,
         enabled: service.isEnabled,
       },
       {
