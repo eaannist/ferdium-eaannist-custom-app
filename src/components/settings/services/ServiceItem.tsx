@@ -10,6 +10,7 @@ import {
 import { Tooltip as ReactTooltip } from 'react-tooltip';
 import type ServiceModel from '../../../models/Service';
 import Icon from '../../ui/icon';
+import ServiceIcon from '../../ui/ServiceIcon';
 
 const messages = defineMessages({
   tooltipIsDisabled: {
@@ -49,13 +50,12 @@ class ServiceItem extends Component<IProps> {
         })}
       >
         <td className="service-table__column-icon" onClick={goToServiceForm}>
-          <img
-            src={service.icon}
-            className={classnames({
+          <ServiceIcon
+            service={service}
+            imageClassName={classnames({
               'service-table__icon': true,
               'has-custom-icon': service.hasCustomIcon,
             })}
-            alt=""
           />
         </td>
         <td className="service-table__column-name" onClick={goToServiceForm}>

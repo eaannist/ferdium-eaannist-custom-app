@@ -12,6 +12,7 @@ import { inject, observer } from 'mobx-react';
 import { useState } from 'react';
 import { defineMessages, useIntl } from 'react-intl';
 import type { StoresProps } from '../../@types/ferdium-components.types';
+import ServiceIcon from '../ui/ServiceIcon';
 
 function not(a: readonly string[], b: readonly string[]) {
   return a.filter(value => !b.includes(value));
@@ -219,16 +220,19 @@ function SandboxTransferList(props: ISandboxTransferListProps) {
                 />
                 {service?.icon && (
                   <Box
-                    component="img"
-                    src={service.icon}
-                    alt=""
                     sx={{
                       width: 18,
                       height: 18,
-                      objectFit: 'contain',
                       flexShrink: 0,
+                      '& img': {
+                        width: 18,
+                        height: 18,
+                        objectFit: 'contain',
+                      },
                     }}
-                  />
+                  >
+                    <ServiceIcon service={service} />
+                  </Box>
                 )}
                 <Typography
                   variant="body2"

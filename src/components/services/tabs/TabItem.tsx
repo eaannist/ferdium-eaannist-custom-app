@@ -24,6 +24,7 @@ import { altKey, cmdOrCtrlShortcutKey, shiftKey } from '../../../environment';
 import globalMessages from '../../../i18n/globalMessages';
 import type Service from '../../../models/Service';
 import Icon from '../../ui/icon';
+import ServiceIcon from '../../ui/ServiceIcon';
 import MenuItemConstructorOptions = Electron.MenuItemConstructorOptions;
 import { acceleratorString, isShiftKeyPress } from '../../../jsUtils';
 
@@ -388,7 +389,7 @@ class TabItem extends Component<IProps, IState> {
             : cmdOrCtrlShortcutKey(false),
         })}`}
       >
-        <img src={service.icon} className="tab-item__icon" alt="" />
+        <ServiceIcon service={service} imageClassName="tab-item__icon" />
         {showServiceNameSetting && (
           <span className="tab-item__label">{service.name}</span>
         )}

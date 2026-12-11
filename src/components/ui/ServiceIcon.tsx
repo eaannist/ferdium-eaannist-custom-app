@@ -25,13 +25,15 @@ const styles = theme => ({
 interface IProps extends WithStylesProps<typeof styles> {
   service: ServiceModel;
   className?: string;
+  imageClassName?: string;
 }
 
 // TODO: [TS DEBT] Should this file be converted into the coding style similar to './toggle/index.tsx'?
 @observer
 class ServiceIcon extends Component<IProps> {
   render(): ReactNode {
-    const { classes, className = '', service } = this.props;
+    const { classes, className = '', imageClassName = '', service } =
+      this.props;
 
     return (
       <div className={classnames([classes.root, className])}>
@@ -39,6 +41,7 @@ class ServiceIcon extends Component<IProps> {
           src={service.icon}
           className={classnames([
             classes.icon,
+            imageClassName,
             service.isEnabled ? null : classes.isDisabled,
             service.hasCustomIcon ? classes.isCustomIcon : null,
           ])}

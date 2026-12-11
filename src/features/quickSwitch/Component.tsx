@@ -16,6 +16,7 @@ import {
 import withStyles, { type WithStylesProps } from 'react-jss';
 import type { StoresProps } from '../../@types/ferdium-components.types';
 import Modal from '../../components/ui/Modal';
+import ServiceIcon from '../../components/ui/ServiceIcon';
 import { H1 } from '../../components/ui/headline';
 import Input from '../../components/ui/input/index';
 import type Service from '../../models/Service';
@@ -346,10 +347,9 @@ class QuickSwitchModal extends Component<IProps, IState> {
                 this.serviceElements[index] = el;
               }}
             >
-              <img
-                src={service.icon}
-                className={classes.serviceIcon}
-                alt={service.recipe.name}
+              <ServiceIcon
+                service={service}
+                imageClassName={classes.serviceIcon}
               />
               <div>{service.name}</div>
             </div>
