@@ -144,6 +144,10 @@ const messages = defineMessages({
     id: 'settings.app.form.notificationPollEnabled',
     defaultMessage: 'Read notifications from services in sleep mode',
   },
+  notificationPollIntervalSeconds: {
+    id: 'settings.app.form.notificationPollIntervalSeconds',
+    defaultMessage: 'Check each sleeping service for notifications every',
+  },
   notificationPollGraceSeconds: {
     id: 'settings.app.form.notificationPollGraceSeconds',
     defaultMessage:
@@ -422,6 +426,9 @@ class EditSettingsScreen extends Component<
       sentry: Boolean(settingsData.sentry),
       idleUnloadSeconds: Number(settingsData.idleUnloadSeconds),
       notificationPollEnabled: Boolean(settingsData.notificationPollEnabled),
+      notificationPollIntervalSeconds: Number(
+        settingsData.notificationPollIntervalSeconds,
+      ),
       notificationPollGraceSeconds: Number(
         settingsData.notificationPollGraceSeconds,
       ),
@@ -600,6 +607,11 @@ class EditSettingsScreen extends Component<
 
     const notificationPollGraceOptions = getSelectOptions({
       locales: i18nConfig.NOTIFICATION_POLL_GRACE_SECONDS,
+      sort: false,
+    });
+
+    const notificationPollIntervalOptions = getSelectOptions({
+      locales: i18nConfig.NOTIFICATION_POLL_INTERVAL_SECONDS,
       sort: false,
     });
 
@@ -874,6 +886,15 @@ class EditSettingsScreen extends Component<
           ),
           default: DEFAULT_APP_SETTINGS.notificationPollEnabled,
           type: 'checkbox',
+        },
+        notificationPollIntervalSeconds: {
+          label: intl.formatMessage(messages.notificationPollIntervalSeconds),
+          value: ifUndefined<string>(
+            settings.all.app.notificationPollIntervalSeconds,
+            DEFAULT_APP_SETTINGS.notificationPollIntervalSeconds,
+          ),
+          default: DEFAULT_APP_SETTINGS.notificationPollIntervalSeconds,
+          options: notificationPollIntervalOptions,
         },
         notificationPollGraceSeconds: {
           label: intl.formatMessage(messages.notificationPollGraceSeconds),

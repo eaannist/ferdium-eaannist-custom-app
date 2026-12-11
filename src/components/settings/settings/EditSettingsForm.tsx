@@ -67,7 +67,7 @@ const messages = defineMessages({
   inactiveServicesInfo: {
     id: 'settings.app.inactiveServicesInfo',
     defaultMessage:
-      'Recently used services stay open. After this time, the page is unloaded. A service that is playing audio stays open.',
+      'Recently used services stay open. After this time, the page is unloaded. A service that is playing audio stays open. Notification checks run one at a time.',
   },
   inactivityLockInfo: {
     id: 'settings.app.inactivityLockInfo',
@@ -807,6 +807,7 @@ class EditSettingsForm extends Component<IProps, IState> {
                 </H2>
                 <Select field={form.$('idleUnloadSeconds')} />
                 <Toggle {...form.$('notificationPollEnabled').bind()} />
+                <Select field={form.$('notificationPollIntervalSeconds')} />
                 <Select field={form.$('notificationPollGraceSeconds')} />
                 <p
                   className="settings__message"

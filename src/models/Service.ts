@@ -144,6 +144,10 @@ export default class Service {
 
   @observable lastSlept: number | null = null; // timestamp
 
+  // In memory only. Set on the first sleep and when a check actually finishes.
+  // Opening a service counts as a check; aborting one does not.
+  lastNotificationCheckAt: number | null = null;
+
   @observable lastPoll: number = Date.now();
 
   @observable lastPollAnswer: number = Date.now();

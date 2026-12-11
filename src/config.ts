@@ -92,6 +92,22 @@ export const configMessages = defineMessages({
     id: 'config.notificationPollGrace.90sec',
     defaultMessage: '90 seconds',
   },
+  notificationPollInterval1min: {
+    id: 'config.notificationPollInterval.1min',
+    defaultMessage: '1 minute',
+  },
+  notificationPollInterval2min: {
+    id: 'config.notificationPollInterval.2min',
+    defaultMessage: '2 minutes',
+  },
+  notificationPollInterval5min: {
+    id: 'config.notificationPollInterval.5min',
+    defaultMessage: '5 minutes',
+  },
+  notificationPollInterval10min: {
+    id: 'config.notificationPollInterval.10min',
+    defaultMessage: '10 minutes',
+  },
 
   // NAVIGATION_BAR_BEHAVIOURS
   navigationBarCustom: {
@@ -578,6 +594,7 @@ export const DEFAULT_APP_SETTINGS = {
   scheduledDNDEnd: '09:00',
   idleUnloadSeconds: '300',
   notificationPollEnabled: true,
+  notificationPollIntervalSeconds: '120',
   notificationPollGraceSeconds: '20',
   inactivityLock: 0,
   automaticUpdates: true,
@@ -683,6 +700,13 @@ export const getI18nConfigObjects = (intl: any) => ({
     20: intl.formatMessage(configMessages.notificationPollGrace20sec),
     45: intl.formatMessage(configMessages.notificationPollGrace45sec),
     90: intl.formatMessage(configMessages.notificationPollGrace90sec),
+  },
+
+  NOTIFICATION_POLL_INTERVAL_SECONDS: {
+    60: intl.formatMessage(configMessages.notificationPollInterval1min),
+    120: intl.formatMessage(configMessages.notificationPollInterval2min),
+    300: intl.formatMessage(configMessages.notificationPollInterval5min),
+    600: intl.formatMessage(configMessages.notificationPollInterval10min),
   },
 
   NAVIGATION_BAR_BEHAVIOURS: {

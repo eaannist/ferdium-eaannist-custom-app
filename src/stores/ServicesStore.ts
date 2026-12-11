@@ -31,6 +31,12 @@ const debug = require('../preload-safe-debug')('Ferdium:ServiceStore');
 // A sleeping service that never finishes loading must not hold the turn.
 const NOTIFICATION_POLL_LOAD_TIMEOUT_MS = ms('60s');
 
+// Cold-starting a service renderer is the CPU spike. A burst of services that
+// become due together must not start the next renderer in the same tick.
+export const NOTIFICATION_POLL_GAP_MS = 15_000;
+
+const DEFAULT_NOTIFICATION_POLL_INTERVAL_MS = ms('120s');
+
 export default class ServicesStore extends TypedStore {
   @observable allServicesRequest: CachedRequest = new CachedRequest(
     this.api.services,
@@ -87,7 +93,12 @@ export default class ServicesStore extends TypedStore {
   private notificationPollLoadTimeout: ReturnType<typeof setTimeout> | null =
     null;
 
-  private notificationPollRoundRobinIndex = 0;
+  private notificationPollGapTimeout: ReturnType<typeof setTimeout> | null =
+    null;
+
+  private notificationPollGapUntil = 0;
+
+  private notificationPollQueue: string[] = [];
 
   private notificationPollPageReady = false;
 
@@ -244,7 +255,7 @@ export default class ServicesStore extends TypedStore {
         if (enabled) {
           this._maybeStartNotificationPoll();
         } else {
-          this._cancelNotificationPollTurn();
+          this._stopNotificationPoll();
         }
       },
     );
@@ -264,7 +275,7 @@ export default class ServicesStore extends TypedStore {
   teardown() {
     super.teardown();
 
-    this._cancelNotificationPollTurn();
+    this._stopNotificationPoll();
 
     ipcRenderer.off('toggle-to-talk', this.toggleToTalkCallback);
     ipcRenderer.off('service-host-hidden', this.serviceHostHiddenCallback);
@@ -645,6 +656,9 @@ export default class ServicesStore extends TypedStore {
       if (turnId !== serviceId) {
         this._sleep({ serviceId: turnId });
       }
+      // The user's service is starting its own renderer. Wait before the next
+      // queued check so the two cold starts do not land on the same tick.
+      this._armNotificationPollGap();
     }
 
     if (!keepActiveRoute) this.stores.router.push('/');
@@ -1150,15 +1164,24 @@ export default class ServicesStore extends TypedStore {
 
   @action _sleep({ serviceId }) {
     const service = this.one(serviceId);
-    if (!service?.canSleep || service.sleepModeEnabled === false) {
+    if (!service) {
+      return;
+    }
+
+    service.isSleepReading = false;
+    if (!service.canSleep || service.sleepModeEnabled === false) {
       return;
     }
 
     debug(`Sleep ${service.name}`);
 
-    service.isSleepReading = false;
     service.isSleepRequested = true;
     service.lastSlept = Date.now();
+    // Services that fall asleep together share this timestamp, so they become
+    // due together. The gap between turns is what spreads that burst.
+    if (service.lastNotificationCheckAt == null) {
+      service.lastNotificationCheckAt = Date.now();
+    }
   }
 
   @action _suspendForHiddenWindow() {
@@ -1166,6 +1189,7 @@ export default class ServicesStore extends TypedStore {
       return;
     }
 
+    const interruptedTurn = this.notificationPollTurnServiceId !== null;
     this._cancelNotificationPollTurn();
 
     const threshold = ms(`${this.stores.settings.all.app.idleUnloadSeconds}s`);
@@ -1183,6 +1207,9 @@ export default class ServicesStore extends TypedStore {
 
     this.hiddenWindowResumeServiceIds = resumeIds;
     this.hiddenWindowSuspended = true;
+    if (interruptedTurn) {
+      this._armNotificationPollGap();
+    }
     this._maybeStartNotificationPoll();
   }
 
@@ -1206,23 +1233,83 @@ export default class ServicesStore extends TypedStore {
     );
   }
 
-  _pickNextNotificationPollServiceId(): string | null {
-    const { enabled } = this;
-    if (enabled.length === 0) {
-      return null;
+  _notificationPollIntervalMs(): number {
+    const seconds = Number(
+      this.stores.settings.all.app.notificationPollIntervalSeconds,
+    );
+    if (!Number.isFinite(seconds) || seconds <= 0) {
+      return DEFAULT_NOTIFICATION_POLL_INTERVAL_MS;
+    }
+    return seconds * 1000;
+  }
+
+  _enqueueDueNotificationPolls() {
+    const intervalMs = this._notificationPollIntervalMs();
+    const now = Date.now();
+    const stillWaiting: string[] = [];
+
+    for (const serviceId of this.notificationPollQueue) {
+      const service = this.one(serviceId);
+      if (
+        service &&
+        service.id !== this.notificationPollTurnServiceId &&
+        this._isNotificationPollEligible(service)
+      ) {
+        stillWaiting.push(serviceId);
+      }
     }
 
-    const start = this.notificationPollRoundRobinIndex;
-    for (let i = 0; i < enabled.length; i += 1) {
-      const index = (start + i) % enabled.length;
-      const service = enabled[index];
+    this.notificationPollQueue = stillWaiting;
+    const queued = new Set(stillWaiting);
+
+    for (const service of this.enabled) {
+      if (
+        this._isNotificationPollEligible(service) &&
+        service.id !== this.notificationPollTurnServiceId &&
+        !queued.has(service.id)
+      ) {
+        if (service.lastNotificationCheckAt == null) {
+          service.lastNotificationCheckAt = now;
+        } else if (now - service.lastNotificationCheckAt >= intervalMs) {
+          this.notificationPollQueue.push(service.id);
+          queued.add(service.id);
+        }
+      }
+    }
+  }
+
+  _dequeueNotificationPollServiceId(): string | null {
+    while (this.notificationPollQueue.length > 0) {
+      const serviceId = this.notificationPollQueue.shift();
+      if (!serviceId) {
+        return null;
+      }
+      const service = this.one(serviceId);
       if (service && this._isNotificationPollEligible(service)) {
-        this.notificationPollRoundRobinIndex = (index + 1) % enabled.length;
-        return service.id;
+        return serviceId;
       }
     }
 
     return null;
+  }
+
+  _armNotificationPollGap() {
+    this.notificationPollGapUntil = Date.now() + NOTIFICATION_POLL_GAP_MS;
+  }
+
+  _clearNotificationPollGapTimer() {
+    if (this.notificationPollGapTimeout) {
+      clearTimeout(this.notificationPollGapTimeout);
+      this.notificationPollGapTimeout = null;
+    }
+  }
+
+  _scheduleNotificationPoll(delayMs: number) {
+    this._clearNotificationPollGapTimer();
+    this.notificationPollGapTimeout = setTimeout(() => {
+      this.notificationPollGapTimeout = null;
+      this._maybeStartNotificationPoll();
+    }, delayMs);
   }
 
   @action _maybeStartNotificationPoll() {
@@ -1233,7 +1320,16 @@ export default class ServicesStore extends TypedStore {
       return;
     }
 
-    const serviceId = this._pickNextNotificationPollServiceId();
+    const now = Date.now();
+    if (now < this.notificationPollGapUntil) {
+      this._scheduleNotificationPoll(this.notificationPollGapUntil - now);
+      return;
+    }
+
+    this._clearNotificationPollGapTimer();
+    this._enqueueDueNotificationPolls();
+
+    const serviceId = this._dequeueNotificationPollServiceId();
     if (!serviceId) {
       return;
     }
@@ -1320,6 +1416,13 @@ export default class ServicesStore extends TypedStore {
     this.notificationPollPageReady = false;
   }
 
+  @action _stopNotificationPoll() {
+    this.notificationPollQueue = [];
+    this.notificationPollGapUntil = 0;
+    this._clearNotificationPollGapTimer();
+    this._cancelNotificationPollTurn();
+  }
+
   @action _endNotificationPollTurn() {
     const turnId = this.notificationPollTurnServiceId;
     if (!turnId) {
@@ -1328,10 +1431,16 @@ export default class ServicesStore extends TypedStore {
 
     this._clearNotificationPollTimers();
 
+    const service = this.one(turnId);
+    if (service) {
+      service.lastNotificationCheckAt = Date.now();
+    }
+
     this.notificationPollTurnServiceId = null;
     this.notificationPollPageReady = false;
     this._stopRecipePolling(turnId);
     this._sleep({ serviceId: turnId });
+    this._armNotificationPollGap();
     this._maybeStartNotificationPoll();
   }
 
@@ -1359,7 +1468,9 @@ export default class ServicesStore extends TypedStore {
     service.isSleepRequested = false;
     service.lastSlept = null;
     if (recordUse) {
-      service.lastUsed = Date.now();
+      const now = Date.now();
+      service.lastUsed = now;
+      service.lastNotificationCheckAt = now;
     }
   }
 

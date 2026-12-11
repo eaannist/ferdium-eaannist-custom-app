@@ -24,9 +24,11 @@ jest.mock('../../src/environment-remote', () => ({
 
 jest.mock('../../src/preload-safe-debug', () => mockCreateDebugLogger);
 
-const ServicesStore = jest.requireActual<
+const servicesStoreModule = jest.requireActual<
   typeof import('../../src/stores/ServicesStore')
->('../../src/stores/ServicesStore').default;
+>('../../src/stores/ServicesStore');
+const ServicesStore = servicesStoreModule.default;
+const { NOTIFICATION_POLL_GAP_MS } = servicesStoreModule;
 
 function buildStoreWithActiveService(active: unknown) {
   const store = Object.create(ServicesStore.prototype) as ServicesStoreClass;
@@ -83,12 +85,15 @@ function buildNotificationPollStore(
 ) {
   const store = Object.create(ServicesStore.prototype) as ServicesStoreClass &
     Record<string, unknown>;
-  (
-    store as unknown as { notificationPollTurnServiceId: string | null }
-  ).notificationPollTurnServiceId = null;
-  (
-    store as unknown as { notificationPollRoundRobinIndex: number }
-  ).notificationPollRoundRobinIndex = 0;
+  Object.assign(store, {
+    notificationPollTurnServiceId: null,
+    notificationPollQueue: [],
+    notificationPollGapUntil: 0,
+    notificationPollGapTimeout: null,
+    notificationPollGraceTimeout: null,
+    notificationPollLoadTimeout: null,
+    notificationPollPageReady: false,
+  });
   Object.defineProperty(store, 'enabled', {
     configurable: true,
     get: () => services,
@@ -102,6 +107,7 @@ function buildNotificationPollStore(
         app: {
           notificationPollEnabled,
           notificationPollGraceSeconds: 20,
+          notificationPollIntervalSeconds: 120,
           idleUnloadSeconds: 300,
         },
       },
@@ -141,12 +147,20 @@ function sleepingService(
     isActive: false,
     lastUsed: Date.now(),
     lastSlept: Date.now(),
+    lastNotificationCheckAt: Date.now() - ms('1h'),
+    isSleepReading: false,
     retryFailedLoad: jest.fn(),
     timer: null,
     get isSleeping() {
+      const self = this as {
+        sleepModeEnabled?: boolean;
+        isSleepRequested: boolean;
+        canSleep: boolean;
+      };
       return (
-        (this as { isSleepRequested: boolean }).isSleepRequested &&
-        (this as { canSleep: boolean }).canSleep
+        self.sleepModeEnabled !== false &&
+        self.isSleepRequested &&
+        self.canSleep
       );
     },
     ...overrides,
@@ -354,6 +368,7 @@ describe('ServicesStore', () => {
         canSleep: false,
         isSleepRequested: false,
         lastSlept: null,
+        lastNotificationCheckAt: null,
       };
       const store = Object.create(
         ServicesStore.prototype,
@@ -363,6 +378,49 @@ describe('ServicesStore', () => {
       store._sleep({ serviceId: 'svc-1' });
 
       expect(service.isSleepRequested).toBe(false);
+      expect(service.lastNotificationCheckAt).toBeNull();
+    });
+
+    it('stamps the first sleep so the service is not due immediately', () => {
+      const before = Date.now();
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        canSleep: true,
+        isSleepRequested: false,
+        isSleepReading: false,
+        lastSlept: null,
+        lastNotificationCheckAt: null as number | null,
+      };
+      const store = Object.create(
+        ServicesStore.prototype,
+      ) as ServicesStoreClass;
+      store.one = jest.fn().mockReturnValue(service);
+
+      store._sleep({ serviceId: 'svc-1' });
+
+      expect(service.isSleepRequested).toBe(true);
+      expect(service.lastNotificationCheckAt).toBeGreaterThanOrEqual(before);
+    });
+
+    it('keeps an existing notification check time', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        canSleep: true,
+        isSleepRequested: false,
+        isSleepReading: false,
+        lastSlept: null,
+        lastNotificationCheckAt: 123,
+      };
+      const store = Object.create(
+        ServicesStore.prototype,
+      ) as ServicesStoreClass;
+      store.one = jest.fn().mockReturnValue(service);
+
+      store._sleep({ serviceId: 'svc-1' });
+
+      expect(service.lastNotificationCheckAt).toBe(123);
     });
   });
 
@@ -447,7 +505,7 @@ describe('ServicesStore', () => {
     });
   });
 
-  describe('notification poll rotation', () => {
+  describe('notification poll queue', () => {
     beforeEach(() => {
       jest.useFakeTimers();
     });
@@ -466,7 +524,7 @@ describe('ServicesStore', () => {
       expect(service.isSleepRequested).toBe(true);
     });
 
-    it('wakes a hibernated service and hibernates again after grace', () => {
+    it('wakes a sleeping service and sleeps it again after grace', () => {
       const service = sleepingService();
       const store = buildNotificationPollStore([service]);
 
@@ -475,16 +533,18 @@ describe('ServicesStore', () => {
       expect(notificationPollTurnId(store)).toBe('svc-1');
       expect(service.isSleepRequested).toBe(false);
 
-      const maybeStartSpy = jest
-        .spyOn(store, '_maybeStartNotificationPoll')
-        .mockImplementation(() => {});
-
+      const checkedAt = service.lastNotificationCheckAt;
       store._onNotificationPollDidStopLoading('svc-1');
       jest.advanceTimersByTime(ms('20s'));
+
       expect(notificationPollTurnId(store)).toBeNull();
       expect(service.isSleepRequested).toBe(true);
-      expect(maybeStartSpy).toHaveBeenCalled();
-      maybeStartSpy.mockRestore();
+      expect(service.isSleepReading).toBe(false);
+      expect(service.lastNotificationCheckAt).not.toBe(checkedAt);
+
+      jest.advanceTimersByTime(NOTIFICATION_POLL_GAP_MS);
+      expect(notificationPollTurnId(store)).toBeNull();
+      expect(service.isSleepRequested).toBe(true);
     });
 
     it('ignores mounted services that are not hibernating', () => {
@@ -537,7 +597,7 @@ describe('ServicesStore', () => {
       maybeStartSpy.mockRestore();
     });
 
-    it('moves to the next sleeping service when the page never finishes loading', () => {
+    it('reads the next due service only after the gap', () => {
       const first = sleepingService({ id: 'svc-1' });
       const second = sleepingService({ id: 'svc-2' });
       const store = buildNotificationPollStore([first, second]);
@@ -546,8 +606,47 @@ describe('ServicesStore', () => {
       jest.advanceTimersByTime(ms('60s'));
 
       expect(first.isSleepRequested).toBe(true);
+      expect(notificationPollTurnId(store)).toBeNull();
+      expect(second.isSleepRequested).toBe(true);
+
+      jest.advanceTimersByTime(NOTIFICATION_POLL_GAP_MS - 1);
+      expect(notificationPollTurnId(store)).toBeNull();
+
+      jest.advanceTimersByTime(1);
       expect(notificationPollTurnId(store)).toBe('svc-2');
       expect(second.isSleepRequested).toBe(false);
+      expect(second.isSleepReading).toBe(true);
+    });
+
+    it('does not read a service until its interval has elapsed', () => {
+      const recent = sleepingService({
+        lastNotificationCheckAt: Date.now() - ms('119s'),
+      });
+      const store = buildNotificationPollStore([recent]);
+
+      store._maybeStartNotificationPoll();
+
+      expect(notificationPollTurnId(store)).toBeNull();
+      expect(recent.isSleepRequested).toBe(true);
+    });
+
+    it('skips services with sleep mode or notifications turned off', () => {
+      const alwaysOn = sleepingService({
+        id: 'svc-1',
+        sleepModeEnabled: false,
+      });
+      const muted = sleepingService({
+        id: 'svc-2',
+        isNotificationEnabled: false,
+      });
+      const due = sleepingService({ id: 'svc-3' });
+      const store = buildNotificationPollStore([alwaysOn, muted, due]);
+
+      store._maybeStartNotificationPoll();
+
+      expect(notificationPollTurnId(store)).toBe('svc-3');
+      expect(alwaysOn.isSleepRequested).toBe(true);
+      expect(muted.isSleepRequested).toBe(true);
     });
 
     it('keeps the badge count after the service goes back to sleep', () => {
@@ -576,6 +675,7 @@ describe('ServicesStore', () => {
       const reading = sleepingService({ id: 'svc-1', isActive: false });
       const opened = sleepingService({ id: 'svc-2' });
       const store = buildNotificationPollStore([reading, opened]);
+      const readingCheck = reading.lastNotificationCheckAt;
 
       store._maybeStartNotificationPoll();
       expect(notificationPollTurnId(store)).toBe('svc-1');
@@ -584,7 +684,14 @@ describe('ServicesStore', () => {
 
       expect(opened.isActive).toBe(true);
       expect(opened.isSleepRequested).toBe(false);
+      expect(opened.lastNotificationCheckAt).not.toBe(readingCheck);
       expect(reading.isActive).toBe(false);
+      expect(reading.isSleepRequested).toBe(true);
+      expect(reading.isSleepReading).toBe(false);
+      expect(reading.lastNotificationCheckAt).toBe(readingCheck);
+      expect(notificationPollTurnId(store)).toBeNull();
+
+      jest.advanceTimersByTime(NOTIFICATION_POLL_GAP_MS);
       expect(notificationPollTurnId(store)).toBe('svc-1');
       expect(reading.isSleepReading).toBe(true);
     });
@@ -592,30 +699,32 @@ describe('ServicesStore', () => {
     it('ends the turn when notifications arrive, before the maximum wait', () => {
       const service = sleepingService();
       const store = buildNotificationPollStore([service]);
+      const checkedAt = service.lastNotificationCheckAt;
 
       store._maybeStartNotificationPoll();
-      const maybeStartSpy = jest
-        .spyOn(store, '_maybeStartNotificationPoll')
-        .mockImplementation(() => {});
       store._onNotificationPollDidStopLoading('svc-1');
       store._advanceNotificationPollIfReady('svc-1');
 
       expect(service.isSleepRequested).toBe(true);
+      expect(service.isSleepReading).toBe(false);
       expect(notificationPollTurnId(store)).toBeNull();
-      expect(maybeStartSpy).toHaveBeenCalled();
+      expect(service.lastNotificationCheckAt).not.toBe(checkedAt);
+
       jest.advanceTimersByTime(ms('20s'));
       expect(service.isSleepRequested).toBe(true);
-      maybeStartSpy.mockRestore();
+      expect(notificationPollTurnId(store)).toBeNull();
     });
 
     it('does not refresh lastUsed while reading notifications', () => {
       const lastUsed = Date.now() - 120_000;
       const service = sleepingService({ lastUsed });
+      const checkedAt = service.lastNotificationCheckAt;
       const store = buildNotificationPollStore([service]);
 
       store._maybeStartNotificationPoll();
 
       expect(service.lastUsed).toBe(lastUsed);
+      expect(service.lastNotificationCheckAt).toBe(checkedAt);
       expect(service.isSleepRequested).toBe(false);
     });
 
@@ -639,6 +748,7 @@ describe('ServicesStore', () => {
         isSleepRequested: true,
         lastSlept: before - 60_000,
         lastUsed: before - 120_000,
+        lastNotificationCheckAt: null as number | null,
       };
       const store = Object.create(
         ServicesStore.prototype,
@@ -650,6 +760,7 @@ describe('ServicesStore', () => {
       expect(service.isSleepRequested).toBe(false);
       expect(service.lastSlept).toBeNull();
       expect(service.lastUsed).toBeGreaterThanOrEqual(before);
+      expect(service.lastNotificationCheckAt).toBeGreaterThanOrEqual(before);
     });
   });
 });
