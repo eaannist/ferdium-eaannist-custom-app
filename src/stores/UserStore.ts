@@ -183,7 +183,7 @@ export default class UserStore extends TypedStore {
 
     this.localResumeAttempted = false;
     if (this.localProfileReady) {
-      this._resumeLocalProfile().catch(() => undefined);
+      this._resumeLocalProfile().catch(() => {});
     }
   }
 

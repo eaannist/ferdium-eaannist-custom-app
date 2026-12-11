@@ -28,27 +28,25 @@ const messages = defineMessages({
     defaultMessage:
       'No Ferdium profile was found on this computer. Install Ferdium first or start from scratch.',
   },
-  working: {
-    id: 'localProfile.working',
-    defaultMessage: 'Preparing your profile…',
-  },
 });
 
 interface IProps extends WrappedComponentProps {
   canImportFromFerdium: boolean;
-  isWorking: boolean;
   onImport: () => void;
   onStartFresh: () => void;
 }
 
 class FirstLocalProfile extends Component<IProps> {
   render(): ReactElement {
-    const { canImportFromFerdium, isWorking, onImport, onStartFresh, intl } =
-      this.props;
+    const { canImportFromFerdium, onImport, onStartFresh, intl } = this.props;
 
     return (
       <div className="local-profile">
-        <img src="./assets/images/logo.svg" className="local-profile__logo" alt="" />
+        <img
+          src="./assets/images/logo.svg"
+          className="local-profile__logo"
+          alt=""
+        />
         <h1>{intl.formatMessage(messages.title)}</h1>
         <p>{intl.formatMessage(messages.description)}</p>
         {!canImportFromFerdium && (
@@ -58,24 +56,16 @@ class FirstLocalProfile extends Component<IProps> {
         )}
         <div className="local-profile__actions">
           {canImportFromFerdium && (
-            <button
-              type="button"
-              className="button"
-              disabled={isWorking}
-              onClick={onImport}
-            >
+            <button type="button" className="button" onClick={onImport}>
               {intl.formatMessage(messages.importButton)}
             </button>
           )}
           <button
             type="button"
             className="button button--ghost"
-            disabled={isWorking}
             onClick={onStartFresh}
           >
-            {isWorking
-              ? intl.formatMessage(messages.working)
-              : intl.formatMessage(messages.freshButton)}
+            {intl.formatMessage(messages.freshButton)}
           </button>
         </div>
       </div>

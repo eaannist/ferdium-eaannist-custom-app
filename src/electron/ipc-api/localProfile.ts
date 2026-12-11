@@ -6,13 +6,20 @@ import {
   importFerdiumSessionsOnly,
 } from '../localProfile';
 
-export default (params: { settings: Settings }) => {
+const debug = require('../../preload-safe-debug')('Ferdium:LocalProfile');
+
+export default (params: { settings: { app: Settings } }) => {
   ipcMain.handle('local-profile:get-state', async () => getLocalProfileState());
 
   ipcMain.handle(
     'local-profile:complete',
     async (_event, mode: 'import' | 'fresh') => {
-      await completeLocalProfile(mode, params.settings);
+      try {
+        await completeLocalProfile(mode, params.settings.app);
+      } catch (error) {
+        debug('Unable to finish local profile setup', error);
+        throw error;
+      }
       app.relaunch();
       app.exit(0);
     },

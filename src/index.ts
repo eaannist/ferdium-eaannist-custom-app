@@ -9,6 +9,7 @@ import {
   dialog,
   globalShortcut,
   ipcMain,
+  screen,
   session,
 } from 'electron';
 
@@ -45,7 +46,9 @@ import './electron/exception';
 // eslint-disable-next-line import/no-cycle
 import ipcApi from './electron/ipc-api';
 import { popupWindowOptions } from './electron/popupWindowOptions';
-import isPositionValid from './electron/windowUtils';
+import isPositionValid, {
+  centeredWindowPosition,
+} from './electron/windowUtils';
 import { mainIpcHandler as basicAuthHandler } from './features/basicAuth';
 import DBus from './lib/DBus';
 import TrayIcon from './lib/Tray';
@@ -252,14 +255,12 @@ const createWindow = () => {
     fullScreen: true, // Automatically restores the window to full screen, if it was last closed full screen
   });
 
-  let posX = mainWindowState.x || DEFAULT_WINDOW_OPTIONS.x;
-  let posY = mainWindowState.y || DEFAULT_WINDOW_OPTIONS.y;
-
-  if (!isPositionValid({ x: posX, y: posY })) {
-    debug('Window is out of screen bounds, resetting window');
-    posX = DEFAULT_WINDOW_OPTIONS.x;
-    posY = DEFAULT_WINDOW_OPTIONS.y;
-  }
+  const centered = centeredWindowPosition(screen.getPrimaryDisplay().workArea, {
+    width: mainWindowState.width,
+    height: mainWindowState.height,
+  });
+  const posX = centered.x;
+  const posY = centered.y;
 
   // Create the browser window.
   const backgroundColor = retrieveSettingValue(
