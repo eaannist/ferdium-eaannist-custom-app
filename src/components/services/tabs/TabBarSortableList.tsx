@@ -21,7 +21,6 @@ interface IProps {
   clearCache: (args: { serviceId: string }) => void;
   disableService: (args: { serviceId: string }) => void;
   enableService: (args: { serviceId: string }) => void;
-  groupOutlineColor?: string;
 }
 
 @observer
@@ -43,7 +42,6 @@ class TabBarSortableList extends Component<IProps> {
       showServiceNameSetting,
       showMessageBadgesEvenWhenMuted,
       useHorizontalStyle,
-      groupOutlineColor,
     } = this.props;
 
     return (
@@ -81,7 +79,6 @@ class TabBarSortableList extends Component<IProps> {
             showMessageBadgeWhenMutedSetting={showMessageBadgeWhenMutedSetting}
             showMessageBadgesEvenWhenMuted={showMessageBadgesEvenWhenMuted}
             showServiceNameSetting={showServiceNameSetting}
-            groupOutlineColor={groupOutlineColor}
           />
         ))}
       </ul>

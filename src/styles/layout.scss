@@ -200,8 +200,10 @@ body.win32:not(.isFullScreen) .app .app__content {
   }
 
   .sidebar__services {
+    align-items: stretch;
     display: flex;
     flex: 1 1 auto;
+    flex-direction: column;
     margin: var(--webview-padding) 0 var(--webview-padding)
       var(--webview-padding);
     min-height: 0;

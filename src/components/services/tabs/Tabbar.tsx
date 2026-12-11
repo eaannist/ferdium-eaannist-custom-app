@@ -99,11 +99,7 @@ class TabBar extends Component<IProps> {
     };
   };
 
-  renderSortableList(
-    key: string,
-    sectionServices: Service[],
-    groupOutlineColor?: string,
-  ): ReactNode {
+  renderSortableList(key: string, sectionServices: Service[]): ReactNode {
     if (sectionServices.length === 0) {
       return null;
     }
@@ -152,7 +148,6 @@ class TabBar extends Component<IProps> {
         showServiceNameSetting={showServiceNameSetting}
         showMessageBadgesEvenWhenMuted={showMessageBadgesEvenWhenMuted}
         useHorizontalStyle={useHorizontalStyle}
-        groupOutlineColor={groupOutlineColor}
       />
     );
   }
@@ -188,11 +183,7 @@ class TabBar extends Component<IProps> {
               />
               {block.group.collapsed
                 ? null
-                : this.renderSortableList(
-                    block.group.id,
-                    block.services,
-                    block.group.color,
-                  )}
+                : this.renderSortableList(block.group.id, block.services)}
             </div>
           );
         })}

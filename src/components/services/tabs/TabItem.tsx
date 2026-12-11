@@ -123,7 +123,6 @@ interface IProps extends WrappedComponentProps, WithStylesProps<typeof styles> {
   showServiceNameSetting: boolean;
   showMessageBadgesEvenWhenMuted: boolean;
   service: Service;
-  groupOutlineColor?: string;
   shortcutIndex: number;
   stores?: Stores;
   reload: () => void;
@@ -264,7 +263,6 @@ class TabItem extends Component<IProps, IState> {
       showMessageBadgeWhenMutedSetting,
       showServiceNameSetting,
       showMessageBadgesEvenWhenMuted,
-      groupOutlineColor,
     } = this.props;
     const { intl } = this.props;
 
@@ -377,13 +375,7 @@ class TabItem extends Component<IProps, IState> {
           'has-custom-icon': service.hasCustomIcon,
           'is-disabled': !service.isEnabled,
           'is-label-enabled': showServiceNameSetting,
-          'is-grouped': Boolean(groupOutlineColor),
         })}
-        style={
-          groupOutlineColor
-            ? { borderLeft: `3px solid ${groupOutlineColor}` }
-            : undefined
-        }
         onClick={clickHandler}
         onKeyDown={noop}
         role="presentation"
