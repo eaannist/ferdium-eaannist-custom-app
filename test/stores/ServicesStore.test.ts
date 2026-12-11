@@ -1,3 +1,5 @@
+import ms from 'ms';
+
 import type ServicesStoreClass from '../../src/stores/ServicesStore';
 
 function mockCreateDebugLogger() {
@@ -39,6 +41,25 @@ function buildStoreWithActiveService(active: unknown) {
   const store = Object.create(ServicesStore.prototype) as ServicesStoreClass;
   Object.defineProperty(store, 'active', { value: active });
   store._focusActiveService = jest.fn();
+  return store;
+}
+
+function buildMaintenanceStore(service: Record<string, unknown>) {
+  const store = Object.create(ServicesStore.prototype) as ServicesStoreClass;
+  Object.defineProperty(store, 'enabled', { value: [service] });
+  store.one = jest.fn().mockReturnValue(service);
+  store.stores = {
+    settings: {
+      all: {
+        app: {
+          idleUnloadSeconds: 300,
+        },
+      },
+    },
+    app: {
+      isOnline: true,
+    },
+  } as unknown as ServicesStoreClass['stores'];
   return store;
 }
 
@@ -89,6 +110,129 @@ describe('ServicesStore', () => {
       jest.runAllTimers();
 
       expect(store._focusActiveService).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('_serviceMaintenance idle unload', () => {
+    const idleThresholdMs = ms('300s');
+
+    it('requests hibernation when inactive and idle past the threshold', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        isActive: false,
+        isMediaPlaying: false,
+        canHibernate: true,
+        lastUsed: Date.now() - idleThresholdMs - 1000,
+        lastHibernated: null,
+        isHibernationRequested: false,
+        retryFailedLoad: jest.fn(),
+      };
+      const store = buildMaintenanceStore(service);
+
+      store._serviceMaintenance();
+
+      expect(service.isHibernationRequested).toBe(true);
+    });
+
+    it('does not hibernate when lastUsed is still within the threshold', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        isActive: false,
+        isMediaPlaying: false,
+        canHibernate: true,
+        lastUsed: Date.now() - 60_000,
+        lastHibernated: null,
+        isHibernationRequested: false,
+        retryFailedLoad: jest.fn(),
+      };
+      const store = buildMaintenanceStore(service);
+
+      store._serviceMaintenance();
+
+      expect(service.isHibernationRequested).toBe(false);
+    });
+
+    it('does not hibernate the active service even when idle', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        isActive: true,
+        isMediaPlaying: false,
+        canHibernate: true,
+        lastUsed: Date.now() - idleThresholdMs - 1000,
+        lastHibernated: null,
+        isHibernationRequested: false,
+        retryFailedLoad: jest.fn(),
+      };
+      const store = buildMaintenanceStore(service);
+
+      store._serviceMaintenance();
+
+      expect(service.isHibernationRequested).toBe(false);
+    });
+
+    it('leaves an already hibernated service requested without auto wake', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        isActive: false,
+        isMediaPlaying: false,
+        canHibernate: true,
+        lastUsed: Date.now() - idleThresholdMs - 1000,
+        lastHibernated: Date.now() - idleThresholdMs,
+        isHibernationRequested: true,
+        retryFailedLoad: jest.fn(),
+      };
+      const store = buildMaintenanceStore(service);
+
+      store._serviceMaintenance();
+
+      expect(service.isHibernationRequested).toBe(true);
+    });
+  });
+
+  describe('_hibernate', () => {
+    it('does not set hibernation when media is playing', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        canHibernate: false,
+        isHibernationRequested: false,
+        lastHibernated: null,
+      };
+      const store = Object.create(
+        ServicesStore.prototype,
+      ) as ServicesStoreClass;
+      store.one = jest.fn().mockReturnValue(service);
+
+      store._hibernate({ serviceId: 'svc-1' });
+
+      expect(service.isHibernationRequested).toBe(false);
+    });
+  });
+
+  describe('_awake', () => {
+    it('clears hibernation and updates lastUsed', () => {
+      const before = Date.now();
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        isHibernationRequested: true,
+        lastHibernated: before - 60_000,
+        lastUsed: before - 120_000,
+      };
+      const store = Object.create(
+        ServicesStore.prototype,
+      ) as ServicesStoreClass;
+      store.one = jest.fn().mockReturnValue(service);
+
+      store._awake({ serviceId: 'svc-1' });
+
+      expect(service.isHibernationRequested).toBe(false);
+      expect(service.lastHibernated).toBeNull();
+      expect(service.lastUsed).toBeGreaterThanOrEqual(before);
     });
   });
 });

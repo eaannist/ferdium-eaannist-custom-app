@@ -129,8 +129,6 @@ export default class ServicesStore extends TypedStore {
     this.actions.service.openDevToolsForActiveService.listen(
       this._openDevToolsForActiveService.bind(this),
     );
-    this.actions.service.hibernate.listen(this._hibernate.bind(this));
-    this.actions.service.awake.listen(this._awake.bind(this));
     this.actions.service.resetLastPollTimer.listen(
       this._resetLastPollTimer.bind(this),
     );
@@ -275,26 +273,13 @@ export default class ServicesStore extends TypedStore {
   _serviceMaintenance() {
     for (const service of this.enabled) {
       // Defines which services should be hibernated or woken up
-      if (!service.isActive) {
-        if (
-          !service.lastHibernated &&
-          Date.now() - service.lastUsed >
-            ms(`${this.stores.settings.all.app.hibernationStrategy}s`)
-        ) {
-          // If service is stale, hibernate it.
-          this._hibernate({ serviceId: service.id });
-        }
-
-        if (
-          service.isWakeUpEnabled &&
-          service.lastHibernated &&
-          Number(this.stores.settings.all.app.wakeUpStrategy) > 0 &&
-          Date.now() - service.lastHibernated >
-            ms(`${this.stores.settings.all.app.wakeUpStrategy}s`)
-        ) {
-          // If service is in hibernation and the wakeup time has elapsed, wake it.
-          this._awake({ serviceId: service.id, automatic: true });
-        }
+      if (
+        !service.isActive &&
+        !service.lastHibernated &&
+        Date.now() - service.lastUsed >
+          ms(`${this.stores.settings.all.app.idleUnloadSeconds}s`)
+      ) {
+        this._hibernate({ serviceId: service.id });
       }
 
       service.retryFailedLoad(this.stores.app.isOnline);
@@ -470,8 +455,6 @@ export default class ServicesStore extends TypedStore {
     // eslint-disable-next-line no-param-reassign
     serviceData = {
       isEnabled: DEFAULT_SERVICE_SETTINGS.isEnabled,
-      isHibernationEnabled: DEFAULT_SERVICE_SETTINGS.isHibernationEnabled,
-      isWakeUpEnabled: DEFAULT_SERVICE_SETTINGS.isWakeUpEnabled,
       isNotificationEnabled: DEFAULT_SERVICE_SETTINGS.isNotificationEnabled,
       isBadgeEnabled: DEFAULT_SERVICE_SETTINGS.isBadgeEnabled,
       isMediaBadgeEnabled: DEFAULT_SERVICE_SETTINGS.isMediaBadgeEnabled,
@@ -1181,64 +1164,11 @@ export default class ServicesStore extends TypedStore {
     service.lastHibernated = Date.now();
   }
 
-  @action _awake({
-    serviceId,
-    automatic,
-  }: {
-    serviceId: string;
-    automatic?: boolean;
-  }) {
+  @action _awake({ serviceId }: { serviceId: string }) {
     const now = Date.now();
     const service = this.one(serviceId);
-    const automaticTag = automatic ? ' automatically ' : ' ';
-    debug(
-      `Waking up${automaticTag}from service hibernation for ${service.name}`,
-    );
-
-    if (automatic) {
-      // if this is an automatic wake up, use the wakeUpHibernationStrategy
-      // which sets the lastUsed time to an offset from now rather than to now.
-      // Also add an optional random splay to desync the wakeups and
-      // potentially reduce load.
-      //
-      // offsetNow = now - (hibernationStrategy - wakeUpHibernationStrategy)
-      //
-      // if wUHS = hS = 60, offsetNow = now.  hibernation again in 60 seconds.
-      //
-      // if wUHS = 20 and hS = 60, offsetNow = now - 40.  hibernation again in
-      // 20 seconds.
-      //
-      // possibly also include splay in wUHS before subtracting from hS.
-      //
-      const mainStrategy = this.stores.settings.all.app.hibernationStrategy;
-      let strategy = this.stores.settings.all.app.wakeUpHibernationStrategy;
-      debug(`wakeUpHibernationStrategy = ${strategy}`);
-      debug(`hibernationStrategy = ${mainStrategy}`);
-      if (!strategy || strategy < 1) {
-        strategy = this.stores.settings.all.app.hibernationStrategy;
-      }
-      let splay = 0;
-      // Add splay.  This will keep the service awake a little longer.
-      if (
-        this.stores.settings.all.app.wakeUpHibernationSplay &&
-        Math.random() >= 0.5
-      ) {
-        // Add 10 additional seconds 50% of the time.
-        splay = 10;
-        debug('Added splay');
-      } else {
-        debug('skipping splay');
-      }
-      // wake up again in strategy + splay seconds instead of mainStrategy seconds.
-      service.lastUsed = now - ms(`${mainStrategy - (strategy + splay)}s`);
-    } else {
-      service.lastUsed = now;
-    }
-    debug(
-      `Setting service.lastUsed to ${service.lastUsed} (${
-        (now - service.lastUsed) / 1000
-      }s ago)`,
-    );
+    debug(`Waking up from service hibernation for ${service.name}`);
+    service.lastUsed = now;
     service.isHibernationRequested = false;
     service.lastHibernated = null;
   }

@@ -144,12 +144,6 @@ export default class Service {
   // TODO: is this used?
   @observable restrictionType = null;
 
-  @observable isHibernationEnabled: boolean =
-    DEFAULT_SERVICE_SETTINGS.isHibernationEnabled;
-
-  @observable isWakeUpEnabled: boolean =
-    DEFAULT_SERVICE_SETTINGS.isWakeUpEnabled;
-
   @observable isHibernationRequested: boolean = false;
 
   @observable onlyShowFavoritesInUnreadCount: boolean = false;
@@ -261,25 +255,6 @@ export default class Service {
       data.userAgentPref,
       this.userAgentPref,
     );
-    this.isHibernationEnabled = ifUndefined<boolean>(
-      data.isHibernationEnabled,
-      this.isHibernationEnabled,
-    );
-    this.isWakeUpEnabled = ifUndefined<boolean>(
-      data.isWakeUpEnabled,
-      this.isWakeUpEnabled,
-    );
-
-    // Check if "Hibernate on Startup" is enabled and hibernate all services except active one
-    const { hibernateOnStartup } = window['ferdium'].stores.settings.app;
-    // The service store is probably not loaded yet so we need to use localStorage data to get active service
-    const isActive =
-      window.localStorage.service &&
-      JSON.parse(window.localStorage.service).activeService === this.id;
-    if (hibernateOnStartup && !isActive) {
-      this.isHibernationRequested = true;
-    }
-
     autorun((): void => {
       this._setAutoRun();
     });
@@ -420,7 +395,7 @@ export default class Service {
   }
 
   @computed get canHibernate(): boolean {
-    return this.isHibernationEnabled && !this.isMediaPlaying;
+    return !this.isMediaPlaying;
   }
 
   @computed get isHibernating(): boolean {
