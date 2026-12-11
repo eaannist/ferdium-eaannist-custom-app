@@ -70,6 +70,23 @@ app.userAgentFallback = userAgent();
 let mainWindow: BrowserWindow | undefined;
 let willQuitApp = false;
 let overrideAppQuitForUpdate = false;
+let serviceHostWindowHidden = false;
+
+function notifyServiceHostHidden(): void {
+  if (serviceHostWindowHidden || !mainWindow) {
+    return;
+  }
+  serviceHostWindowHidden = true;
+  mainWindow.webContents.send('service-host-hidden');
+}
+
+function notifyServiceHostShown(): void {
+  if (!serviceHostWindowHidden || !mainWindow) {
+    return;
+  }
+  serviceHostWindowHidden = false;
+  mainWindow.webContents.send('service-host-shown');
+}
 
 // eslint-disable-next-line unicorn/prefer-event-target
 export const appEvents = new EventEmitter();
@@ -509,6 +526,8 @@ const createWindow = () => {
   // For Windows we need to store a flag to properly restore the window
   // if the window was maximized before minimizing it so system tray
   mainWindow.on('minimize', () => {
+    notifyServiceHostHidden();
+
     // @ts-expect-error Property 'wasMaximized' does not exist on type 'App'.
     app.wasMaximized = app.isMaximized;
 
@@ -522,6 +541,10 @@ const createWindow = () => {
       mainWindow?.setSkipTaskbar(true);
       trayIcon.show();
     }
+  });
+
+  mainWindow.on('hide', () => {
+    notifyServiceHostHidden();
   });
 
   mainWindow.on('maximize', () => {
@@ -539,6 +562,7 @@ const createWindow = () => {
 
   mainWindow.on('restore', () => {
     debug('Window: restore');
+    notifyServiceHostShown();
     mainWindow?.setSkipTaskbar(false);
 
     // @ts-expect-error Property 'wasMaximized' does not exist on type 'App'.
@@ -568,6 +592,7 @@ const createWindow = () => {
   }
 
   mainWindow.on('show', () => {
+    notifyServiceHostShown();
     debug('Skip taskbar: true');
     mainWindow?.setSkipTaskbar(false);
   });

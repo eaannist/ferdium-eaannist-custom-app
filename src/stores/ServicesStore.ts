@@ -68,6 +68,14 @@ export default class ServicesStore extends TypedStore {
 
   private toggleToTalkCallback = () => this.active?.toggleToTalk();
 
+  private serviceHostHiddenCallback = () => this._suspendForHiddenWindow();
+
+  private serviceHostShownCallback = () => this._resumeAfterShown();
+
+  private hiddenWindowSuspended = false;
+
+  private hiddenWindowResumeServiceIds: string[] = [];
+
   constructor(stores: Stores, api: ApiInterface, actions: Actions) {
     super(stores, api, actions);
 
@@ -242,6 +250,8 @@ export default class ServicesStore extends TypedStore {
     super.initialize();
 
     ipcRenderer.on('toggle-to-talk', this.toggleToTalkCallback);
+    ipcRenderer.on('service-host-hidden', this.serviceHostHiddenCallback);
+    ipcRenderer.on('service-host-shown', this.serviceHostShownCallback);
 
     // Check services to become hibernated
     this.serviceMaintenanceTick();
@@ -251,6 +261,8 @@ export default class ServicesStore extends TypedStore {
     super.teardown();
 
     ipcRenderer.off('toggle-to-talk', this.toggleToTalkCallback);
+    ipcRenderer.off('service-host-hidden', this.serviceHostHiddenCallback);
+    ipcRenderer.off('service-host-shown', this.serviceHostShownCallback);
 
     // Stop checking services for hibernation
     this.serviceMaintenanceTick.cancel();
@@ -1162,6 +1174,42 @@ export default class ServicesStore extends TypedStore {
 
     service.isHibernationRequested = true;
     service.lastHibernated = Date.now();
+  }
+
+  @action _suspendForHiddenWindow() {
+    if (this.hiddenWindowSuspended) {
+      return;
+    }
+
+    const threshold = ms(`${this.stores.settings.all.app.idleUnloadSeconds}s`);
+    const now = Date.now();
+    const resumeIds: string[] = [];
+
+    for (const service of this.enabled) {
+      if (
+        !service.isHibernationRequested &&
+        now - service.lastUsed <= threshold
+      ) {
+        resumeIds.push(service.id);
+      }
+      this._hibernate({ serviceId: service.id });
+    }
+
+    this.hiddenWindowResumeServiceIds = resumeIds;
+    this.hiddenWindowSuspended = true;
+  }
+
+  @action _resumeAfterShown() {
+    if (!this.hiddenWindowSuspended) {
+      return;
+    }
+
+    for (const serviceId of this.hiddenWindowResumeServiceIds) {
+      this._awake({ serviceId });
+    }
+
+    this.hiddenWindowResumeServiceIds = [];
+    this.hiddenWindowSuspended = false;
   }
 
   @action _awake({ serviceId }: { serviceId: string }) {

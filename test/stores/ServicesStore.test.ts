@@ -63,6 +63,29 @@ function buildMaintenanceStore(service: Record<string, unknown>) {
   return store;
 }
 
+function buildHiddenWindowStore(services: Record<string, unknown>[]) {
+  const store = Object.create(ServicesStore.prototype) as ServicesStoreClass;
+  Object.defineProperty(store, 'enabled', { value: services });
+  store.one = jest.fn((id: string) =>
+    services.find(service => service.id === id),
+  ) as unknown as ServicesStoreClass['one'];
+  store.stores = {
+    settings: {
+      all: {
+        app: {
+          idleUnloadSeconds: 300,
+        },
+      },
+    },
+  } as unknown as ServicesStoreClass['stores'];
+  return store;
+}
+
+function hiddenWindowResumeIds(store: ServicesStoreClass): string[] {
+  return (store as unknown as { hiddenWindowResumeServiceIds: string[] })
+    .hiddenWindowResumeServiceIds;
+}
+
 describe('ServicesStore', () => {
   it('clears UserAgent webview reference when detaching a service', () => {
     const store = Object.create(ServicesStore.prototype) as ServicesStoreClass;
@@ -208,6 +231,87 @@ describe('ServicesStore', () => {
       store.one = jest.fn().mockReturnValue(service);
 
       store._hibernate({ serviceId: 'svc-1' });
+
+      expect(service.isHibernationRequested).toBe(false);
+    });
+  });
+
+  describe('hidden window suspend and resume', () => {
+    const idleThresholdMs = ms('300s');
+
+    it('hibernates recent services on suspend and wakes them on resume', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        canHibernate: true,
+        lastUsed: Date.now() - 60_000,
+        isHibernationRequested: false,
+        lastHibernated: null,
+      };
+      const store = buildHiddenWindowStore([service]);
+
+      store._suspendForHiddenWindow();
+
+      expect(service.isHibernationRequested).toBe(true);
+      expect(hiddenWindowResumeIds(store)).toEqual(['svc-1']);
+
+      store._resumeAfterShown();
+
+      expect(service.isHibernationRequested).toBe(false);
+      expect(hiddenWindowResumeIds(store)).toEqual([]);
+    });
+
+    it('does not wake services that were already past the idle threshold', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        canHibernate: true,
+        lastUsed: Date.now() - idleThresholdMs - 1000,
+        isHibernationRequested: false,
+        lastHibernated: null,
+      };
+      const store = buildHiddenWindowStore([service]);
+
+      store._suspendForHiddenWindow();
+      store._resumeAfterShown();
+
+      expect(service.isHibernationRequested).toBe(true);
+    });
+
+    it('does not hibernate services that are playing media', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        canHibernate: false,
+        lastUsed: Date.now() - 60_000,
+        isHibernationRequested: false,
+        lastHibernated: null,
+      };
+      const store = buildHiddenWindowStore([service]);
+
+      store._suspendForHiddenWindow();
+
+      expect(service.isHibernationRequested).toBe(false);
+      expect(hiddenWindowResumeIds(store)).toEqual(['svc-1']);
+    });
+
+    it('keeps the resume list when suspend runs twice without resume', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        canHibernate: true,
+        lastUsed: Date.now() - 60_000,
+        isHibernationRequested: false,
+        lastHibernated: null,
+      };
+      const store = buildHiddenWindowStore([service]);
+
+      store._suspendForHiddenWindow();
+      store._suspendForHiddenWindow();
+
+      expect(hiddenWindowResumeIds(store)).toEqual(['svc-1']);
+
+      store._resumeAfterShown();
 
       expect(service.isHibernationRequested).toBe(false);
     });
