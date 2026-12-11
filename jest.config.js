@@ -35,4 +35,12 @@ module.exports = {
     '^.+\\.tsx?$': 'esbuild-runner/jest',
     '^.+\\.ts?$': 'esbuild-runner/jest',
   },
+
+  moduleNameMapper: {
+    '^@electron/remote$': '<rootDir>/test/__mocks__/electron-remote.ts',
+    '^react-topbar-progress-indicator$':
+      '<rootDir>/test/__mocks__/react-topbar-progress-indicator.ts',
+    '(.*)/environment-remote$':
+      '<rootDir>/test/__mocks__/environment-remote.ts',
+  },
 };
