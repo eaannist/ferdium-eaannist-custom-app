@@ -4,6 +4,7 @@ import { ensureFileSync, pathExistsSync, writeFileSync } from 'fs-extra';
 import { debounce, remove } from 'lodash';
 import { action, computed, makeObservable, observable, reaction } from 'mobx';
 import ms from 'ms';
+import { defineMessages } from 'react-intl';
 
 import type { Stores } from '../@types/stores.types';
 import type { Actions } from '../actions/lib/actions';
@@ -36,6 +37,13 @@ const NOTIFICATION_POLL_LOAD_TIMEOUT_MS = ms('60s');
 export const NOTIFICATION_POLL_GAP_MS = 15_000;
 
 const DEFAULT_NOTIFICATION_POLL_INTERVAL_MS = ms('120s');
+
+const messages = defineMessages({
+  sleepPollNewMessages: {
+    id: 'services.sleepPoll.newMessages',
+    defaultMessage: '{count} new messages',
+  },
+});
 
 export default class ServicesStore extends TypedStore {
   @observable allServicesRequest: CachedRequest = new CachedRequest(
@@ -101,6 +109,12 @@ export default class ServicesStore extends TypedStore {
   private notificationPollQueue: string[] = [];
 
   private notificationPollPageReady = false;
+
+  // Unread count when this read started. A higher count at the end is a
+  // message the site never turned into a system notification.
+  private notificationPollBaselineDirect = 0;
+
+  private notificationPollSiteNotified = false;
 
   constructor(stores: Stores, api: ApiInterface, actions: Actions) {
     super(stores, api, actions);
@@ -860,6 +874,10 @@ export default class ServicesStore extends TypedStore {
       }
 
       case 'notification': {
+        if (serviceId === this.notificationPollTurnServiceId) {
+          this.notificationPollSiteNotified = true;
+        }
+
         const { notificationId, options } = args[0];
 
         const { isTwoFactorAutoCatcherEnabled, twoFactorAutoCatcherMatcher } =
@@ -1337,6 +1355,8 @@ export default class ServicesStore extends TypedStore {
     this.notificationPollPageReady = false;
     this.notificationPollTurnServiceId = serviceId;
     const service = this.one(serviceId);
+    this.notificationPollBaselineDirect = service.unreadDirectMessageCount ?? 0;
+    this.notificationPollSiteNotified = false;
     service.isSleepReading = true;
     this._wake({ serviceId });
     this._armNotificationPollLoadTimeout();
@@ -1408,12 +1428,14 @@ export default class ServicesStore extends TypedStore {
     if (turnId) {
       const service = this.one(turnId);
       if (service) {
+        this._notifyUnreadFoundWhileReading(service);
         service.isSleepReading = false;
       }
       this._stopRecipePolling(turnId);
     }
     this.notificationPollTurnServiceId = null;
     this.notificationPollPageReady = false;
+    this.notificationPollSiteNotified = false;
   }
 
   @action _stopNotificationPoll() {
@@ -1433,15 +1455,63 @@ export default class ServicesStore extends TypedStore {
 
     const service = this.one(turnId);
     if (service) {
+      this._notifyUnreadFoundWhileReading(service);
       service.lastNotificationCheckAt = Date.now();
     }
 
     this.notificationPollTurnServiceId = null;
     this.notificationPollPageReady = false;
+    this.notificationPollSiteNotified = false;
     this._stopRecipePolling(turnId);
     this._sleep({ serviceId: turnId });
     this._armNotificationPollGap();
     this._maybeStartNotificationPoll();
+  }
+
+  _notifyUnreadFoundWhileReading(service: Service): void {
+    if (this.notificationPollSiteNotified || !service.isNotificationEnabled) {
+      return;
+    }
+
+    const current = service.unreadDirectMessageCount ?? 0;
+    const added = current - this.notificationPollBaselineDirect;
+    if (added <= 0) {
+      return;
+    }
+
+    const appSettings = this.stores.settings.all.app;
+    if (
+      appSettings.scheduledDNDEnabled &&
+      isInTimeframe(appSettings.scheduledDNDStart, appSettings.scheduledDNDEnd)
+    ) {
+      return;
+    }
+
+    const isPrivate = appSettings.privateNotifications === true;
+    const options: { body: string; silent?: boolean } = {
+      body: isPrivate ? '' : this._sleepPollNotificationBody(added),
+    };
+
+    if (service.isMuted || appSettings.isAppMuted) {
+      options.silent = true;
+    }
+
+    this.actions.app.notify({
+      notificationId: `sleep-poll-${service.id}-${Date.now()}`,
+      title: service.name,
+      options,
+      serviceId: service.id,
+    });
+  }
+
+  _sleepPollNotificationBody(count: number): string {
+    const intl =
+      typeof window === 'undefined' ? undefined : window['ferdium']?.intl;
+    if (intl) {
+      return intl.formatMessage(messages.sleepPollNewMessages, { count });
+    }
+
+    return `${count} new messages`;
   }
 
   _stopRecipePolling(serviceId: string) {

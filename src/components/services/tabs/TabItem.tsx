@@ -389,18 +389,19 @@ class TabItem extends Component<IProps, IState> {
       >
         <span className="tab-item__icon-wrap">
           <ServiceIcon service={service} imageClassName="tab-item__icon" />
-          {service.isSleeping && (
-            <span className="tab-item__sleep" aria-label="Sleep mode">
-              zZ
-            </span>
-          )}
-          {service.isSleepReading && (
+          {service.isSleepReading ? (
             <span
               className="tab-item__sleep-read"
               aria-label="Reading notifications"
             >
               R
             </span>
+          ) : (
+            service.isSleeping && (
+              <span className="tab-item__sleep" aria-label="Sleep mode">
+                zZ
+              </span>
+            )
           )}
         </span>
         {showServiceNameSetting && (

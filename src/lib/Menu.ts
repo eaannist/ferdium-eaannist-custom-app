@@ -952,8 +952,8 @@ class FranzMenu implements StoresProps {
         dialog
           .showMessageBox({
             type: 'info',
-            title: 'Ferdium',
-            message: 'Ferdium',
+            title: 'FerdiumECA',
+            message: 'FerdiumECA',
             detail: aboutAppDetails,
             buttons: [
               intl.formatMessage(menuItems.ok),

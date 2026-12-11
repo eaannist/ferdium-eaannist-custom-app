@@ -60,7 +60,7 @@ const executablePath = isMac
     ? process.env.PORTABLE_EXECUTABLE_FILE
     : process.execPath;
 const autoLauncher = new AutoLaunch({
-  name: 'Ferdium',
+  name: 'FerdiumECA',
   path: executablePath,
 });
 
@@ -282,7 +282,7 @@ export default class AppStore extends TypedStore {
       }
     });
 
-    // Handle deep linking (ferdium://)
+    // Handle deep linking (ferdiumeca://)
     ipcRenderer.on('navigateFromDeepLink', (_, data) => {
       debug('Navigate from deep link', data);
       let { url } = data;

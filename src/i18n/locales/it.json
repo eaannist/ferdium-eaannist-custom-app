@@ -173,6 +173,7 @@
   "services.login": "Effettua il login per utlizzare Ferdium.",
   "services.serverInfo": "Facoltativamente, puoi cambiare il tuo server Ferdium cliccando l'ingranaggio nell'angolo in basso a sinistra. Se stai passando (da uno dei server ospitati) ad usare Ferdium senza un account, sappi che puoi esportare i tuoi dati da quel server e successivamente importarli usando il menu Aiuto per ripristinare tutti i tuoi spazi di lavoro e servizi configurati!",
   "services.serverless": "Usa Ferdium senza account",
+  "services.sleepPoll.newMessages": "{count} nuovi messaggi",
   "settings.account.account.editButton": "Modifica account",
   "settings.account.accountUnavailable": "Account non disponibile",
   "settings.account.accountUnavailableInfo": "Stai usando Ferdium senza un account. Se si desidera aggiungere un account, e tenere sincronizzati i servizi tra le installazioni, selezionare un server nel tab delle Impostazioni e quindi login.",

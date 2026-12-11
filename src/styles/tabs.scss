@@ -209,6 +209,7 @@
     letter-spacing: -0.04em;
     line-height: 1;
     padding: 1px 2px;
+    left: -2px;
     pointer-events: none;
     position: absolute;
     z-index: 2;
@@ -216,12 +217,10 @@
 
   .tab-item__sleep {
     background: rgba(0, 0, 0, 0.72);
-    left: -2px;
   }
 
   .tab-item__sleep-read {
     background: #7f1d1d;
-    right: -2px;
   }
 
   .tab-item__icon {

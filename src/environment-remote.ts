@@ -24,14 +24,15 @@ if (process.env.FERDIUM_APPDATA_DIR != null) {
 } else if (process.env.PORTABLE_EXECUTABLE_DIR != null) {
   app.setPath(
     'appData',
-    join(process.env.PORTABLE_EXECUTABLE_DIR, `${app.name}AppData`),
+    join(process.env.PORTABLE_EXECUTABLE_DIR, 'FerdiumECAAppData'),
   );
-  app.setPath('userData', join(app.getPath('appData'), `${app.name}AppData`));
+  app.setPath('userData', join(app.getPath('appData'), 'FerdiumECAAppData'));
 } else if (isWindows && process.env.APPDATA != null) {
-  // Official builds store the accountless profile in %APPDATA%\Ferdium.
-  // app.name follows package.json ("ferdium") and must not open a second folder.
+  // Packaged builds keep their profile away from the original Ferdium folder.
   app.setPath('appData', process.env.APPDATA);
-  app.setPath('userData', join(app.getPath('appData'), 'Ferdium'));
+  app.setPath('userData', join(app.getPath('appData'), 'FerdiumECA'));
+} else {
+  app.setPath('userData', join(app.getPath('appData'), 'FerdiumECA'));
 }
 
 export const isDevMode: boolean =
@@ -39,7 +40,7 @@ export const isDevMode: boolean =
     ? !app.isPackaged
     : Number.parseInt(process.env.ELECTRON_IS_DEV, 10) === 1;
 if (isDevMode) {
-  const devProfile = isWindows ? 'FerdiumDev' : `${app.name}Dev`;
+  const devProfile = isWindows ? 'FerdiumDev' : 'FerdiumECADev';
   app.setPath('userData', join(app.getPath('appData'), devProfile));
 }
 
@@ -79,5 +80,5 @@ export const API: string = api;
 export const API_VERSION: string = 'v1';
 export const WS_API: string = wsApi;
 export const WEBSITE: string = web;
-// For deeplink protocol: 'ferdium' or 'ferdium-dev' if we want '{DEEPLINK_PROTOCOL_CLIENT}://'
-export const protocolClient = isDevMode ? 'ferdium-dev' : 'ferdium';
+// For deeplink protocol: 'ferdiumeca' or 'ferdiumeca-dev' if we want '{DEEPLINK_PROTOCOL_CLIENT}://'
+export const protocolClient = isDevMode ? 'ferdiumeca-dev' : 'ferdiumeca';

@@ -728,6 +728,68 @@ describe('ServicesStore', () => {
       expect(service.isSleepRequested).toBe(false);
     });
 
+    it('shows a system notification when a sleep read finds new messages', () => {
+      const service = sleepingService({ unreadDirectMessageCount: 1 });
+      const store = buildNotificationPollStore([service]);
+      const notify = jest.fn();
+      store.actions = {
+        app: { notify },
+      } as unknown as ServicesStoreClass['actions'];
+
+      store._maybeStartNotificationPoll();
+      store._setUnreadMessageCount({
+        serviceId: 'svc-1',
+        count: { direct: 4, indirect: 0 },
+      });
+      store._endNotificationPollTurn();
+
+      expect(notify).toHaveBeenCalledTimes(1);
+      expect(notify.mock.calls[0][0]).toMatchObject({
+        title: 'Test',
+        serviceId: 'svc-1',
+        options: { body: '3 new messages' },
+      });
+    });
+
+    it('does not add a system notification when the site already sent one', () => {
+      const service = sleepingService({ unreadDirectMessageCount: 1 });
+      const store = buildNotificationPollStore([service]);
+      const notify = jest.fn();
+      store.actions = {
+        app: { notify },
+      } as unknown as ServicesStoreClass['actions'];
+
+      store._maybeStartNotificationPoll();
+      (
+        store as unknown as { notificationPollSiteNotified: boolean }
+      ).notificationPollSiteNotified = true;
+      store._setUnreadMessageCount({
+        serviceId: 'svc-1',
+        count: { direct: 4, indirect: 0 },
+      });
+      store._endNotificationPollTurn();
+
+      expect(notify).not.toHaveBeenCalled();
+    });
+
+    it('does not notify when the unread count is unchanged', () => {
+      const service = sleepingService({ unreadDirectMessageCount: 2 });
+      const store = buildNotificationPollStore([service]);
+      const notify = jest.fn();
+      store.actions = {
+        app: { notify },
+      } as unknown as ServicesStoreClass['actions'];
+
+      store._maybeStartNotificationPoll();
+      store._setUnreadMessageCount({
+        serviceId: 'svc-1',
+        count: { direct: 2, indirect: 0 },
+      });
+      store._endNotificationPollTurn();
+
+      expect(notify).not.toHaveBeenCalled();
+    });
+
     it('clears the active turn on cancel', () => {
       const service = sleepingService();
       const store = buildNotificationPollStore([service]);

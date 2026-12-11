@@ -1,7 +1,7 @@
 import type * as DeepLinkingModule from '../src/electron/deepLinking';
 
 jest.mock('../src/environment-remote', () => ({
-  protocolClient: 'ferdium',
+  protocolClient: 'ferdiumeca',
 }));
 
 const { default: handleDeepLink, getDeepLinkFromArgs } = jest.requireActual(
@@ -13,7 +13,7 @@ describe('deepLinking', () => {
     it('ignores Chromium command-line switches', () => {
       expect(
         getDeepLinkFromArgs([
-          'Ferdium.exe',
+          'FerdiumECA.exe',
           '--allow-file-access-from-files',
           '--source-app-id',
         ]),
@@ -23,18 +23,18 @@ describe('deepLinking', () => {
     it('extracts a Ferdium deep link among command-line switches', () => {
       expect(
         getDeepLinkFromArgs([
-          'Ferdium.exe',
+          'FerdiumECA.exe',
           '--allow-file-access-from-files',
-          'ferdium://service/123',
+          'ferdiumeca://service/123',
           '--source-app-id',
         ]),
-      ).toBe('ferdium://service/123');
+      ).toBe('ferdiumeca://service/123');
     });
 
     it('ignores Ferdium task switches', () => {
       expect(
         getDeepLinkFromArgs([
-          'Ferdium.exe',
+          'FerdiumECA.exe',
           '--reset-window',
           '--source-app-id',
         ]),
@@ -56,7 +56,7 @@ describe('deepLinking', () => {
       const send = jest.fn();
       const window = { webContents: { send } } as any;
 
-      handleDeepLink(window, 'ferdium://service/123');
+      handleDeepLink(window, 'ferdiumeca://service/123');
 
       expect(send).toHaveBeenCalledWith('navigateFromDeepLink', {
         url: 'service/123',
