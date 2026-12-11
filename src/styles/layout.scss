@@ -139,6 +139,26 @@ body.app-menu-open .services__webview webview {
   pointer-events: none !important;
 }
 
+body.settings-page-open .services {
+  flex: 0 0 0 !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+body.settings-page-open .services__webview,
+body.settings-page-open .services__webview webview {
+  height: 0 !important;
+  max-height: 0 !important;
+  min-height: 0 !important;
+  width: 0 !important;
+  max-width: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
 .window-draggable {
   height: 28px;
   left: 0;

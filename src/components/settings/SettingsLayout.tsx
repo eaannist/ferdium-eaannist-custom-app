@@ -6,11 +6,11 @@ import {
   defineMessages,
   injectIntl,
 } from 'react-intl';
-import { Outlet } from 'react-router-dom';
 import { isEscapeKeyPress } from '../../jsUtils';
-import Appear from '../ui/effects/Appear';
 import Icon from '../ui/icon';
 import ErrorBoundary from '../util/ErrorBoundary';
+
+const SETTINGS_PAGE_BODY_CLASS = 'settings-page-open';
 
 const messages = defineMessages({
   closeSettings: {
@@ -33,10 +33,12 @@ class SettingsLayout extends Component<PropsWithChildren<IProps>> {
   }
 
   componentDidMount(): void {
+    document.body.classList.add(SETTINGS_PAGE_BODY_CLASS);
     document.addEventListener('keydown', this.handleKeyDown, false);
   }
 
   componentWillUnmount(): void {
+    document.body.classList.remove(SETTINGS_PAGE_BODY_CLASS);
     document.removeEventListener('keydown', this.handleKeyDown, false);
   }
 
@@ -47,33 +49,25 @@ class SettingsLayout extends Component<PropsWithChildren<IProps>> {
   }
 
   render(): ReactElement {
-    const { navigation, closeSettings, intl } = this.props;
+    const { navigation, closeSettings, children, intl } = this.props;
 
     return (
-      <Appear transitionName="fadeIn-fast">
-        <div className="settings-wrapper">
-          <ErrorBoundary>
+      <div className="settings-page">
+        <ErrorBoundary>
+          <div className="settings franz-form">
+            {navigation}
+            {children}
             <button
               type="button"
-              className="settings-wrapper__action"
+              className="settings__close"
               onClick={closeSettings}
               aria-label={intl.formatMessage(messages.closeSettings)}
-            />
-            <div className="settings franz-form">
-              {navigation}
-              <Outlet />
-              <button
-                type="button"
-                className="settings__close"
-                onClick={closeSettings}
-                aria-label={intl.formatMessage(messages.closeSettings)}
-              >
-                <Icon icon={mdiClose} size={1.35} />
-              </button>
-            </div>
-          </ErrorBoundary>
-        </div>
-      </Appear>
+            >
+              <Icon icon={mdiClose} size={1.35} />
+            </button>
+          </div>
+        </ErrorBoundary>
+      </div>
     );
   }
 }
