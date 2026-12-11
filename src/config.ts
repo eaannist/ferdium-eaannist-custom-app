@@ -58,74 +58,41 @@ export const configMessages = defineMessages({
     defaultMessage: 'Do not expose public or local IPs',
   },
 
-  // HIBERNATION_STRATEGIES
-  hibernationExtremelyFast: {
-    id: 'config.hibernation.extremelyFast',
-    defaultMessage: 'Extremely Fast Hibernation (10sec)',
+  idleUnload1min: {
+    id: 'config.idleUnload.1min',
+    defaultMessage: '1 minute',
   },
-  hibernationVeryFast: {
-    id: 'config.hibernation.veryFast',
-    defaultMessage: 'Very Fast Hibernation (30sec)',
+  idleUnload5min: {
+    id: 'config.idleUnload.5min',
+    defaultMessage: '5 minutes',
   },
-  hibernationFast: {
-    id: 'config.hibernation.fast',
-    defaultMessage: 'Fast Hibernation (1min)',
+  idleUnload10min: {
+    id: 'config.idleUnload.10min',
+    defaultMessage: '10 minutes',
   },
-  hibernationNormal: {
-    id: 'config.hibernation.normal',
-    defaultMessage: 'Normal Hibernation (5min)',
+  idleUnload30min: {
+    id: 'config.idleUnload.30min',
+    defaultMessage: '30 minutes',
   },
-  hibernationSlow: {
-    id: 'config.hibernation.slow',
-    defaultMessage: 'Slow Hibernation (10min)',
+  idleUnload1hour: {
+    id: 'config.idleUnload.1hour',
+    defaultMessage: '1 hour',
   },
-  hibernationVerySlow: {
-    id: 'config.hibernation.verySlow',
-    defaultMessage: 'Very Slow Hibernation (30min)',
+  notificationPollGrace10sec: {
+    id: 'config.notificationPollGrace.10sec',
+    defaultMessage: '10 seconds',
   },
-  hibernationExtremelySlow: {
-    id: 'config.hibernation.extremelySlow',
-    defaultMessage: 'Extremely Slow Hibernation (1hour)',
+  notificationPollGrace20sec: {
+    id: 'config.notificationPollGrace.20sec',
+    defaultMessage: '20 seconds',
   },
-
-  // WAKE_UP_STRATEGIES
-  wakeUpNever: {
-    id: 'config.wakeUp.never',
-    defaultMessage: 'Never wake up',
+  notificationPollGrace45sec: {
+    id: 'config.notificationPollGrace.45sec',
+    defaultMessage: '45 seconds',
   },
-  wakeUp10sec: {
-    id: 'config.wakeUp.10sec',
-    defaultMessage: 'Wake up after 10sec',
-  },
-  wakeUp30sec: {
-    id: 'config.wakeUp.30sec',
-    defaultMessage: 'Wake up after 30sec',
-  },
-  wakeUp1min: {
-    id: 'config.wakeUp.1min',
-    defaultMessage: 'Wake up after 1min',
-  },
-  wakeUp5min: {
-    id: 'config.wakeUp.5min',
-    defaultMessage: 'Wake up after 5min',
-  },
-  wakeUp10min: {
-    id: 'config.wakeUp.10min',
-    defaultMessage: 'Wake up after 10min',
-  },
-  wakeUp30min: {
-    id: 'config.wakeUp.30min',
-    defaultMessage: 'Wake up after 30min',
-  },
-  wakeUp1hour: {
-    id: 'config.wakeUp.1hour',
-    defaultMessage: 'Wake up after 1hour',
-  },
-
-  // WAKE_UP_HIBERNATION_STRATEGIES
-  wakeUpHibernationUseMain: {
-    id: 'config.wakeUpHibernation.useMain',
-    defaultMessage: 'Use main hibernation strategy',
+  notificationPollGrace90sec: {
+    id: 'config.notificationPollGrace.90sec',
+    defaultMessage: '90 seconds',
   },
 
   // NAVIGATION_BAR_BEHAVIOURS
@@ -228,39 +195,21 @@ export const WEBRTC_IP_HANDLING_POLICY = {
 export const SCREENSHARE_CANCELLED_BY_USER =
   'desktop-capturer-selection__cancel';
 
-// NOTE: For internationalized version, use getI18nConfigObjects().HIBERNATION_STRATEGIES
-export const HIBERNATION_STRATEGIES = {
-  10: 'Extremely Fast Hibernation (10sec)',
-  30: 'Very Fast Hibernation (30sec)',
-  60: 'Fast Hibernation (1min)',
-  300: 'Normal Hibernation (5min)',
-  600: 'Slow Hibernation (10min)',
-  1800: 'Very Slow Hibernation (30min)',
-  3600: 'Extremely Slow Hibernation (1hour)',
+// NOTE: For internationalized version, use getI18nConfigObjects().IDLE_UNLOAD_SECONDS
+export const IDLE_UNLOAD_SECONDS = {
+  60: '1 minute',
+  300: '5 minutes',
+  600: '10 minutes',
+  1800: '30 minutes',
+  3600: '1 hour',
 };
 
-// NOTE: For internationalized version, use getI18nConfigObjects().WAKE_UP_STRATEGIES
-export const WAKE_UP_STRATEGIES = {
-  0: 'Never wake up',
-  10: 'Wake up after 10sec',
-  30: 'Wake up after 30sec',
-  60: 'Wake up after 1min',
-  300: 'Wake up after 5min',
-  600: 'Wake up after 10min',
-  1800: 'Wake up after 30min',
-  3600: 'Wake up after 1hour',
-};
-
-// NOTE: For internationalized version, use getI18nConfigObjects().WAKE_UP_HIBERNATION_STRATEGIES
-export const WAKE_UP_HIBERNATION_STRATEGIES = {
-  0: 'Use main hibernation strategy',
-  10: 'Extremely Fast Hibernation (10sec)',
-  30: 'Very Fast Hibernation (30sec)',
-  60: 'Fast Hibernation (1min)',
-  300: 'Normal Hibernation (5min)',
-  600: 'Slow Hibernation (10min)',
-  1800: 'Very Slow Hibernation (30min)',
-  3600: 'Extremely Slow Hibernation (1hour)',
+// NOTE: For internationalized version, use getI18nConfigObjects().NOTIFICATION_POLL_GRACE_SECONDS
+export const NOTIFICATION_POLL_GRACE_SECONDS = {
+  10: '10 seconds',
+  20: '20 seconds',
+  45: '45 seconds',
+  90: '90 seconds',
 };
 
 // NOTE: For internationalized version, use getI18nConfigObjects().NAVIGATION_BAR_BEHAVIOURS
@@ -614,11 +563,9 @@ export const DEFAULT_APP_SETTINGS = {
   scheduledDNDEnabled: false,
   scheduledDNDStart: '17:00',
   scheduledDNDEnd: '09:00',
-  hibernateOnStartup: true,
-  hibernationStrategy: '300', // seconds
-  wakeUpStrategy: '300', // seconds
-  wakeUpHibernationStrategy: '0', // seconds -- 0 means do the same as hibernationStrategy
-  wakeUpHibernationSplay: true,
+  idleUnloadSeconds: '300',
+  notificationPollEnabled: true,
+  notificationPollGraceSeconds: '20',
   inactivityLock: 0,
   automaticUpdates: true,
   universalDarkMode: true,
@@ -662,8 +609,6 @@ export const DEFAULT_APP_SETTINGS = {
 
 export const DEFAULT_SERVICE_SETTINGS = {
   isEnabled: true,
-  isHibernationEnabled: false,
-  isWakeUpEnabled: true,
   isNotificationEnabled: true,
   isBadgeEnabled: true,
   isMediaBadgeEnabled: false,
@@ -717,36 +662,19 @@ export const getI18nConfigObjects = (intl: any) => ({
     ),
   },
 
-  HIBERNATION_STRATEGIES: {
-    10: intl.formatMessage(configMessages.hibernationExtremelyFast),
-    30: intl.formatMessage(configMessages.hibernationVeryFast),
-    60: intl.formatMessage(configMessages.hibernationFast),
-    300: intl.formatMessage(configMessages.hibernationNormal),
-    600: intl.formatMessage(configMessages.hibernationSlow),
-    1800: intl.formatMessage(configMessages.hibernationVerySlow),
-    3600: intl.formatMessage(configMessages.hibernationExtremelySlow),
+  IDLE_UNLOAD_SECONDS: {
+    60: intl.formatMessage(configMessages.idleUnload1min),
+    300: intl.formatMessage(configMessages.idleUnload5min),
+    600: intl.formatMessage(configMessages.idleUnload10min),
+    1800: intl.formatMessage(configMessages.idleUnload30min),
+    3600: intl.formatMessage(configMessages.idleUnload1hour),
   },
 
-  WAKE_UP_STRATEGIES: {
-    0: intl.formatMessage(configMessages.wakeUpNever),
-    10: intl.formatMessage(configMessages.wakeUp10sec),
-    30: intl.formatMessage(configMessages.wakeUp30sec),
-    60: intl.formatMessage(configMessages.wakeUp1min),
-    300: intl.formatMessage(configMessages.wakeUp5min),
-    600: intl.formatMessage(configMessages.wakeUp10min),
-    1800: intl.formatMessage(configMessages.wakeUp30min),
-    3600: intl.formatMessage(configMessages.wakeUp1hour),
-  },
-
-  WAKE_UP_HIBERNATION_STRATEGIES: {
-    0: intl.formatMessage(configMessages.wakeUpHibernationUseMain),
-    10: intl.formatMessage(configMessages.hibernationExtremelyFast),
-    30: intl.formatMessage(configMessages.hibernationVeryFast),
-    60: intl.formatMessage(configMessages.hibernationFast),
-    300: intl.formatMessage(configMessages.hibernationNormal),
-    600: intl.formatMessage(configMessages.hibernationSlow),
-    1800: intl.formatMessage(configMessages.hibernationVerySlow),
-    3600: intl.formatMessage(configMessages.hibernationExtremelySlow),
+  NOTIFICATION_POLL_GRACE_SECONDS: {
+    10: intl.formatMessage(configMessages.notificationPollGrace10sec),
+    20: intl.formatMessage(configMessages.notificationPollGrace20sec),
+    45: intl.formatMessage(configMessages.notificationPollGrace45sec),
+    90: intl.formatMessage(configMessages.notificationPollGrace90sec),
   },
 
   NAVIGATION_BAR_BEHAVIOURS: {

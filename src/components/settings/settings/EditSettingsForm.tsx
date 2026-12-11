@@ -66,10 +66,10 @@ const messages = defineMessages({
     defaultMessage:
       'Sending telemetry data allows us to find errors in Ferdium - we will not send any personal information like your message data!',
   },
-  hibernateInfo: {
-    id: 'settings.app.hibernateInfo',
+  inactiveServicesInfo: {
+    id: 'settings.app.inactiveServicesInfo',
     defaultMessage:
-      'By default, Ferdium will keep all your services open and loaded in the background so they are ready when you want to use them. Service Hibernation will unload your services after a specified amount. This is useful to save RAM or keeping services from slowing down your computer.',
+      'Recently used services stay open. After this time, the page is unloaded. A service that is playing audio stays open.',
   },
   inactivityLockInfo: {
     id: 'settings.app.inactivityLockInfo',
@@ -124,9 +124,9 @@ const messages = defineMessages({
     id: 'settings.app.sectionMain',
     defaultMessage: 'Main',
   },
-  sectionHibernation: {
-    id: 'settings.app.sectionHibernation',
-    defaultMessage: 'Hibernation',
+  sectionInactiveServices: {
+    id: 'settings.app.sectionInactiveServices',
+    defaultMessage: 'Inactive services',
   },
   sectionGeneralUi: {
     id: 'settings.app.sectionGeneralUi',
@@ -815,10 +815,11 @@ class EditSettingsForm extends Component<IProps, IState> {
                 <HrSections />
 
                 <H2 className="settings__section_header">
-                  {intl.formatMessage(messages.sectionHibernation)}
+                  {intl.formatMessage(messages.sectionInactiveServices)}
                 </H2>
-                <Select field={form.$('hibernationStrategy')} />
-                <Toggle {...form.$('hibernateOnStartup').bind()} />
+                <Select field={form.$('idleUnloadSeconds')} />
+                <Toggle {...form.$('notificationPollEnabled').bind()} />
+                <Select field={form.$('notificationPollGraceSeconds')} />
                 <p
                   className="settings__message"
                   style={{
@@ -828,12 +829,10 @@ class EditSettingsForm extends Component<IProps, IState> {
                     marginBottom: '2rem',
                   }}
                 >
-                  <span>{intl.formatMessage(messages.hibernateInfo)}</span>
+                  <span>
+                    {intl.formatMessage(messages.inactiveServicesInfo)}
+                  </span>
                 </p>
-
-                <Select field={form.$('wakeUpStrategy')} />
-                <Select field={form.$('wakeUpHibernationStrategy')} />
-                <Toggle {...form.$('wakeUpHibernationSplay').bind()} />
 
                 <HrSections />
 

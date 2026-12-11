@@ -134,25 +134,18 @@ const messages = defineMessages({
     id: 'settings.app.form.translatorLanguage',
     defaultMessage: 'Default Translator language',
   },
-  hibernateOnStartup: {
-    id: 'settings.app.form.hibernateOnStartup',
-    defaultMessage: 'Keep services in hibernation on startup',
+  idleUnloadSeconds: {
+    id: 'settings.app.form.idleUnloadSeconds',
+    defaultMessage: 'Unload a service after it has been unused for',
   },
-  hibernationStrategy: {
-    id: 'settings.app.form.hibernationStrategy',
-    defaultMessage: 'Hibernation strategy',
+  notificationPollEnabled: {
+    id: 'settings.app.form.notificationPollEnabled',
+    defaultMessage: 'Check inactive services for notifications',
   },
-  wakeUpStrategy: {
-    id: 'settings.app.form.wakeUpStrategy',
-    defaultMessage: 'Wake up strategy',
-  },
-  wakeUpHibernationStrategy: {
-    id: 'settings.app.form.wakeUpHibernationStrategy',
-    defaultMessage: 'Hibernation strategy after automatic wake up',
-  },
-  wakeUpHibernationSplay: {
-    id: 'settings.app.form.wakeUpHibernationSplay',
-    defaultMessage: 'Splay hibernate/wake cycles to reduce load',
+  notificationPollGraceSeconds: {
+    id: 'settings.app.form.notificationPollGraceSeconds',
+    defaultMessage:
+      'How long an inactive service stays open during a notification check',
   },
   predefinedTodoServer: {
     id: 'settings.app.form.predefinedTodoServer',
@@ -456,11 +449,11 @@ class EditSettingsScreen extends Component<
       translatorEngine: settingsData.translatorEngine,
       translatorLanguage: settingsData.translatorLanguage,
       sentry: Boolean(settingsData.sentry),
-      hibernateOnStartup: Boolean(settingsData.hibernateOnStartup),
-      hibernationStrategy: Number(settingsData.hibernationStrategy),
-      wakeUpStrategy: Number(settingsData.wakeUpStrategy),
-      wakeUpHibernationStrategy: Number(settingsData.wakeUpHibernationStrategy),
-      wakeUpHibernationSplay: Boolean(settingsData.wakeUpHibernationSplay),
+      idleUnloadSeconds: Number(settingsData.idleUnloadSeconds),
+      notificationPollEnabled: Boolean(settingsData.notificationPollEnabled),
+      notificationPollGraceSeconds: Number(
+        settingsData.notificationPollGraceSeconds,
+      ),
       predefinedTodoServer: settingsData.predefinedTodoServer,
       customTodoServer: settingsData.customTodoServer,
       isLockingFeatureEnabled: Boolean(settingsData.isLockingFeatureEnabled),
@@ -647,21 +640,13 @@ class EditSettingsScreen extends Component<
       sort: false,
     });
 
-    // Use the internationalized hibernation strategy configuration
-    const hibernationStrategies = getSelectOptions({
-      locales: i18nConfig.HIBERNATION_STRATEGIES,
+    const idleUnloadOptions = getSelectOptions({
+      locales: i18nConfig.IDLE_UNLOAD_SECONDS,
       sort: false,
     });
 
-    // Use the internationalized wake-up strategy configuration
-    const wakeUpStrategies = getSelectOptions({
-      locales: i18nConfig.WAKE_UP_STRATEGIES,
-      sort: false,
-    });
-
-    // Use the internationalized wake-up hibernation strategy configuration
-    const wakeUpHibernationStrategies = getSelectOptions({
-      locales: i18nConfig.WAKE_UP_HIBERNATION_STRATEGIES,
+    const notificationPollGraceOptions = getSelectOptions({
+      locales: i18nConfig.NOTIFICATION_POLL_GRACE_SECONDS,
       sort: false,
     });
 
@@ -911,50 +896,32 @@ class EditSettingsScreen extends Component<
           default: DEFAULT_APP_SETTINGS.sentry,
           type: 'checkbox',
         },
-        hibernateOnStartup: {
-          label: intl.formatMessage(messages.hibernateOnStartup),
-          value: ifUndefined<boolean>(
-            settings.all.app.hibernateOnStartup,
-            DEFAULT_APP_SETTINGS.hibernateOnStartup,
+        idleUnloadSeconds: {
+          label: intl.formatMessage(messages.idleUnloadSeconds),
+          value: ifUndefined<string>(
+            settings.all.app.idleUnloadSeconds,
+            DEFAULT_APP_SETTINGS.idleUnloadSeconds,
           ),
-          default: DEFAULT_APP_SETTINGS.hibernateOnStartup,
+          default: DEFAULT_APP_SETTINGS.idleUnloadSeconds,
+          options: idleUnloadOptions,
+        },
+        notificationPollEnabled: {
+          label: intl.formatMessage(messages.notificationPollEnabled),
+          value: ifUndefined<boolean>(
+            settings.all.app.notificationPollEnabled,
+            DEFAULT_APP_SETTINGS.notificationPollEnabled,
+          ),
+          default: DEFAULT_APP_SETTINGS.notificationPollEnabled,
           type: 'checkbox',
         },
-        hibernationStrategy: {
-          label: intl.formatMessage(messages.hibernationStrategy),
+        notificationPollGraceSeconds: {
+          label: intl.formatMessage(messages.notificationPollGraceSeconds),
           value: ifUndefined<string>(
-            settings.all.app.hibernationStrategy,
-            DEFAULT_APP_SETTINGS.hibernationStrategy,
+            settings.all.app.notificationPollGraceSeconds,
+            DEFAULT_APP_SETTINGS.notificationPollGraceSeconds,
           ),
-          default: DEFAULT_APP_SETTINGS.hibernationStrategy,
-          options: hibernationStrategies,
-        },
-        wakeUpStrategy: {
-          label: intl.formatMessage(messages.wakeUpStrategy),
-          value: ifUndefined<string>(
-            settings.all.app.wakeUpStrategy,
-            DEFAULT_APP_SETTINGS.wakeUpStrategy,
-          ),
-          default: DEFAULT_APP_SETTINGS.wakeUpStrategy,
-          options: wakeUpStrategies,
-        },
-        wakeUpHibernationStrategy: {
-          label: intl.formatMessage(messages.wakeUpHibernationStrategy),
-          value: ifUndefined<string>(
-            settings.all.app.wakeUpHibernationStrategy,
-            DEFAULT_APP_SETTINGS.wakeUpHibernationStrategy,
-          ),
-          default: DEFAULT_APP_SETTINGS.wakeUpHibernationStrategy,
-          options: wakeUpHibernationStrategies,
-        },
-        wakeUpHibernationSplay: {
-          label: intl.formatMessage(messages.wakeUpHibernationSplay),
-          value: ifUndefined<boolean>(
-            settings.all.app.wakeUpHibernationSplay,
-            DEFAULT_APP_SETTINGS.wakeUpHibernationSplay,
-          ),
-          default: DEFAULT_APP_SETTINGS.wakeUpHibernationSplay,
-          type: 'checkbox',
+          default: DEFAULT_APP_SETTINGS.notificationPollGraceSeconds,
+          options: notificationPollGraceOptions,
         },
         predefinedTodoServer: {
           label: intl.formatMessage(messages.predefinedTodoServer),
