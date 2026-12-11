@@ -137,4 +137,3 @@ writeLogoSvg(
   join(root, 'src', 'assets', 'images', 'logo-beard-only.svg'),
   logoBytes,
 );
-writeLogoSvg(join(root, 'branding', 'ferdium-resources.svg'), logoBytes);
