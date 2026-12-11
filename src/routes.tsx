@@ -34,6 +34,7 @@ import ServicesScreen from './containers/settings/ServicesScreen';
 import SettingsWindow from './containers/settings/SettingsWindow';
 import SupportFerdiumScreen from './containers/settings/SupportScreen';
 import TeamScreen from './containers/settings/TeamScreen';
+import FirstLocalProfileScreen from './containers/setup/FirstLocalProfileScreen';
 import type { RealStores } from './stores';
 
 interface IProps {
@@ -54,6 +55,10 @@ class FerdiumRoutes extends Component<IProps> {
       // @ts-expect-error Fix me
       <HistoryRouter history={history}>
         <Routes>
+          <Route
+            path="/setup/local-profile"
+            element={<FirstLocalProfileScreen {...routeProps} />}
+          />
           <Route path="/auth" element={<AuthLayoutContainer {...routeProps} />}>
             <Route
               path="/auth"

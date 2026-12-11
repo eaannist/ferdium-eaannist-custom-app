@@ -297,6 +297,9 @@ interface UserStore extends TypedStore {
   SETUP_ROUTE: '/auth/signup/setup';
   SIGNUP_ROUTE: '/auth/signup';
   WELCOME_ROUTE: '/auth/welcome';
+  LOCAL_PROFILE_ROUTE: string;
+  canImportFromFerdium: boolean;
+  localProfileReady: boolean;
   accountType: () => void;
   authToken: () => void;
   deleteAccountRequest: () => void;

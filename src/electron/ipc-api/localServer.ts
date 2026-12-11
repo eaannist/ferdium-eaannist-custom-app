@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:net';
 import { type BrowserWindow, ipcMain } from 'electron';
 import { LOCAL_HOSTNAME, LOCAL_PORT } from '../../config';
+import { hasLocalProfileFlag } from '../localProfile';
 import { userDataPath } from '../../environment-remote';
 import { server } from '../../internal-server/start';
 
@@ -31,6 +32,11 @@ let token = '';
 export default (params: { mainWindow: BrowserWindow }) => {
   ipcMain.on('startLocalServer', () => {
     (async () => {
+      if (!(await hasLocalProfileFlag())) {
+        debug('Local profile not initialized; skip starting server');
+        return;
+      }
+
       if (!localServerStarted) {
         // Find next unused port for server
         port = LOCAL_PORT;

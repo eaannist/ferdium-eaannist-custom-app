@@ -50,9 +50,12 @@ export default class SettingsStore extends TypedStore {
     );
 
     reaction(
-      () => this.all.app.server,
-      server => {
-        if (server === LOCAL_SERVER) {
+      () => ({
+        server: this.all.app.server,
+        localProfileReady: this.stores.user.localProfileReady,
+      }),
+      ({ server, localProfileReady }) => {
+        if (server === LOCAL_SERVER && localProfileReady) {
           ipcRenderer.send('startLocalServer');
         }
       },

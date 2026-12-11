@@ -8,6 +8,7 @@ import dnd from './dnd';
 import download from './download';
 import focusState from './focusState';
 import languageDetect from './languageDetect';
+import localProfile from './localProfile';
 import localServer from './localServer';
 import processManager from './processManager';
 import sessionStorage from './sessionStorage';
@@ -25,6 +26,7 @@ export default (params: {
   clipboard();
   download(params);
   processManager();
+  localProfile({ settings: params.settings });
   localServer(params);
   languageDetect();
   dnd();

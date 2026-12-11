@@ -6,6 +6,7 @@ import {
   makeObservable,
   observable,
   reaction,
+  runInAction,
   when,
 } from 'mobx';
 import localStorage from 'mobx-localstorage';
@@ -25,6 +26,8 @@ const debug = require('../preload-safe-debug')('Ferdium:UserStore');
 // TODO: split stores into UserStore and AuthStore
 export default class UserStore extends TypedStore {
   BASE_ROUTE: string = '/auth';
+
+  LOCAL_PROFILE_ROUTE: string = '/setup/local-profile';
 
   WELCOME_ROUTE: string = `${this.BASE_ROUTE}/welcome`;
 
@@ -89,6 +92,10 @@ export default class UserStore extends TypedStore {
 
   private localResumeAttempted = false;
 
+  @observable localProfileReady: boolean = false;
+
+  @observable canImportFromFerdium: boolean = false;
+
   @observable userData: object = {};
 
   logoutReasonTypes = {
@@ -128,11 +135,24 @@ export default class UserStore extends TypedStore {
     // Data migration
     this._migrateUserLocale();
 
+    ipcRenderer
+      .invoke('local-profile:get-state')
+      .then((state: { hasProfile: boolean; canImportFromFerdium: boolean }) => {
+        runInAction(() => {
+          this.localProfileReady = state.hasProfile;
+          this.canImportFromFerdium = state.canImportFromFerdium;
+        });
+      })
+      .catch(error => {
+        debug('Unable to read local profile state', error);
+      });
+
     reaction(
       () => this.stores.settings.loaded,
       loaded => {
         if (
           !loaded ||
+          !this.localProfileReady ||
           this.localResumeAttempted ||
           this.isLoggedIn ||
           this.stores.settings.all.app.server !== LOCAL_SERVER
@@ -346,6 +366,14 @@ export default class UserStore extends TypedStore {
 
     const { router } = this.stores;
     const currentRoute = window.location.hash;
+
+    if (!this.localProfileReady) {
+      if (!currentRoute.includes(this.LOCAL_PROFILE_ROUTE)) {
+        router.push(this.LOCAL_PROFILE_ROUTE);
+      }
+      return;
+    }
+
     if (!this.isLoggedIn && currentRoute.includes('token=')) {
       router.push(this.WELCOME_ROUTE);
       const token = currentRoute.split('=')[1];

@@ -560,5 +560,11 @@
   "webControls.openInBrowser": "Open in Browser",
   "webControls.reload": "Reload",
   "welcome.loginButton": "Login to your account",
-  "welcome.signupButton": "Create a free account"
+  "welcome.signupButton": "Create a free account",
+  "localProfile.title": "Set up your local profile",
+  "localProfile.description": "FerdiumECA keeps all data on this computer. Import an existing Ferdium profile or start with an empty profile.",
+  "localProfile.importButton": "Import from Ferdium",
+  "localProfile.freshButton": "Start from scratch",
+  "localProfile.importUnavailable": "No Ferdium profile was found on this computer. Install Ferdium first or start from scratch.",
+  "localProfile.working": "Preparing your profile…"
 }
