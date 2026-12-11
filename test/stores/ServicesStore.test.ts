@@ -6,10 +6,6 @@ function mockCreateDebugLogger() {
   return jest.fn();
 }
 
-function mockFilterServicesByActiveWorkspace<T>(services: T): T {
-  return services;
-}
-
 jest.mock('electron', () => ({
   ipcRenderer: {
     invoke: jest.fn(),
@@ -26,11 +22,6 @@ jest.mock('../../src/environment-remote', () => ({
   userDataRecipesPath: (...segments: string[]) => segments.join('/'),
 }));
 
-jest.mock('../../src/features/workspaces', () => ({
-  workspaceStore: {
-    filterServicesByActiveWorkspace: mockFilterServicesByActiveWorkspace,
-  },
-}));
 jest.mock('../../src/preload-safe-debug', () => mockCreateDebugLogger);
 
 const ServicesStore = jest.requireActual<
