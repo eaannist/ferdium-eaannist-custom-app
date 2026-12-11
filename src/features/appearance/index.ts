@@ -448,33 +448,9 @@ const generateCompactWorkspaceDrawerStyle = (
 let isChangingDrawerSettings = false;
 let drawerSettingsTimeout: NodeJS.Timeout | null = null;
 
-const generateWorkspaceDrawerTransform = (
-  widthStr,
-  useCompactWorkspaceDrawer,
-  isWorkspaceDrawerOpen,
-  alwaysShowWorkspaces,
-) => {
-  // When drawer is open or always show is enabled, don't override - let JSS handle the transition
-  if (isWorkspaceDrawerOpen || alwaysShowWorkspaces) {
-    return '';
-  }
-
-  // When drawer is closed, apply transform
-  const drawerWidth = useCompactWorkspaceDrawer
-    ? `calc(0px - ${Number(widthStr)}px - ${WEBVIEW_PADDING_VAR})`
-    : '-300px';
-
-  // Disable transition only when actively changing drawer settings (ribbon width or compact mode)
-  const transitionStyle = isChangingDrawerSettings
-    ? 'transition: none !important;'
-    : '';
-
-  return `
-  .app__content {
-    transform: translateX(${drawerWidth}) !important;
-    ${transitionStyle}
-  }
-  `;
+const generateWorkspaceDrawerTransform = () => {
+  // Workspace drawer removed (GRP-2); do not offset app__content (that hid the sidebar).
+  return '';
 };
 
 const generateVerticalStyle = (
@@ -615,12 +591,7 @@ const generateStyle = (settings, app) => {
     isFullScreen,
   );
 
-  style += generateWorkspaceDrawerTransform(
-    serviceRibbonWidth,
-    useCompactWorkspaceDrawer,
-    false,
-    alwaysShowWorkspaces,
-  );
+  style += generateWorkspaceDrawerTransform();
 
   if (shouldShowDragArea) {
     style += generateShowDragAreaStyle(accentColor);
