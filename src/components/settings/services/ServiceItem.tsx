@@ -9,8 +9,8 @@ import {
 } from 'react-intl';
 import { Tooltip as ReactTooltip } from 'react-tooltip';
 import type ServiceModel from '../../../models/Service';
-import Icon from '../../ui/icon';
 import ServiceIcon from '../../ui/ServiceIcon';
+import Icon from '../../ui/icon';
 
 const messages = defineMessages({
   tooltipIsDisabled: {

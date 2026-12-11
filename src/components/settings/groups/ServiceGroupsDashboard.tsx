@@ -210,7 +210,8 @@ class ServiceGroupsDashboard extends Component<
   onPickerColor =
     (groupId: string) =>
     (value: ChangeEvent<HTMLInputElement> | string): void => {
-      const color = typeof value === 'string' ? value : value.currentTarget.value;
+      const color =
+        typeof value === 'string' ? value : value.currentTarget.value;
       if (/^#([\dA-Fa-f]{3}|[\dA-Fa-f]{6})$/.test(color)) {
         this.applyGroupEdit(groupId, { color });
       }
@@ -288,9 +289,7 @@ class ServiceGroupsDashboard extends Component<
                   <Button
                     label={intl.formatMessage(messages.addGroup)}
                     onClick={this.startDraftGroup}
-                    className={
-                      this.isDraftSelected ? 'is-selected' : undefined
-                    }
+                    className={this.isDraftSelected ? 'is-selected' : undefined}
                   />
                 </li>
                 {groups.map(group => (

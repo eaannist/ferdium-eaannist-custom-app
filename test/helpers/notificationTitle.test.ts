@@ -15,9 +15,9 @@ describe('formatServiceNotificationTitle', () => {
   });
 
   it('combines service name and page title when they differ', () => {
-    expect(
-      formatServiceNotificationTitle('Slack', 'Alice', false),
-    ).toEqual('Slack — Alice');
+    expect(formatServiceNotificationTitle('Slack', 'Alice', false)).toEqual(
+      'Slack — Alice',
+    );
   });
 
   it('returns only the service name when the page title matches the service name', () => {

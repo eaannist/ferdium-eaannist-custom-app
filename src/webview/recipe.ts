@@ -310,7 +310,6 @@ class RecipeController {
       debug('Disable spellchecker');
       this.automaticLanguageDetection.disable();
     }
-
   }
 
   updateAppSettings(_event, data) {

@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { ensureDirSync, outputFileSync, pathExistsSync } from 'fs-extra';
-import type Service from '../models/Service';
 import { userDataPath } from '../environment-remote';
+import type Service from '../models/Service';
 import { buildNotificationIconCacheFileName } from './notificationIconCache';
 import { buildServiceIconImageFilter } from './serviceIconStyle';
 
