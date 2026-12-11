@@ -16,6 +16,39 @@
   }
 }
 
+.tab-group-header {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  gap: 6px;
+  padding: 4px 8px;
+  width: 100%;
+}
+
+.tab-group-header__color {
+  border-radius: 50%;
+  flex-shrink: 0;
+  height: 10px;
+  width: 10px;
+}
+
+.tab-group-header__name {
+  flex: 1;
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-group-header__unread {
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
 .tabs {
   display: flex;
   flex-direction: column;

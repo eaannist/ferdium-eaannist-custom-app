@@ -46,6 +46,7 @@ interface IProps extends WithStylesProps<typeof styles> {
   iconHue?: number;
   iconSaturation?: number;
   iconLetters?: string;
+  style?: CSSProperties;
 }
 
 @observer
@@ -58,6 +59,7 @@ class ServiceIcon extends Component<IProps> {
       iconHue,
       iconSaturation,
       iconLetters,
+      style,
       service,
     } = this.props;
 
@@ -75,7 +77,7 @@ class ServiceIcon extends Component<IProps> {
     const letters = getServiceIconLettersOverlay(resolvedLetters);
 
     return (
-      <div className={classnames([classes.root, className])}>
+      <div className={classnames([classes.root, className])} style={style}>
         <img
           src={service.icon}
           style={imageStyle}

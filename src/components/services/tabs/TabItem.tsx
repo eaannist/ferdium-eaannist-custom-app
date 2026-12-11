@@ -23,8 +23,8 @@ import type { Stores } from '../../../@types/stores.types';
 import { altKey, cmdOrCtrlShortcutKey, shiftKey } from '../../../environment';
 import globalMessages from '../../../i18n/globalMessages';
 import type Service from '../../../models/Service';
-import Icon from '../../ui/icon';
 import ServiceIcon from '../../ui/ServiceIcon';
+import Icon from '../../ui/icon';
 import MenuItemConstructorOptions = Electron.MenuItemConstructorOptions;
 import { acceleratorString, isShiftKeyPress } from '../../../jsUtils';
 
@@ -123,6 +123,7 @@ interface IProps extends WrappedComponentProps, WithStylesProps<typeof styles> {
   showServiceNameSetting: boolean;
   showMessageBadgesEvenWhenMuted: boolean;
   service: Service;
+  groupOutlineColor?: string;
   shortcutIndex: number;
   stores?: Stores;
   reload: () => void;
@@ -263,6 +264,7 @@ class TabItem extends Component<IProps, IState> {
       showMessageBadgeWhenMutedSetting,
       showServiceNameSetting,
       showMessageBadgesEvenWhenMuted,
+      groupOutlineColor,
     } = this.props;
     const { intl } = this.props;
 
@@ -389,7 +391,18 @@ class TabItem extends Component<IProps, IState> {
             : cmdOrCtrlShortcutKey(false),
         })}`}
       >
-        <ServiceIcon service={service} imageClassName="tab-item__icon" />
+        <ServiceIcon
+          service={service}
+          imageClassName="tab-item__icon"
+          style={
+            groupOutlineColor
+              ? {
+                  boxShadow: `0 0 0 2px ${groupOutlineColor}`,
+                  borderRadius: '4px',
+                }
+              : undefined
+          }
+        />
         {showServiceNameSetting && (
           <span className="tab-item__label">{service.name}</span>
         )}
