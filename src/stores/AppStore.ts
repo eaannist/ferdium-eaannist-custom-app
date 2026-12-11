@@ -511,7 +511,20 @@ export default class AppStore extends TypedStore {
 
     debug('New notification', title, options);
 
+    const timeoutSeconds =
+      this.stores.settings.all.app.notificationTimeoutSeconds ??
+      DEFAULT_APP_SETTINGS.notificationTimeoutSeconds;
+    let closeTimer: ReturnType<typeof setTimeout> | null = setTimeout(() => {
+      notification.close();
+      closeTimer = null;
+    }, timeoutSeconds * 1000);
+
     notification.addEventListener('click', () => {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+
       if (serviceId) {
         this.actions.service.sendIPCMessage({
           channel: `notification-onclick:${notificationId}`,

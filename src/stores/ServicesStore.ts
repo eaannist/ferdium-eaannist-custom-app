@@ -12,6 +12,7 @@ import { DEFAULT_SERVICE_SETTINGS, KEEP_WS_LOADED_USID } from '../config';
 import { ferdiumVersion } from '../environment-remote';
 import { workspaceStore } from '../features/workspaces';
 import { writeTextToClipboard } from '../helpers/clipboard-helpers';
+import { formatServiceNotificationTitle } from '../helpers/notificationTitle';
 import {
   getDevRecipeDirectory,
   getRecipeDirectory,
@@ -954,18 +955,24 @@ export default class ServicesStore extends TypedStore {
         }
 
         if (service.isNotificationEnabled) {
-          let title: string;
-          if (this.stores.settings.all.app.privateNotifications === true) {
-            // Remove message data from notification in private mode
+          const isPrivate =
+            this.stores.settings.all.app.privateNotifications === true;
+          const pageTitle =
+            typeof args[0].title === 'string' ? args[0].title : '';
+
+          if (isPrivate) {
             options.body = '';
             options.icon = service.icon;
-            title = `Notification from ${service.name}`;
           } else {
             options.icon = options.icon || service.icon;
             options.body = typeof options.body === 'string' ? options.body : '';
-            title =
-              typeof args[0].title === 'string' ? args[0].title : service.name;
           }
+
+          const title = formatServiceNotificationTitle(
+            service.name,
+            pageTitle,
+            isPrivate,
+          );
 
           this.actions.app.notify({
             notificationId,
