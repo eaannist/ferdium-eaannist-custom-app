@@ -75,6 +75,37 @@
     .legal {
       color: $theme-gray-light;
     }
+
+    .service-groups-list {
+      background: $dark-theme-gray-darker;
+      border-color: $dark-theme-gray-dark;
+    }
+
+    .service-groups-list__item {
+      color: $dark-theme-gray-lightest;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      &.is-selected {
+        background: $dark-theme-gray;
+        box-shadow: 0 0 0 1px $dark-theme-gray-light;
+      }
+    }
+
+    .service-groups-editor {
+      background: $dark-theme-gray-darker;
+      border-color: $dark-theme-gray-dark;
+    }
+
+    .service-groups-editor__actions {
+      border-top-color: $dark-theme-gray-dark;
+    }
+
+    .service-group-color-picker__swatch.is-selected {
+      border-color: $dark-theme-gray-lightest;
+    }
   }
 
   .settings-navigation {
@@ -762,19 +793,24 @@
   min-width: 0;
 }
 
-.service-groups-toolbar {
-  align-items: center;
+.service-groups-page {
   display: flex;
-  gap: 16px;
-  justify-content: space-between;
-  margin-bottom: 20px;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.service-groups-toolbar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 16px;
 }
 
 .service-groups-layout {
+  align-items: stretch;
   display: grid;
-  gap: 24px;
-  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
-  margin-top: 8px;
+  gap: 16px;
+  grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
 }
 
 .service-groups-list {
@@ -783,9 +819,14 @@
   border-radius: $theme-border-radius;
   list-style: none;
   margin: 0;
-  max-height: 480px;
+  max-height: none;
   overflow-y: auto;
-  padding: 8px;
+  padding: 6px;
+}
+
+.service-groups-list li {
+  margin: 0;
+  padding: 0;
 }
 
 .service-groups-list__item {
@@ -793,12 +834,12 @@
   background: transparent;
   border: 0;
   border-radius: $theme-border-radius-small;
-  color: inherit;
+  color: $theme-text-color;
   cursor: pointer;
   display: flex;
   font: inherit;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   text-align: left;
   width: 100%;
 
@@ -829,21 +870,34 @@
 }
 
 .service-groups-editor {
-  background: #fff;
+  background: $theme-gray-lightest;
   border: 1px solid $theme-gray-lighter;
   border-radius: $theme-border-radius;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
-  padding: 20px 24px;
+  padding: 16px 20px;
 }
 
 .service-groups-editor__colors {
-  margin-top: 12px;
+  margin: 8px 0;
 }
 
-.service-groups-editor__custom-color {
-  margin-top: 12px;
-  max-width: 280px;
+.service-groups-editor__hex {
+  max-width: 140px;
+}
+
+.service-groups-editor__actions {
+  border-top: 1px solid $theme-gray-lighter;
+  margin-top: 16px;
+  padding-top: 16px;
+
+  .settings__help {
+    margin-bottom: 12px;
+    margin-top: 0;
+  }
 }
 
 .service-group-color-picker {
