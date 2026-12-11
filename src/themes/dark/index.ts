@@ -76,7 +76,7 @@ export default (brandPrimary: string) => {
     toggleButton: legacyStyles.darkThemeGrayLighter,
 
     // Button
-    buttonPrimaryTextColor: legacyStyles.darkThemeTextColor,
+    buttonPrimaryTextColor: '#1a1a1a',
 
     buttonSecondaryBackground: legacyStyles.darkThemeGrayLighter,
     buttonSecondaryTextColor,

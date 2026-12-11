@@ -124,7 +124,9 @@ body.win32:not(.isFullScreen) .app .app__content {
   }
 }
 
+#electron-app-title-bar,
 .electron-app-title-bar {
+  position: relative;
   z-index: 99999999;
 }
 

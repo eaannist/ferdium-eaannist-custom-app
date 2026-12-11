@@ -3,7 +3,6 @@ import {
   mdiBellOff,
   mdiCheckAll,
   mdiChevronDown,
-  mdiChevronRight,
   mdiCog,
   mdiDownload,
   mdiLock,
@@ -140,7 +139,6 @@ class Sidebar extends Component<IProps, IState> {
       hideNotificationsButton,
       hideSettingsButton,
       hideDownloadButton,
-      useHorizontalStyle,
     } = stores!.settings.app;
     const { intl } = this.props;
     const todosToggleMessage = todosStore.isTodosPanelVisible
@@ -161,7 +159,6 @@ class Sidebar extends Component<IProps, IState> {
     return (
       <div className="sidebar">
         <Tabbar
-          useHorizontalStyle={stores!.settings.all.app.useHorizontalStyle}
           showMessageBadgeWhenMutedSetting={
             this.props.showMessageBadgeWhenMutedSetting
           }
@@ -190,13 +187,7 @@ class Sidebar extends Component<IProps, IState> {
           >
             {isMenuCollapsed ? <Icon icon={mdiMenu} size={1.5} /> : null}
 
-            {!isMenuCollapsed && !useHorizontalStyle ? (
-              <Icon icon={mdiChevronDown} size={1.5} />
-            ) : null}
-
-            {!isMenuCollapsed && useHorizontalStyle ? (
-              <Icon icon={mdiChevronRight} size={1.5} />
-            ) : null}
+            {isMenuCollapsed ? null : <Icon icon={mdiChevronDown} size={1.5} />}
           </button>
         )}
         {!hideRecipesButton && !isMenuCollapsed ? (

@@ -5,6 +5,11 @@
 .theme__dark #electron-app-title-bar {
   background: $dark-theme-gray-darker;
 
+  .list-item.selected .menu-item,
+  .list-item.selected:focus .menu-item {
+    color: $theme-brand-primary-text;
+  }
+
   .toolbar-dropdown {
     &.open > .toolbar-button > button {
       background: $dark-theme-gray-light;
@@ -49,6 +54,32 @@
   border-bottom: 0;
   box-shadow: 0 0 8px rgba(black, 0.1);
 
+  // The library sizes #foldout-container with height: calc(100% - titleBar).
+  // A positioned title bar or menu button makes that 100% equal to 28px, so the
+  // menu collapses. Pin the foldout to the viewport instead.
+  #foldout-container {
+    height: calc(100vh - 28px) !important;
+    left: 0 !important;
+    position: fixed !important;
+    width: 100vw !important;
+    z-index: 99999999;
+
+    .overlay {
+      background: #000;
+      height: 100% !important;
+      left: 0;
+      opacity: 0.45;
+      position: absolute;
+      top: 0;
+      width: 100%;
+    }
+
+    .foldout {
+      height: 100% !important;
+      z-index: 1;
+    }
+  }
+
   span {
     line-height: normal;
   }
@@ -68,6 +99,7 @@
       }
       > .toolbar-button > button:hover {
         background: $theme-brand-primary;
+        color: $theme-brand-primary-text;
       }
     }
   }
@@ -88,6 +120,7 @@
 
       .menu-item {
         background: $theme-brand-primary;
+        color: $theme-brand-primary-text;
       }
     }
   }

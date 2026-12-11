@@ -16,7 +16,6 @@ import {
   WEBVIEW_PADDING_SIZE_MIN,
   iconSizeBias,
 } from '../../config';
-import { isLinux, isWindows } from '../../environment';
 import { userDataPath } from '../../environment-remote';
 
 const STYLE_ELEMENT_ID = 'custom-appearance-style';
@@ -102,9 +101,6 @@ const generateAccentStyle = accentColorStr => {
       color: ${resolvedAccent};
     }
 
-    .settings .settings__header,
-    .settings .settings__close,
-    .settings-navigation .settings-navigation__link.is-active,
     a.button,
     button.button,
     .info-bar,
@@ -126,6 +122,21 @@ const generateAccentStyle = accentColorStr => {
       background: ${resolvedAccent};
     }
 
+    a.button,
+    button.button,
+    .info-bar.info-bar--primary,
+    .infobox.infobox--primary,
+    .theme__dark .badge.badge--primary,
+    .badge.badge--primary,
+    .content-tabs .content-tabs__tabs .content-tabs__item.is-active,
+    #electron-app-title-bar .toolbar-dropdown:not(.open) > .toolbar-button > button:hover,
+    #electron-app-title-bar .list-item.selected .menu-item,
+    #electron-app-title-bar .list-item.selected:focus .menu-item,
+    .theme__dark .franz-form__button,
+    .franz-form__button {
+      color: #1a1a1a;
+    }
+
     .settings .settings__header .separator {
       border-right-color: ${resolvedAccent};
     }
@@ -136,20 +147,14 @@ const generateAccentStyle = accentColorStr => {
 
     .franz-form__button:hover,
     .franz-form__button.franz-form__button--inverted:hover,
-    .settings .settings__close:hover,
     .theme__dark .franz-form__button:hover,
-    .theme__dark .franz-form__button.franz-form__button--inverted:hover,
-    .theme__dark .settings .settings__close:hover {
+    .theme__dark .franz-form__button.franz-form__button--inverted:hover {
       background: ${darkerColorStr};
     }
 
     .franz-form__button:active,
     .theme__dark .franz-form__button:active {
       background: ${darkerColorStr};
-    }
-
-    .settings__close {
-      border-color: ${darkerColorStr}!important;
     }
 
     .theme__dark .franz-form__button.franz-form__button--inverted,
@@ -178,69 +183,13 @@ const generateWebviewLayoutStyle = (paddingSize, borderRadius) => {
 const generateServiceRibbonWidthStyle = (
   widthStr,
   iconSizeStr,
-  horizontal,
-  isLabelEnabled,
   sidebarServicesLocation,
   useGrayscaleServices,
   grayscaleServicesDim,
-  shouldShowDragArea,
-  isFullScreen,
 ) => {
   const width = Number(widthStr);
   const iconSize = Number(iconSizeStr) - iconSizeBias;
   const tabItemWidthBias = 1;
-  const verticalStyleOffset = 29;
-
-  let fontSize: number;
-  let tabItemHeightBias: number;
-  let sidebarSizeBias: number;
-
-  switch (width) {
-    case 35: {
-      fontSize = 9;
-      tabItemHeightBias = 25;
-      sidebarSizeBias = 48;
-      break;
-    }
-    case 45: {
-      fontSize = 10;
-      tabItemHeightBias = 21;
-      sidebarSizeBias = 44;
-      break;
-    }
-    case 80: {
-      fontSize = 11;
-      tabItemHeightBias = 3;
-      sidebarSizeBias = 27;
-      break;
-    }
-    case 90: {
-      fontSize = 12;
-      tabItemHeightBias = 0;
-      sidebarSizeBias = 25;
-      break;
-    }
-    case 100: {
-      fontSize = 13;
-      tabItemHeightBias = 2;
-      sidebarSizeBias = 25;
-      break;
-    }
-    default: {
-      fontSize = 11;
-      tabItemHeightBias = 13;
-      sidebarSizeBias = 37;
-    }
-  }
-
-  if (!isLabelEnabled) {
-    sidebarSizeBias = 22;
-    tabItemHeightBias = -5;
-  }
-
-  if (isWindows || isLinux) {
-    sidebarSizeBias = 0;
-  }
 
   // Due to the lowest values for SIDEBAR_WIDTH and ICON_SIZES, this can be computed to a negative value
   const minimumAdjustedIconSize = Math.max(width / 2 + iconSize, 2);
@@ -272,90 +221,9 @@ const generateServiceRibbonWidthStyle = (
   const graysacleServices = `filter: grayscale(1);
   opacity: ${grayscaleServicesDim}%;`;
 
-  const sizeDragArea = shouldShowDragArea ? verticalStyleOffset : 0;
   const webviewInset = WEBVIEW_PADDING_VAR;
-  const horizontalContentOffsetBase = width + sidebarSizeBias;
-  const horizontalContentOffset = `calc(${horizontalContentOffsetBase}px + ${WEBVIEW_PADDING_VAR})`;
-  const currentDarwinHorizontalContentOffset = isFullScreen
-    ? width
-    : width + sidebarSizeBias + (sizeDragArea === 0 ? 4 : 4 - sizeDragArea);
-  const darwinSidebarTopInset = isFullScreen
-    ? 2
-    : shouldShowDragArea
-      ? 0
-      : verticalStyleOffset;
-  const darwinHorizontalContentOffsetBase = darwinSidebarTopInset + width;
-  const darwinHorizontalContentOffset = `max(
-    ${currentDarwinHorizontalContentOffset}px,
-    calc(${darwinHorizontalContentOffsetBase}px + ${WEBVIEW_PADDING_VAR})
-  )`;
-  const darwinDrawerTopOffset = darwinHorizontalContentOffset;
 
-  return horizontal
-    ? `
-    .sidebar {
-      height: calc(${width}px + ${WEBVIEW_PADDING_VAR}) !important;
-      overflow: hidden !important;
-    }
-    .sidebar .tabs {
-      justify-content: ${overflowSafeSidebarServicesAlignment};
-    }
-    .tab-item {
-      height: ${width - tabItemWidthBias}px !important;
-      width: ${width + iconSize + tabItemHeightBias}px !important;
-      min-width: ${width + iconSize + tabItemHeightBias}px !important;
-      min-height: unset;
-      flex-shrink: 0;
-      overflow: hidden !important;
-    }
-    .tab-item .tab-item__icon {
-      width: ${minimumAdjustedIconSize}px !important;
-      ${useGrayscaleServices ? graysacleServices : null},
-    }
-    .tab-item .tab-item__label {
-      font-size: ${fontSize}px !important;
-    }
-    .sidebar__button {
-      align-items: center;
-      align-self: flex-start;
-      display: flex;
-      font-size: ${width / 3}px !important;
-      height: ${width - tabItemWidthBias}px !important;
-      justify-content: center;
-      line-height: 0;
-      margin-top: ${WEBVIEW_PADDING_VAR} !important;
-      padding: 0 !important;
-      width: ${width}px !important;
-    }
-    .app .app__content {
-      padding-top: ${horizontalContentOffset} !important;
-    }
-    .app .app__service {
-      padding: ${webviewInset} !important;
-    }
-    .workspaces-drawer {
-      height: calc(100% + ${horizontalContentOffsetBase}px + ${WEBVIEW_PADDING_VAR}) !important;
-      margin-top: calc(0px - ${horizontalContentOffsetBase}px - ${WEBVIEW_PADDING_VAR}) !important;
-    }
-    .darwin .sidebar {
-      height: ${darwinHorizontalContentOffset} !important;
-      ${isFullScreen ? `padding-top: ${2}px !important` : null}
-    }
-    .darwin .app .app__content {
-      padding-top: ${darwinHorizontalContentOffset} !important;
-    }
-    .darwin .workspaces-drawer {
-      height: calc(100% + ${darwinDrawerTopOffset}) !important;
-      margin-top: calc(0px - ${darwinDrawerTopOffset}) !important;
-    }
-    .darwin .sidebar .sidebar__button--workspaces.is-active {
-      height: ${width - tabItemWidthBias}px !important;
-    }
-    .tab-item div {
-      overflow: hidden !important;
-    }
-  `
-    : `
+  return `
     .sidebar {
       width: calc(${width}px + ${WEBVIEW_PADDING_VAR}) !important;
     }
@@ -387,6 +255,13 @@ const generateServiceRibbonWidthStyle = (
       width: calc(100% - ${300 + width}px) !important;
     }
   `;
+};
+
+const removeVerticalStylesheetIfPresent = () => {
+  const link = document.querySelector('#vertical-style');
+  if (link) {
+    link.remove();
+  }
 };
 
 const generateShowDragAreaStyle = accentColor => {
@@ -453,49 +328,6 @@ const generateWorkspaceDrawerTransform = () => {
   return '';
 };
 
-const generateVerticalStyle = (
-  widthStr,
-  alwaysShowWorkspaces,
-  useCompactWorkspaceDrawer,
-) => {
-  if (!document.querySelector('#vertical-style')) {
-    const link = document.createElement('link');
-    link.id = 'vertical-style';
-    link.rel = 'stylesheet';
-    link.type = 'text/css';
-    link.href = './styles/vertical.css';
-
-    document.head.append(link);
-  }
-  const width = Number(widthStr);
-  const drawerWidth = useCompactWorkspaceDrawer
-    ? `calc(100% - ${width}px - ${WEBVIEW_PADDING_VAR})`
-    : 'calc(100% - 300px)';
-  const todosPanelWidth = useCompactWorkspaceDrawer
-    ? `calc(100% - ${width * 2}px - ${WEBVIEW_PADDING_VAR})`
-    : `calc(100% - ${300 + width}px)`;
-
-  return `
-  .sidebar {
-  ${
-    alwaysShowWorkspaces
-      ? `
-    width: ${drawerWidth} !important;
-  `
-      : ''
-  }
-  }
-
-  .sidebar .sidebar__button {
-    width: ${width}px;
-  }
-
-  .todos__todos-panel--expanded {
-    width: ${todosPanelWidth} !important;
-  }
-  `;
-};
-
 const generateOpenWorkspaceStyle = () => {
   return `
   .app .app__content {
@@ -552,8 +384,6 @@ const generateStyle = (settings, app) => {
     grayscaleServicesDim,
     iconSize,
     showDragArea,
-    useHorizontalStyle,
-    showServiceName,
     webviewPaddingSize,
     serviceWebviewBorderRadius,
   } = settings;
@@ -569,16 +399,14 @@ const generateStyle = (settings, app) => {
 
   style += generateAccentStyle(accentColor);
 
+  removeVerticalStylesheetIfPresent();
+
   style += generateServiceRibbonWidthStyle(
     serviceRibbonWidth,
     iconSize,
-    useHorizontalStyle,
-    showServiceName,
     sidebarServicesLocation,
     useGrayscaleServices,
     grayscaleServicesDim,
-    shouldShowDragArea,
-    isFullScreen,
   );
 
   style += generateCompactWorkspaceDrawerStyle(
@@ -592,18 +420,6 @@ const generateStyle = (settings, app) => {
 
   if (shouldShowDragArea) {
     style += generateShowDragAreaStyle(accentColor);
-  }
-  if (useHorizontalStyle) {
-    style += generateVerticalStyle(
-      serviceRibbonWidth,
-      alwaysShowWorkspaces,
-      useCompactWorkspaceDrawer,
-    );
-  } else if (document.querySelector('#vertical-style')) {
-    const link = document.querySelector('#vertical-style');
-    if (link) {
-      link.remove();
-    }
   }
   if (alwaysShowWorkspaces) {
     style += generateOpenWorkspaceStyle();
@@ -664,8 +480,6 @@ export default function initAppearance(stores) {
       settings.all.app.sidebarServicesLocation,
       settings.all.app.useGrayscaleServices,
       settings.all.app.grayscaleServicesDim,
-      settings.all.app.useHorizontalStyle,
-      settings.all.app.showServiceName,
       settings.all.app.webviewPaddingSize,
       settings.all.app.serviceWebviewBorderRadius,
       app.isFullScreen,

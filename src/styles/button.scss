@@ -4,7 +4,7 @@
 
 .theme__dark .franz-form__button {
   background: $theme-brand-primary;
-  color: $dark-theme-text-color;
+  color: $theme-brand-primary-text;
 
   &:hover {
     background: color.adjust($theme-brand-primary, $lightness: -5%);
@@ -66,7 +66,7 @@
   background: $theme-brand-primary;
   border-radius: 3px;
   display: block;
-  color: #fff;
+  color: $theme-brand-primary-text;
   padding: 10px 20px;
   position: relative;
   @media (prefers-reduced-motion: no-preference) {

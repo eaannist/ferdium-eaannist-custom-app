@@ -2,6 +2,7 @@
 @use './type-helper' as *;
 
 $theme-brand-primary: convert-rgb-string-to-color($raw-theme-brand-primary);
+$theme-brand-primary-text: #1a1a1a;
 $theme-brand-gradient: $theme-brand-primary;
 $theme-brand-success: convert-rgb-string-to-color($raw-theme-brand-success);
 $theme-brand-info: convert-rgb-string-to-color($raw-theme-brand-info);

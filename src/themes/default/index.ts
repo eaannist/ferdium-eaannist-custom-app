@@ -134,7 +134,7 @@ export default (brandPrimary: string) => {
 
     // Button
     buttonPrimaryBackground: brandPrimary,
-    buttonPrimaryTextColor: '#FFF',
+    buttonPrimaryTextColor: '#1a1a1a',
 
     buttonSecondaryBackground: legacyStyles.themeGrayLighter,
     buttonSecondaryTextColor,

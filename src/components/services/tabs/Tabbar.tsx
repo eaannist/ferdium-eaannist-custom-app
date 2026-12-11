@@ -14,7 +14,6 @@ import TabBarGroupList, { type ISidebarGroupBlock } from './TabBarGroupList';
 import TabBarSortableList from './TabBarSortableList';
 
 interface IProps {
-  useHorizontalStyle: boolean;
   showMessageBadgeWhenMutedSetting: boolean;
   showServiceNameSetting: boolean;
   showMessageBadgesEvenWhenMuted: boolean;
@@ -132,13 +131,10 @@ class TabBar extends Component<IProps> {
       toggleAudio,
       deleteService,
       clearCache,
-      useHorizontalStyle,
       showMessageBadgeWhenMutedSetting,
       showServiceNameSetting,
       showMessageBadgesEvenWhenMuted,
     } = this.props;
-
-    const axis = useHorizontalStyle ? 'x' : 'y';
 
     return (
       <TabBarSortableList
@@ -159,13 +155,12 @@ class TabBar extends Component<IProps> {
         openSettings={openSettings}
         distance={8}
         helperContainer={() => document.body}
-        axis={axis}
-        lockAxis={axis}
+        axis="y"
+        lockAxis="y"
         helperClass="is-reordering"
         showMessageBadgeWhenMutedSetting={showMessageBadgeWhenMutedSetting}
         showServiceNameSetting={showServiceNameSetting}
         showMessageBadgesEvenWhenMuted={showMessageBadgesEvenWhenMuted}
-        useHorizontalStyle={useHorizontalStyle}
         groupBorderColor={groupBorderColor}
       />
     );
@@ -208,12 +203,11 @@ class TabBar extends Component<IProps> {
   }
 
   render() {
-    const { services, stores, useHorizontalStyle } = this.props;
+    const { services, stores } = this.props;
     const serviceGroups: IServiceGroup[] =
       stores!.settings.all.app.serviceGroups ?? [];
     const blocks = groupServicesForSidebar(services, serviceGroups);
     const ungrouped = blocks.find(block => block.kind === 'ungrouped');
-    const axis = useHorizontalStyle ? 'x' : 'y';
 
     return (
       <div className="sidebar__services">
@@ -222,7 +216,7 @@ class TabBar extends Component<IProps> {
           : null}
         <TabBarGroupList
           groups={this.visibleGroupBlocks()}
-          axis={axis}
+          axis="y"
           showMessageBadgeWhenMutedSetting={
             this.props.showMessageBadgeWhenMutedSetting
           }

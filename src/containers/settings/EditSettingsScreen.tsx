@@ -229,10 +229,6 @@ const messages = defineMessages({
     id: 'settings.app.form.enableLongPressServiceHint',
     defaultMessage: 'Enable service shortcut hint on long press',
   },
-  useHorizontalStyle: {
-    id: 'settings.app.form.useHorizontalStyle',
-    defaultMessage: 'Use horizontal style',
-  },
   hideCollapseButton: {
     id: 'settings.app.form.hideCollapseButton',
     defaultMessage: 'Hide Collapse button',
@@ -452,7 +448,6 @@ class EditSettingsScreen extends Component<
       enableLongPressServiceHint: Boolean(
         settingsData.enableLongPressServiceHint,
       ),
-      useHorizontalStyle: Boolean(settingsData.useHorizontalStyle),
       hideCollapseButton: Boolean(settingsData.hideCollapseButton),
       hideRecipesButton: Boolean(settingsData.hideRecipesButton),
       useGrayscaleServices: Boolean(settingsData.useGrayscaleServices),
@@ -1134,15 +1129,6 @@ class EditSettingsScreen extends Component<
             DEFAULT_APP_SETTINGS.enableLongPressServiceHint,
           ),
           default: DEFAULT_APP_SETTINGS.enableLongPressServiceHint,
-          type: 'checkbox',
-        },
-        useHorizontalStyle: {
-          label: intl.formatMessage(messages.useHorizontalStyle),
-          value: ifUndefined<boolean>(
-            settings.all.app.useHorizontalStyle,
-            DEFAULT_APP_SETTINGS.useHorizontalStyle,
-          ),
-          default: DEFAULT_APP_SETTINGS.useHorizontalStyle,
           type: 'checkbox',
         },
         hideCollapseButton: {

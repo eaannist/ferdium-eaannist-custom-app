@@ -231,8 +231,21 @@
     }
 
     .settings__close {
+      background: transparent;
+      border: 0;
+      border-left: 1px solid $theme-gray-lighter;
       border-radius: 0;
       border-top-right-radius: 0;
+      color: $theme-text-color;
+
+      &:hover {
+        background: color.adjust($theme-gray-lightest, $lightness: -6%);
+        color: $theme-text-color;
+      }
+
+      svg {
+        fill: currentColor;
+      }
     }
   }
 
@@ -276,6 +289,16 @@
   .badge {
     background: $theme-brand-primary;
     color: #1a1a1a;
+  }
+}
+
+.theme__dark .settings-page > .settings .settings__close {
+  border-left-color: $dark-theme-gray-dark;
+  color: $dark-theme-gray-lightest;
+
+  &:hover {
+    background: $dark-theme-gray;
+    color: $dark-theme-gray-lightest;
   }
 }
 
@@ -773,10 +796,10 @@
 
     &.is-active {
       background: $theme-brand-primary;
-      color: #fff;
+      color: $theme-brand-primary-text;
 
       .badge {
-        background: #fff;
+        background: $theme-brand-primary-text;
         color: $theme-brand-primary;
       }
     }

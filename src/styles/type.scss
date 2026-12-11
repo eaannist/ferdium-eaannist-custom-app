@@ -54,7 +54,7 @@ button {
 
   &.button {
     background: $theme-brand-primary;
-    color: #fff;
+    color: $theme-brand-primary-text;
     border-radius: 3px;
     display: inline-block;
     padding: 10px 20px;
@@ -69,7 +69,7 @@ button {
 
     &:hover {
       background: color.adjust($theme-brand-primary, $lightness: -10%);
-      color: #fff;
+      color: $theme-brand-primary-text;
     }
   }
 

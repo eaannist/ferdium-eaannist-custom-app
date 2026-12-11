@@ -83,6 +83,7 @@ export default class UIStore extends TypedStore {
         mode: darkMode ? 'dark' : 'light',
         primary: {
           main: DEFAULT_ACCENT_COLOR,
+          contrastText: '#1a1a1a',
         },
       },
     });

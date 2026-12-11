@@ -140,6 +140,7 @@ class AppLayout extends Component<PropsWithChildren<IProps>, IState> {
       this.menuObserver.observe(titleBar, {
         attributes: true,
         attributeFilter: ['class'],
+        childList: true,
         subtree: true,
       });
       syncAppMenuOpen();

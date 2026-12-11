@@ -333,7 +333,6 @@
   "settings.app.form.twoFactorAutoCatcherMatcher": "Comma-separated and case-insensitive words/expressions to catch two-factor codes from. Ex.: token, code, sms, verify",
   "settings.app.form.universalDarkMode": "Enable universal Dark Mode",
   "settings.app.form.useGrayscaleServices": "Use grayscale services",
-  "settings.app.form.useHorizontalStyle": "Use horizontal style",
   "settings.app.form.useSelfSignedCertificates": "Enable self-signed certificates",
   "settings.app.form.useTouchIdToUnlock": "Allow using TouchID to unlock Ferdium",
   "settings.app.form.webRTCIPHandlingPolicy": "WebRTC IP Handling Policy",

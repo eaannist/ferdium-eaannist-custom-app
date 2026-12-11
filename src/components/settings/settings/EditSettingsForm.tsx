@@ -769,8 +769,6 @@ class EditSettingsForm extends Component<IProps, IState> {
 
                 <Select field={form.$('sidebarServicesLocation')} />
 
-                <Toggle {...form.$('useHorizontalStyle').bind()} />
-
                 <Toggle {...form.$('hideCollapseButton').bind()} />
 
                 <Toggle {...form.$('hideRecipesButton').bind()} />
