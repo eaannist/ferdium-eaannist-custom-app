@@ -529,6 +529,7 @@ export const DEFAULT_APP_SETTINGS = {
   minimizeToSystemTray: false,
   closeToSystemTray: false,
   privateNotifications: false,
+  notificationTimeoutSeconds: 6,
   clipboardNotifications: true,
   notifyTaskBarOnMessage: false,
   showDisabledServices: true,

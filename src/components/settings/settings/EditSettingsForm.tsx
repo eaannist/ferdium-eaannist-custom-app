@@ -989,6 +989,7 @@ class EditSettingsForm extends Component<IProps, IState> {
                 </H2>
 
                 <Toggle {...form.$('privateNotifications').bind()} />
+                <Input {...form.$('notificationTimeoutSeconds').bind()} />
                 <Toggle {...form.$('clipboardNotifications').bind()} />
                 {(isWindows || isMac) && (
                   <Toggle {...form.$('notifyTaskBarOnMessage').bind()} />

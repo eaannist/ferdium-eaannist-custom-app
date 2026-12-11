@@ -92,6 +92,10 @@ const messages = defineMessages({
     id: 'settings.app.form.privateNotifications',
     defaultMessage: "Don't show message content in notifications",
   },
+  notificationTimeoutSeconds: {
+    id: 'settings.app.form.notificationTimeoutSeconds',
+    defaultMessage: 'Close notifications automatically after (seconds)',
+  },
   clipboardNotifications: {
     id: 'settings.app.form.clipboardNotifications',
     defaultMessage: "Don't show notifications for clipboard events",
@@ -437,6 +441,13 @@ class EditSettingsScreen extends Component<
       closeToSystemTray:
         trayDependencySatisfied && Boolean(settingsData.closeToSystemTray),
       privateNotifications: Boolean(settingsData.privateNotifications),
+      notificationTimeoutSeconds: (() => {
+        const seconds = Number(settingsData.notificationTimeoutSeconds);
+        if (!Number.isFinite(seconds) || seconds < 1 || seconds > 60) {
+          return DEFAULT_APP_SETTINGS.notificationTimeoutSeconds;
+        }
+        return Math.floor(seconds);
+      })(),
       clipboardNotifications: Boolean(settingsData.clipboardNotifications),
       notifyTaskBarOnMessage: Boolean(settingsData.notifyTaskBarOnMessage),
       isTwoFactorAutoCatcherEnabled: Boolean(
@@ -806,6 +817,14 @@ class EditSettingsScreen extends Component<
           ),
           default: DEFAULT_APP_SETTINGS.privateNotifications,
           type: 'checkbox',
+        },
+        notificationTimeoutSeconds: {
+          label: intl.formatMessage(messages.notificationTimeoutSeconds),
+          value: ifUndefined<number>(
+            settings.all.app.notificationTimeoutSeconds,
+            DEFAULT_APP_SETTINGS.notificationTimeoutSeconds,
+          ),
+          default: DEFAULT_APP_SETTINGS.notificationTimeoutSeconds,
         },
         clipboardNotifications: {
           label: intl.formatMessage(messages.clipboardNotifications),
