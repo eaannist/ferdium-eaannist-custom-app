@@ -2,24 +2,30 @@ import classnames from 'classnames';
 import { observer } from 'mobx-react';
 import { type CSSProperties, Component, type ReactNode } from 'react';
 import withStyles, { type WithStylesProps } from 'react-jss';
-import { buildServiceIconImageFilter } from '../../helpers/serviceIconStyle';
+import {
+  buildServiceIconImageFilter,
+  buildServiceIconTintOverlayStyle,
+} from '../../helpers/serviceIconStyle';
 import type ServiceModel from '../../models/Service';
 
 const styles = theme => ({
   root: {
+    alignSelf: 'center',
+    display: 'grid',
     height: 'auto',
-    position: 'relative',
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+    lineHeight: 0,
+    width: 'fit-content',
   },
   icon: {
+    display: 'block',
+    gridArea: '1 / 1',
+    height: 'auto',
     width: theme.serviceIcon.width,
   },
   isCustomIcon: {
-    width: theme.serviceIcon.isCustom.width,
     border: theme.serviceIcon.isCustom.border,
     borderRadius: theme.serviceIcon.isCustom.borderRadius,
+    overflow: 'hidden',
   },
   isDisabled: {
     opacity: '.5',
@@ -42,6 +48,7 @@ interface IProps extends WithStylesProps<typeof styles> {
   imageClassName?: string;
   iconHue?: number;
   iconSaturation?: number;
+  iconTint?: number;
   style?: CSSProperties;
 }
 
@@ -54,12 +61,14 @@ class ServiceIcon extends Component<IProps> {
       imageClassName = '',
       iconHue,
       iconSaturation,
+      iconTint,
       style,
       service,
     } = this.props;
 
     const resolvedHue = iconHue ?? service.iconHue;
     const resolvedSaturation = iconSaturation ?? service.iconSaturation;
+    const resolvedTint = iconTint ?? service.iconTint;
     const imageFilter = buildServiceIconImageFilter(
       resolvedHue,
       resolvedSaturation,
@@ -68,8 +77,25 @@ class ServiceIcon extends Component<IProps> {
     const imageStyle: CSSProperties | undefined = imageFilter
       ? { filter: imageFilter }
       : undefined;
+    const tintOverlay = buildServiceIconTintOverlayStyle(
+      service.icon,
+      resolvedHue,
+      resolvedSaturation,
+      resolvedTint,
+    );
+    const tintStyle =
+      tintOverlay && !service.isEnabled
+        ? { ...tintOverlay, filter: 'grayscale(100%)' }
+        : tintOverlay;
     return (
-      <div className={classnames([classes.root, className])} style={style}>
+      <div
+        className={classnames([
+          classes.root,
+          className,
+          service.hasCustomIcon ? classes.isCustomIcon : null,
+        ])}
+        style={style}
+      >
         <img
           src={service.icon}
           style={imageStyle}
@@ -77,10 +103,10 @@ class ServiceIcon extends Component<IProps> {
             classes.icon,
             imageClassName,
             service.isEnabled ? null : classes.isDisabled,
-            service.hasCustomIcon ? classes.isCustomIcon : null,
           ])}
           alt=""
         />
+        {tintStyle ? <span style={tintStyle} /> : null}
       </div>
     );
   }

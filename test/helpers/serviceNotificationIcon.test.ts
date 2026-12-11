@@ -6,6 +6,7 @@ describe('buildNotificationIconCacheFileName', () => {
     iconSource: '/recipes/slack/icon.svg',
     iconHue: 0,
     iconSaturation: 100,
+    iconTint: 0,
     isEnabled: true,
   };
 

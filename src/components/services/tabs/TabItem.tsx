@@ -387,7 +387,22 @@ class TabItem extends Component<IProps, IState> {
             : cmdOrCtrlShortcutKey(false),
         })}`}
       >
-        <ServiceIcon service={service} imageClassName="tab-item__icon" />
+        <span className="tab-item__icon-wrap">
+          <ServiceIcon service={service} imageClassName="tab-item__icon" />
+          {service.isSleeping && (
+            <span className="tab-item__sleep" aria-label="Sleep mode">
+              zZ
+            </span>
+          )}
+          {service.isSleepReading && (
+            <span
+              className="tab-item__sleep-read"
+              aria-label="Reading notifications"
+            >
+              R
+            </span>
+          )}
+        </span>
         {showServiceNameSetting && (
           <span className="tab-item__label">{service.name}</span>
         )}
@@ -403,9 +418,6 @@ class TabItem extends Component<IProps, IState> {
               service.isIndirectMessageBadgeEnabled && (
                 <span className="tab-item__message-count is-indirect">•</span>
               )}
-            {service.isHibernating && (
-              <span className="tab-item__message-count hibernating">•</span>
-            )}
           </>
         )}
         {service.isError && (

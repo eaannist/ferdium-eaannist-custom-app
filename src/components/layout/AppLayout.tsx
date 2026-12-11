@@ -92,8 +92,17 @@ interface IState {
   shouldShowServicesUpdatedInfoBar: boolean;
 }
 
+function syncAppMenuOpen(): void {
+  const menuIsOpen = document.querySelector(
+    '#electron-app-title-bar .toolbar-dropdown.open',
+  );
+  document.body.classList.toggle('app-menu-open', Boolean(menuIsOpen));
+}
+
 @observer
 class AppLayout extends Component<PropsWithChildren<IProps>, IState> {
+  private menuObserver: MutationObserver | null = null;
+
   constructor(props) {
     super(props);
 
@@ -101,6 +110,42 @@ class AppLayout extends Component<PropsWithChildren<IProps>, IState> {
       shouldShowAppUpdateInfoBar: true,
       shouldShowServicesUpdatedInfoBar: true,
     };
+  }
+
+  componentDidMount(): void {
+    if (isWindows) {
+      this.watchAppMenu();
+    }
+  }
+
+  componentWillUnmount(): void {
+    this.menuObserver?.disconnect();
+    document.body.classList.remove('app-menu-open');
+  }
+
+  watchAppMenu(): void {
+    let attempts = 0;
+    const attach = (): void => {
+      const titleBar = document.querySelector('#electron-app-title-bar');
+
+      if (!titleBar) {
+        attempts += 1;
+        if (attempts < 30) {
+          window.requestAnimationFrame(attach);
+        }
+        return;
+      }
+
+      this.menuObserver = new MutationObserver(syncAppMenuOpen);
+      this.menuObserver.observe(titleBar, {
+        attributes: true,
+        attributeFilter: ['class'],
+        subtree: true,
+      });
+      syncAppMenuOpen();
+    };
+
+    attach();
   }
 
   render() {

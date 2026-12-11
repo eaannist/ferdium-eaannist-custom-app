@@ -12,7 +12,10 @@ import { Link } from 'react-router-dom';
 import { DEFAULT_SERVICE_SETTINGS } from '../../../config';
 import { isMac } from '../../../environment';
 import { getFaviconUrl } from '../../../helpers/favicon-helpers';
-import { buildServiceIconImageFilter } from '../../../helpers/serviceIconStyle';
+import {
+  buildServiceIconImageFilter,
+  buildServiceIconTintOverlayStyle,
+} from '../../../helpers/serviceIconStyle';
 import { normalizedUrl } from '../../../helpers/url-helpers';
 import globalMessages from '../../../i18n/globalMessages';
 import type Form from '../../../lib/Form';
@@ -99,6 +102,11 @@ const messages = defineMessages({
     defaultMessage:
       'You will be notified about all new messages in a channel, not just @username, @channel, @here, ...',
   },
+  sleepModeInfo: {
+    id: 'settings.service.form.sleepModeInfo',
+    defaultMessage:
+      'When off, this service stays loaded and is never put to sleep.',
+  },
   isMutedInfo: {
     id: 'settings.service.form.isMutedInfo',
     defaultMessage:
@@ -143,11 +151,16 @@ const messages = defineMessages({
   },
   iconTintReset: {
     id: 'settings.service.form.iconTintReset',
-    defaultMessage: 'Reset icon tint and letters',
+    defaultMessage: 'Reset icon colors',
   },
   iconPreview: {
     id: 'settings.service.form.iconPreview',
     defaultMessage: 'Icon preview',
+  },
+  iconTintInfo: {
+    id: 'settings.service.form.iconTintInfo',
+    defaultMessage:
+      'Tint paints a color over the icon. Hue and saturation choose that color, including on black icons.',
   },
 });
 
@@ -184,12 +197,14 @@ class EditServiceForm extends Component<IProps, IState> {
 
     form.$('iconHue').set(DEFAULT_SERVICE_SETTINGS.iconHue);
     form.$('iconSaturation').set(DEFAULT_SERVICE_SETTINGS.iconSaturation);
+    form.$('iconTint').set(DEFAULT_SERVICE_SETTINGS.iconTint);
   }
 
   renderIconPreview(): ReactElement | null {
     const { form, recipe, service } = this.props;
     const iconHue = Number(form.$('iconHue').value);
     const iconSaturation = Number(form.$('iconSaturation').value);
+    const iconTint = Number(form.$('iconTint').value);
     const useFavicon = Boolean(form.$('useFavicon').value);
     const imageFilter = buildServiceIconImageFilter(
       iconHue,
@@ -205,6 +220,13 @@ class EditServiceForm extends Component<IProps, IState> {
       return null;
     }
 
+    const tintStyle = buildServiceIconTintOverlayStyle(
+      iconSrc,
+      iconHue,
+      iconSaturation,
+      iconTint,
+    );
+
     return (
       <div className="service-form-icon-preview__icon">
         <img
@@ -213,6 +235,7 @@ class EditServiceForm extends Component<IProps, IState> {
           alt=""
           style={imageFilter ? { filter: imageFilter } : undefined}
         />
+        {tintStyle ? <span style={tintStyle} /> : null}
       </div>
     );
   }
@@ -404,6 +427,10 @@ class EditServiceForm extends Component<IProps, IState> {
               <div className="settings__settings-group">
                 <H3>{intl.formatMessage(messages.headlineNotifications)}</H3>
                 <Toggle {...form.$('isNotificationEnabled').bind()} />
+                <Toggle {...form.$('sleepModeEnabled').bind()} />
+                <p className="settings__help indented__help">
+                  {intl.formatMessage(messages.sleepModeInfo)}
+                </p>
                 <Toggle {...form.$('isMuted').bind()} />
                 <p className="settings__help indented__help">
                   {intl.formatMessage(messages.isMutedInfo)}
@@ -456,6 +483,10 @@ class EditServiceForm extends Component<IProps, IState> {
                       min={0}
                       max={200}
                     />
+                    <Slider field={form.$('iconTint')} min={0} max={100} />
+                    <p className="settings__help">
+                      {intl.formatMessage(messages.iconTintInfo)}
+                    </p>
                     <Select field={form.$('groupId')} />
                     <Button
                       type="button"

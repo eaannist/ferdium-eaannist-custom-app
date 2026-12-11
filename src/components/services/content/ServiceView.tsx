@@ -21,13 +21,13 @@ import WebviewCrashHandler from './WebviewCrashHandler';
 import WebviewErrorHandler from './WebviewErrorHandler';
 
 const messages = defineMessages({
-  hibernatingMessage: {
-    id: 'service.hibernating.message',
-    defaultMessage: 'This service is currently hibernating.',
+  sleepingMessage: {
+    id: 'service.sleeping.message',
+    defaultMessage: 'This service is in sleep mode.',
   },
-  hibernatingAction: {
-    id: 'service.hibernating.action',
-    defaultMessage: 'Try switching services or reloading Ferdium.',
+  sleepingAction: {
+    id: 'service.sleeping.action',
+    defaultMessage: 'Open it from the sidebar to wake it up.',
   },
 });
 
@@ -52,8 +52,6 @@ interface IState {
 @inject('stores', 'actions')
 @observer
 class ServiceView extends Component<IProps, IState> {
-  // hibernationTimer = null; // TODO: [TS DEBT] class property not reassigned, need to find its purpose
-
   autorunDisposer: IReactionDisposer | undefined;
 
   forceRepaintTimeout: NodeJS.Timeout | undefined;
@@ -82,7 +80,6 @@ class ServiceView extends Component<IProps, IState> {
   componentWillUnmount() {
     this.autorunDisposer!();
     clearTimeout(this.forceRepaintTimeout);
-    // clearTimeout(this.hibernationTimer); // TODO: [TS DEBT] class property not reassigned, need to find its purpose
   }
 
   render() {
@@ -112,6 +109,7 @@ class ServiceView extends Component<IProps, IState> {
       'services__webview-wrapper': true,
       'services__webview-wrapper--with-navbar': showNavBar,
       'is-active': service.isActive,
+      'is-sleep-reading': service.isSleepReading && !service.isActive,
       'services__webview--force-repaint': this.state.forceRepaint,
     });
 
@@ -137,7 +135,7 @@ class ServiceView extends Component<IProps, IState> {
             {service.isEnabled &&
               service.isLoading &&
               service.isFirstLoad &&
-              !service.isHibernating &&
+              !service.isSleeping &&
               !service.isServiceAccessRestricted && (
                 <WebviewLoader loaded={false} name={service.name} />
               )}
@@ -157,7 +155,7 @@ class ServiceView extends Component<IProps, IState> {
         {service.isEnabled ? (
           // eslint-disable-next-line react/jsx-no-useless-fragment
           <>
-            {service.isHibernating ? (
+            {service.isSleeping ? (
               <div
                 style={{
                   display: 'flex',
@@ -167,18 +165,9 @@ class ServiceView extends Component<IProps, IState> {
                   textAlign: 'center',
                 }}
               >
-                <span
-                  role="img"
-                  aria-label="Sleeping Emoji"
-                  style={{ fontSize: 42 }}
-                >
-                  😴
-                </span>
+                {intl.formatMessage(messages.sleepingMessage)}
                 <br />
-                <br />
-                {intl.formatMessage(messages.hibernatingMessage)}
-                <br />
-                {intl.formatMessage(messages.hibernatingAction)}
+                {intl.formatMessage(messages.sleepingAction)}
               </div>
             ) : (
               <>

@@ -113,8 +113,6 @@ export interface AppStore extends TypedStore {
   translatorEngine: string;
   translatorLanguage: string;
   spellcheckerLanguage: string;
-  splitMode: boolean;
-  splitColumns: number;
   timeOfflineStart: () => void;
   timeSuspensionStart: () => void;
   updateStatus: () => void;
@@ -284,8 +282,6 @@ interface UIStore extends TypedStore {
   isOsDarkThemeActive: () => void;
   showServicesUpdatedInfoBar: boolean;
   isDarkThemeActive: () => void;
-  isSplitModeActive: () => void;
-  splitColumnsNo: () => void;
   showMessageBadgesEvenWhenMuted: boolean;
   theme: () => void;
 }

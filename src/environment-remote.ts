@@ -28,8 +28,10 @@ if (process.env.FERDIUM_APPDATA_DIR != null) {
   );
   app.setPath('userData', join(app.getPath('appData'), `${app.name}AppData`));
 } else if (isWindows && process.env.APPDATA != null) {
+  // Official builds store the accountless profile in %APPDATA%\Ferdium.
+  // app.name follows package.json ("ferdium") and must not open a second folder.
   app.setPath('appData', process.env.APPDATA);
-  app.setPath('userData', join(app.getPath('appData'), app.name));
+  app.setPath('userData', join(app.getPath('appData'), 'Ferdium'));
 }
 
 export const isDevMode: boolean =
@@ -37,7 +39,8 @@ export const isDevMode: boolean =
     ? !app.isPackaged
     : Number.parseInt(process.env.ELECTRON_IS_DEV, 10) === 1;
 if (isDevMode) {
-  app.setPath('userData', join(app.getPath('appData'), `${app.name}Dev`));
+  const devProfile = isWindows ? 'FerdiumDev' : `${app.name}Dev`;
+  app.setPath('userData', join(app.getPath('appData'), devProfile));
 }
 
 export const userDataPath = (...segments: string[]): string => {

@@ -476,7 +476,7 @@ export default class AppStore extends TypedStore {
           isAttached: service.isAttached,
           isActive: service.isActive,
           isEnabled: service.isEnabled,
-          isHibernating: service.isHibernating,
+          isSleeping: service.isSleeping,
           hasCrashed: service.hasCrashed,
           isProgressbarEnabled: service.isProgressbarEnabled,
         })),
@@ -506,10 +506,14 @@ export default class AppStore extends TypedStore {
       );
 
       if (service) {
-        const iconPath = await resolveServiceNotificationIconPath(service);
+        try {
+          const iconPath = await resolveServiceNotificationIconPath(service);
 
-        if (iconPath) {
-          notificationOptions.icon = iconPath;
+          if (iconPath) {
+            notificationOptions.icon = iconPath;
+          }
+        } catch (error) {
+          debug('Notification icon failed', error);
         }
       }
     }

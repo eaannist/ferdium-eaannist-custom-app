@@ -16,8 +16,6 @@ import {
   LIBRETRANSLATE_TRANSLATOR_LANGUAGES,
   SEARCH_ENGINE_NAMES,
   SERVICE_WEBVIEW_BORDER_RADII,
-  SPLIT_COLUMNS_MAX,
-  SPLIT_COLUMNS_MIN,
   TODO_APPS,
   TRANSLATOR_ENGINE_GOOGLE,
   TRANSLATOR_ENGINE_NAMES,
@@ -140,16 +138,16 @@ const messages = defineMessages({
   },
   idleUnloadSeconds: {
     id: 'settings.app.form.idleUnloadSeconds',
-    defaultMessage: 'Unload a service after it has been unused for',
+    defaultMessage: 'Put a service in sleep mode after it has been unused for',
   },
   notificationPollEnabled: {
     id: 'settings.app.form.notificationPollEnabled',
-    defaultMessage: 'Check inactive services for notifications',
+    defaultMessage: 'Read notifications from services in sleep mode',
   },
   notificationPollGraceSeconds: {
     id: 'settings.app.form.notificationPollGraceSeconds',
     defaultMessage:
-      'How long an inactive service stays open during a notification check',
+      'Maximum time to wait for notifications from a service in sleep mode',
   },
   predefinedTodoServer: {
     id: 'settings.app.form.predefinedTodoServer',
@@ -203,14 +201,6 @@ const messages = defineMessages({
     id: 'settings.app.form.universalDarkMode',
     defaultMessage: 'Enable universal Dark Mode',
   },
-  splitMode: {
-    id: 'settings.app.form.splitMode',
-    defaultMessage: 'Enable Split View Mode',
-  },
-  splitColumns: {
-    id: 'settings.app.form.splitColumns',
-    defaultMessage: 'Number of columns',
-  },
   serviceRibbonWidth: {
     id: 'settings.app.form.serviceRibbonWidth',
     defaultMessage: 'Sidebar width',
@@ -246,10 +236,6 @@ const messages = defineMessages({
   hideRecipesButton: {
     id: 'settings.app.form.hideRecipesButton',
     defaultMessage: 'Hide Recipes button',
-  },
-  hideSplitModeButton: {
-    id: 'settings.app.form.hideSplitModeButton',
-    defaultMessage: 'Hide Split Mode button',
   },
   useGrayscaleServices: {
     id: 'settings.app.form.useGrayscaleServices',
@@ -457,8 +443,6 @@ class EditSettingsScreen extends Component<
       showServiceName: Boolean(settingsData.showServiceName),
       darkMode: Boolean(settingsData.darkMode),
       adaptableDarkMode: Boolean(settingsData.adaptableDarkMode),
-      splitMode: Boolean(settingsData.splitMode),
-      splitColumns: Number(settingsData.splitColumns),
       serviceRibbonWidth: Number(settingsData.serviceRibbonWidth),
       webviewPaddingSize: Number(settingsData.webviewPaddingSize),
       serviceWebviewBorderRadius: Number(
@@ -472,7 +456,6 @@ class EditSettingsScreen extends Component<
       useHorizontalStyle: Boolean(settingsData.useHorizontalStyle),
       hideCollapseButton: Boolean(settingsData.hideCollapseButton),
       hideRecipesButton: Boolean(settingsData.hideRecipesButton),
-      hideSplitModeButton: Boolean(settingsData.hideSplitModeButton),
       useGrayscaleServices: Boolean(settingsData.useGrayscaleServices),
       grayscaleServicesDim: Number(settingsData.grayscaleServicesDim),
       hideNotificationsButton: Boolean(settingsData.hideNotificationsButton),
@@ -1088,25 +1071,6 @@ class EditSettingsScreen extends Component<
           default: DEFAULT_APP_SETTINGS.adaptableDarkMode,
           type: 'checkbox',
         },
-        splitMode: {
-          label: intl.formatMessage(messages.splitMode),
-          value: ifUndefined<boolean>(
-            settings.all.app.splitMode,
-            DEFAULT_APP_SETTINGS.splitMode,
-          ),
-          default: DEFAULT_APP_SETTINGS.splitMode,
-          type: 'checkbox',
-        },
-        splitColumns: {
-          label: `${intl.formatMessage(
-            messages.splitColumns,
-          )} (${SPLIT_COLUMNS_MIN}-${SPLIT_COLUMNS_MAX})`,
-          value: ifUndefined<number>(
-            settings.all.app.splitColumns,
-            DEFAULT_APP_SETTINGS.splitColumns,
-          ),
-          default: DEFAULT_APP_SETTINGS.splitColumns,
-        },
         serviceRibbonWidth: {
           label: intl.formatMessage(messages.serviceRibbonWidth),
           value: ifUndefined<number>(
@@ -1186,15 +1150,6 @@ class EditSettingsScreen extends Component<
             DEFAULT_APP_SETTINGS.hideRecipesButton,
           ),
           default: DEFAULT_APP_SETTINGS.hideRecipesButton,
-          type: 'checkbox',
-        },
-        hideSplitModeButton: {
-          label: intl.formatMessage(messages.hideSplitModeButton),
-          value: ifUndefined<boolean>(
-            settings.all.app.hideSplitModeButton,
-            DEFAULT_APP_SETTINGS.hideSplitModeButton,
-          ),
-          default: DEFAULT_APP_SETTINGS.hideSplitModeButton,
           type: 'checkbox',
         },
         useGrayscaleServices: {
@@ -1400,7 +1355,6 @@ class EditSettingsScreen extends Component<
           isUseGrayscaleServicesEnabled={
             this.props.stores.settings.app.useGrayscaleServices
           }
-          isSplitModeEnabled={this.props.stores.settings.app.splitMode}
           isTwoFactorAutoCatcherEnabled={
             this.props.stores.settings.app.isTwoFactorAutoCatcherEnabled
           }

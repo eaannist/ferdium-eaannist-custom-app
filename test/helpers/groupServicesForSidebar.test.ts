@@ -1,5 +1,8 @@
 import type { IServiceGroup } from '../../src/config';
-import { groupServicesForSidebar } from '../../src/helpers/groupServicesForSidebar';
+import {
+  groupServicesForSidebar,
+  reorderVisibleGroups,
+} from '../../src/helpers/groupServicesForSidebar';
 
 describe('groupServicesForSidebar', () => {
   const groups: IServiceGroup[] = [
@@ -53,5 +56,24 @@ describe('groupServicesForSidebar', () => {
     expect(blocks[0].kind === 'ungrouped' && blocks[0].services).toEqual([
       { id: 's1', groupId: 'missing' },
     ]);
+  });
+
+  it('reorders visible groups and keeps hidden groups in place', () => {
+    const hidden: IServiceGroup = {
+      id: 'g0',
+      name: 'Empty',
+      color: '#43a047',
+      collapsed: false,
+      order: 0,
+    };
+    const ordered = [
+      { ...groups[1], order: 1 },
+      { ...groups[0], order: 2 },
+    ];
+
+    const next = reorderVisibleGroups([hidden, ...ordered], ['g2', 'g1'], 1, 0);
+
+    expect(next.map(group => group.id)).toEqual(['g0', 'g1', 'g2']);
+    expect(next.map(group => group.order)).toEqual([0, 1, 2]);
   });
 });

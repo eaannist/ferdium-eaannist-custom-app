@@ -72,6 +72,14 @@ const messages = defineMessages({
     id: 'settings.service.form.iconSaturation',
     defaultMessage: 'Icon saturation',
   },
+  iconTint: {
+    id: 'settings.service.form.iconTint',
+    defaultMessage: 'Icon tint',
+  },
+  sleepMode: {
+    id: 'settings.service.form.sleepMode',
+    defaultMessage: 'Sleep mode',
+  },
   iconLetters: {
     id: 'settings.service.form.iconLetters',
     defaultMessage: 'Icon letters',
@@ -161,6 +169,8 @@ class EditServiceScreen extends Component<IProps> {
     data.iconHue = Number(data.iconHue);
     // eslint-disable-next-line no-param-reassign
     data.iconSaturation = Number(data.iconSaturation);
+    // eslint-disable-next-line no-param-reassign
+    data.iconTint = Number(data.iconTint);
 
     const serviceData = data;
     serviceData.isMuted = !serviceData.isMuted;
@@ -233,6 +243,15 @@ class EditServiceScreen extends Component<IProps> {
           default: DEFAULT_SERVICE_SETTINGS.isNotificationEnabled,
           type: 'checkbox',
         },
+        sleepModeEnabled: {
+          label: intl.formatMessage(messages.sleepMode),
+          value: ifUndefined<boolean>(
+            service?.sleepModeEnabled,
+            DEFAULT_SERVICE_SETTINGS.sleepModeEnabled,
+          ),
+          default: DEFAULT_SERVICE_SETTINGS.sleepModeEnabled,
+          type: 'checkbox',
+        },
         isBadgeEnabled: {
           label: intl.formatMessage(messages.enableBadge),
           value: ifUndefined<boolean>(
@@ -298,6 +317,14 @@ class EditServiceScreen extends Component<IProps> {
             DEFAULT_SERVICE_SETTINGS.iconSaturation,
           ),
           default: DEFAULT_SERVICE_SETTINGS.iconSaturation,
+        },
+        iconTint: {
+          label: intl.formatMessage(messages.iconTint),
+          value: ifUndefined<number>(
+            service?.iconTint,
+            DEFAULT_SERVICE_SETTINGS.iconTint,
+          ),
+          default: DEFAULT_SERVICE_SETTINGS.iconTint,
         },
         groupId: {
           label: intl.formatMessage(messages.serviceGroup),

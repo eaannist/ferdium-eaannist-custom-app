@@ -79,6 +79,11 @@ export default class Service {
   @observable isNotificationEnabled: boolean =
     DEFAULT_SERVICE_SETTINGS.isNotificationEnabled;
 
+  @observable sleepModeEnabled: boolean =
+    DEFAULT_SERVICE_SETTINGS.sleepModeEnabled;
+
+  @observable isSleepReading: boolean = false;
+
   @observable isBadgeEnabled: boolean = DEFAULT_SERVICE_SETTINGS.isBadgeEnabled;
 
   @observable isMediaBadgeEnabled: boolean =
@@ -131,13 +136,13 @@ export default class Service {
   // TODO: is this used?
   @observable restrictionType = null;
 
-  @observable isHibernationRequested: boolean = false;
+  @observable isSleepRequested: boolean = false;
 
   @observable onlyShowFavoritesInUnreadCount: boolean = false;
 
   @observable lastUsed: number = Date.now(); // timestamp
 
-  @observable lastHibernated: number | null = null; // timestamp
+  @observable lastSlept: number | null = null; // timestamp
 
   @observable lastPoll: number = Date.now();
 
@@ -158,6 +163,8 @@ export default class Service {
   @observable iconHue: number = DEFAULT_SERVICE_SETTINGS.iconHue;
 
   @observable iconSaturation: number = DEFAULT_SERVICE_SETTINGS.iconSaturation;
+
+  @observable iconTint: number = DEFAULT_SERVICE_SETTINGS.iconTint;
 
   @observable groupId: string = DEFAULT_SERVICE_SETTINGS.groupId;
 
@@ -200,12 +207,18 @@ export default class Service {
       data.iconSaturation,
       this.iconSaturation,
     );
-    this.groupId = ifUndefined<string>(data.groupId, this.groupId);
+    this.iconTint = ifUndefined<number>(data.iconTint, this.iconTint);
+    this.groupId =
+      typeof data.groupId === 'string' ? data.groupId : this.groupId;
     this.order = ifUndefined<number>(data.order, this.order);
     this.isEnabled = ifUndefined<boolean>(data.isEnabled, this.isEnabled);
     this.isNotificationEnabled = ifUndefined<boolean>(
       data.isNotificationEnabled,
       this.isNotificationEnabled,
+    );
+    this.sleepModeEnabled = ifUndefined<boolean>(
+      data.sleepModeEnabled,
+      this.sleepModeEnabled,
     );
     this.isBadgeEnabled = ifUndefined<boolean>(
       data.isBadgeEnabled,
@@ -238,10 +251,10 @@ export default class Service {
       this.onlyShowFavoritesInUnreadCount,
     );
     this.proxy = ifUndefined<string | null>(data.proxy, this.proxy);
-    this.spellcheckerLanguage = ifUndefined<string | null>(
-      data.spellcheckerLanguage,
-      this.spellcheckerLanguage,
-    );
+    this.spellcheckerLanguage =
+      typeof data.spellcheckerLanguage === 'string'
+        ? data.spellcheckerLanguage
+        : this.spellcheckerLanguage;
     this.userAgentPref = ifUndefined<string | null>(
       data.userAgentPref,
       this.userAgentPref,
@@ -307,7 +320,7 @@ export default class Service {
       !webview ||
       this.retryingWebview === webview ||
       this.isLoading ||
-      this.isHibernating ||
+      this.isSleeping ||
       this.isMediaPlaying ||
       this.hasCrashed ||
       this.isServiceAccessRestricted ||
@@ -383,12 +396,12 @@ export default class Service {
     return this.recipe.id === todosStore.todoRecipeId;
   }
 
-  @computed get canHibernate(): boolean {
+  @computed get canSleep(): boolean {
     return !this.isMediaPlaying;
   }
 
-  @computed get isHibernating(): boolean {
-    return this.canHibernate && this.isHibernationRequested;
+  @computed get isSleeping(): boolean {
+    return this.sleepModeEnabled && this.canSleep && this.isSleepRequested;
   }
 
   get webview(): ElectronWebView | null {

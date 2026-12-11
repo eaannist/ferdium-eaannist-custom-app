@@ -128,7 +128,7 @@ function notificationPollTurnId(store: ServicesStoreClass): string | null {
     .notificationPollTurnServiceId;
 }
 
-function hibernatingService(
+function sleepingService(
   overrides: Record<string, unknown> = {},
 ): Record<string, unknown> {
   return {
@@ -136,17 +136,17 @@ function hibernatingService(
     name: 'Test',
     isEnabled: true,
     isNotificationEnabled: true,
-    isHibernationRequested: true,
-    canHibernate: true,
+    isSleepRequested: true,
+    canSleep: true,
     isActive: false,
     lastUsed: Date.now(),
-    lastHibernated: Date.now(),
+    lastSlept: Date.now(),
     retryFailedLoad: jest.fn(),
     timer: null,
-    get isHibernating() {
+    get isSleeping() {
       return (
-        (this as { isHibernationRequested: boolean }).isHibernationRequested &&
-        (this as { canHibernate: boolean }).canHibernate
+        (this as { isSleepRequested: boolean }).isSleepRequested &&
+        (this as { canSleep: boolean }).canSleep
       );
     },
     ...overrides,
@@ -212,17 +212,17 @@ describe('ServicesStore', () => {
         name: 'Test',
         isActive: false,
         isMediaPlaying: false,
-        canHibernate: true,
+        canSleep: true,
         lastUsed: Date.now() - idleThresholdMs - 1000,
-        lastHibernated: null,
-        isHibernationRequested: false,
+        lastSlept: null,
+        isSleepRequested: false,
         retryFailedLoad: jest.fn(),
       };
       const store = buildMaintenanceStore(service);
 
       store._serviceMaintenance();
 
-      expect(service.isHibernationRequested).toBe(true);
+      expect(service.isSleepRequested).toBe(true);
     });
 
     it('does not hibernate when lastUsed is still within the threshold', () => {
@@ -231,17 +231,17 @@ describe('ServicesStore', () => {
         name: 'Test',
         isActive: false,
         isMediaPlaying: false,
-        canHibernate: true,
+        canSleep: true,
         lastUsed: Date.now() - 60_000,
-        lastHibernated: null,
-        isHibernationRequested: false,
+        lastSlept: null,
+        isSleepRequested: false,
         retryFailedLoad: jest.fn(),
       };
       const store = buildMaintenanceStore(service);
 
       store._serviceMaintenance();
 
-      expect(service.isHibernationRequested).toBe(false);
+      expect(service.isSleepRequested).toBe(false);
     });
 
     it('does not hibernate the active service even when idle', () => {
@@ -250,56 +250,119 @@ describe('ServicesStore', () => {
         name: 'Test',
         isActive: true,
         isMediaPlaying: false,
-        canHibernate: true,
+        canSleep: true,
         lastUsed: Date.now() - idleThresholdMs - 1000,
-        lastHibernated: null,
-        isHibernationRequested: false,
+        lastSlept: null,
+        isSleepRequested: false,
         retryFailedLoad: jest.fn(),
       };
       const store = buildMaintenanceStore(service);
 
       store._serviceMaintenance();
 
-      expect(service.isHibernationRequested).toBe(false);
+      expect(service.isSleepRequested).toBe(false);
     });
 
-    it('leaves an already hibernated service requested without auto wake', () => {
+    it('does not hibernate the service opened by the notification poll', () => {
       const service = {
         id: 'svc-1',
         name: 'Test',
         isActive: false,
         isMediaPlaying: false,
-        canHibernate: true,
+        canSleep: true,
         lastUsed: Date.now() - idleThresholdMs - 1000,
-        lastHibernated: Date.now() - idleThresholdMs,
-        isHibernationRequested: true,
+        lastSlept: null,
+        isSleepRequested: false,
+        retryFailedLoad: jest.fn(),
+      };
+      const store = buildMaintenanceStore(service);
+      (
+        store as unknown as { notificationPollTurnServiceId: string | null }
+      ).notificationPollTurnServiceId = 'svc-1';
+
+      store._serviceMaintenance();
+
+      expect(service.isSleepRequested).toBe(false);
+    });
+
+    it('does not sleep a service that has sleep mode disabled', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        isActive: false,
+        isMediaPlaying: false,
+        canSleep: true,
+        sleepModeEnabled: false,
+        lastUsed: Date.now() - idleThresholdMs - 1000,
+        lastSlept: null,
+        isSleepRequested: false,
         retryFailedLoad: jest.fn(),
       };
       const store = buildMaintenanceStore(service);
 
       store._serviceMaintenance();
 
-      expect(service.isHibernationRequested).toBe(true);
+      expect(service.isSleepRequested).toBe(false);
+    });
+
+    it('wakes a service whose sleep mode was turned off', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        isActive: false,
+        isMediaPlaying: false,
+        canSleep: true,
+        sleepModeEnabled: false,
+        lastUsed: Date.now() - idleThresholdMs - 1000,
+        lastSlept: Date.now(),
+        isSleepRequested: true,
+        isSleepReading: false,
+        retryFailedLoad: jest.fn(),
+      };
+      const store = buildMaintenanceStore(service);
+
+      store._serviceMaintenance();
+
+      expect(service.isSleepRequested).toBe(false);
+    });
+
+    it('leaves an already sleeping service requested without auto wake', () => {
+      const service = {
+        id: 'svc-1',
+        name: 'Test',
+        isActive: false,
+        isMediaPlaying: false,
+        canSleep: true,
+        lastUsed: Date.now() - idleThresholdMs - 1000,
+        lastSlept: Date.now() - idleThresholdMs,
+        isSleepRequested: true,
+        retryFailedLoad: jest.fn(),
+      };
+      const store = buildMaintenanceStore(service);
+
+      store._serviceMaintenance();
+
+      expect(service.isSleepRequested).toBe(true);
     });
   });
 
-  describe('_hibernate', () => {
+  describe('_sleep', () => {
     it('does not set hibernation when media is playing', () => {
       const service = {
         id: 'svc-1',
         name: 'Test',
-        canHibernate: false,
-        isHibernationRequested: false,
-        lastHibernated: null,
+        canSleep: false,
+        isSleepRequested: false,
+        lastSlept: null,
       };
       const store = Object.create(
         ServicesStore.prototype,
       ) as ServicesStoreClass;
       store.one = jest.fn().mockReturnValue(service);
 
-      store._hibernate({ serviceId: 'svc-1' });
+      store._sleep({ serviceId: 'svc-1' });
 
-      expect(service.isHibernationRequested).toBe(false);
+      expect(service.isSleepRequested).toBe(false);
     });
   });
 
@@ -310,21 +373,21 @@ describe('ServicesStore', () => {
       const service = {
         id: 'svc-1',
         name: 'Test',
-        canHibernate: true,
+        canSleep: true,
         lastUsed: Date.now() - 60_000,
-        isHibernationRequested: false,
-        lastHibernated: null,
+        isSleepRequested: false,
+        lastSlept: null,
       };
       const store = buildHiddenWindowStore([service]);
 
       store._suspendForHiddenWindow();
 
-      expect(service.isHibernationRequested).toBe(true);
+      expect(service.isSleepRequested).toBe(true);
       expect(hiddenWindowResumeIds(store)).toEqual(['svc-1']);
 
       store._resumeAfterShown();
 
-      expect(service.isHibernationRequested).toBe(false);
+      expect(service.isSleepRequested).toBe(false);
       expect(hiddenWindowResumeIds(store)).toEqual([]);
     });
 
@@ -332,33 +395,33 @@ describe('ServicesStore', () => {
       const service = {
         id: 'svc-1',
         name: 'Test',
-        canHibernate: true,
+        canSleep: true,
         lastUsed: Date.now() - idleThresholdMs - 1000,
-        isHibernationRequested: false,
-        lastHibernated: null,
+        isSleepRequested: false,
+        lastSlept: null,
       };
       const store = buildHiddenWindowStore([service]);
 
       store._suspendForHiddenWindow();
       store._resumeAfterShown();
 
-      expect(service.isHibernationRequested).toBe(true);
+      expect(service.isSleepRequested).toBe(true);
     });
 
     it('does not hibernate services that are playing media', () => {
       const service = {
         id: 'svc-1',
         name: 'Test',
-        canHibernate: false,
+        canSleep: false,
         lastUsed: Date.now() - 60_000,
-        isHibernationRequested: false,
-        lastHibernated: null,
+        isSleepRequested: false,
+        lastSlept: null,
       };
       const store = buildHiddenWindowStore([service]);
 
       store._suspendForHiddenWindow();
 
-      expect(service.isHibernationRequested).toBe(false);
+      expect(service.isSleepRequested).toBe(false);
       expect(hiddenWindowResumeIds(store)).toEqual(['svc-1']);
     });
 
@@ -366,10 +429,10 @@ describe('ServicesStore', () => {
       const service = {
         id: 'svc-1',
         name: 'Test',
-        canHibernate: true,
+        canSleep: true,
         lastUsed: Date.now() - 60_000,
-        isHibernationRequested: false,
-        lastHibernated: null,
+        isSleepRequested: false,
+        lastSlept: null,
       };
       const store = buildHiddenWindowStore([service]);
 
@@ -380,7 +443,7 @@ describe('ServicesStore', () => {
 
       store._resumeAfterShown();
 
-      expect(service.isHibernationRequested).toBe(false);
+      expect(service.isSleepRequested).toBe(false);
     });
   });
 
@@ -394,23 +457,23 @@ describe('ServicesStore', () => {
     });
 
     it('does not start when notificationPollEnabled is false', () => {
-      const service = hibernatingService();
+      const service = sleepingService();
       const store = buildNotificationPollStore([service], false);
 
       store._maybeStartNotificationPoll();
 
       expect(notificationPollTurnId(store)).toBeNull();
-      expect(service.isHibernationRequested).toBe(true);
+      expect(service.isSleepRequested).toBe(true);
     });
 
     it('wakes a hibernated service and hibernates again after grace', () => {
-      const service = hibernatingService();
+      const service = sleepingService();
       const store = buildNotificationPollStore([service]);
 
       store._maybeStartNotificationPoll();
 
       expect(notificationPollTurnId(store)).toBe('svc-1');
-      expect(service.isHibernationRequested).toBe(false);
+      expect(service.isSleepRequested).toBe(false);
 
       const maybeStartSpy = jest
         .spyOn(store, '_maybeStartNotificationPoll')
@@ -419,20 +482,20 @@ describe('ServicesStore', () => {
       store._onNotificationPollDidStopLoading('svc-1');
       jest.advanceTimersByTime(ms('20s'));
       expect(notificationPollTurnId(store)).toBeNull();
-      expect(service.isHibernationRequested).toBe(true);
+      expect(service.isSleepRequested).toBe(true);
       expect(maybeStartSpy).toHaveBeenCalled();
       maybeStartSpy.mockRestore();
     });
 
     it('ignores mounted services that are not hibernating', () => {
       const mounted = {
-        ...hibernatingService({
+        ...sleepingService({
           id: 'svc-mounted',
-          isHibernationRequested: false,
+          isSleepRequested: false,
         }),
-        isHibernating: false,
+        isSleeping: false,
       };
-      const hibernated = hibernatingService({ id: 'svc-2' });
+      const hibernated = sleepingService({ id: 'svc-2' });
       const store = buildNotificationPollStore([mounted, hibernated]);
 
       store._maybeStartNotificationPoll();
@@ -441,7 +504,7 @@ describe('ServicesStore', () => {
     });
 
     it('cancels the turn when the user activates that service', () => {
-      const service = hibernatingService({ isActive: false });
+      const service = sleepingService({ isActive: false });
       const store = buildNotificationPollStore([service]);
 
       store._maybeStartNotificationPoll();
@@ -450,13 +513,114 @@ describe('ServicesStore', () => {
       store._setActive({ serviceId: 'svc-1' });
 
       expect(notificationPollTurnId(store)).toBeNull();
-      expect(service.isHibernationRequested).toBe(false);
+      expect(service.isSleepRequested).toBe(false);
       jest.advanceTimersByTime(ms('20s'));
-      expect(service.isHibernationRequested).toBe(false);
+      expect(service.isSleepRequested).toBe(false);
+    });
+
+    it('does not restart grace when the page stops loading again', () => {
+      const service = sleepingService();
+      const store = buildNotificationPollStore([service]);
+
+      store._maybeStartNotificationPoll();
+      const maybeStartSpy = jest
+        .spyOn(store, '_maybeStartNotificationPoll')
+        .mockImplementation(() => {});
+
+      store._onNotificationPollDidStopLoading('svc-1');
+      jest.advanceTimersByTime(ms('10s'));
+      store._onNotificationPollDidStopLoading('svc-1');
+      jest.advanceTimersByTime(ms('10s'));
+
+      expect(service.isSleepRequested).toBe(true);
+      expect(notificationPollTurnId(store)).toBeNull();
+      maybeStartSpy.mockRestore();
+    });
+
+    it('moves to the next sleeping service when the page never finishes loading', () => {
+      const first = sleepingService({ id: 'svc-1' });
+      const second = sleepingService({ id: 'svc-2' });
+      const store = buildNotificationPollStore([first, second]);
+
+      store._maybeStartNotificationPoll();
+      jest.advanceTimersByTime(ms('60s'));
+
+      expect(first.isSleepRequested).toBe(true);
+      expect(notificationPollTurnId(store)).toBe('svc-2');
+      expect(second.isSleepRequested).toBe(false);
+    });
+
+    it('keeps the badge count after the service goes back to sleep', () => {
+      const service = sleepingService({
+        isSleepRequested: false,
+        unreadDirectMessageCount: 0,
+        unreadIndirectMessageCount: 0,
+      });
+      const store = buildNotificationPollStore([service]);
+
+      store._setUnreadMessageCount({
+        serviceId: 'svc-1',
+        count: { direct: 3, indirect: 1 },
+      });
+      service.isSleepRequested = true;
+      store._setUnreadMessageCount({
+        serviceId: 'svc-1',
+        count: { direct: 0, indirect: 0 },
+      });
+
+      expect(service.unreadDirectMessageCount).toBe(3);
+      expect(service.unreadIndirectMessageCount).toBe(1);
+    });
+
+    it('returns the service being read to sleep when another service is opened', () => {
+      const reading = sleepingService({ id: 'svc-1', isActive: false });
+      const opened = sleepingService({ id: 'svc-2' });
+      const store = buildNotificationPollStore([reading, opened]);
+
+      store._maybeStartNotificationPoll();
+      expect(notificationPollTurnId(store)).toBe('svc-1');
+
+      store._setActive({ serviceId: 'svc-2' });
+
+      expect(opened.isActive).toBe(true);
+      expect(opened.isSleepRequested).toBe(false);
+      expect(reading.isActive).toBe(false);
+      expect(notificationPollTurnId(store)).toBe('svc-1');
+      expect(reading.isSleepReading).toBe(true);
+    });
+
+    it('ends the turn when notifications arrive, before the maximum wait', () => {
+      const service = sleepingService();
+      const store = buildNotificationPollStore([service]);
+
+      store._maybeStartNotificationPoll();
+      const maybeStartSpy = jest
+        .spyOn(store, '_maybeStartNotificationPoll')
+        .mockImplementation(() => {});
+      store._onNotificationPollDidStopLoading('svc-1');
+      store._advanceNotificationPollIfReady('svc-1');
+
+      expect(service.isSleepRequested).toBe(true);
+      expect(notificationPollTurnId(store)).toBeNull();
+      expect(maybeStartSpy).toHaveBeenCalled();
+      jest.advanceTimersByTime(ms('20s'));
+      expect(service.isSleepRequested).toBe(true);
+      maybeStartSpy.mockRestore();
+    });
+
+    it('does not refresh lastUsed while reading notifications', () => {
+      const lastUsed = Date.now() - 120_000;
+      const service = sleepingService({ lastUsed });
+      const store = buildNotificationPollStore([service]);
+
+      store._maybeStartNotificationPoll();
+
+      expect(service.lastUsed).toBe(lastUsed);
+      expect(service.isSleepRequested).toBe(false);
     });
 
     it('clears the active turn on cancel', () => {
-      const service = hibernatingService();
+      const service = sleepingService();
       const store = buildNotificationPollStore([service]);
 
       store._maybeStartNotificationPoll();
@@ -466,14 +630,14 @@ describe('ServicesStore', () => {
     });
   });
 
-  describe('_awake', () => {
+  describe('_wake', () => {
     it('clears hibernation and updates lastUsed', () => {
       const before = Date.now();
       const service = {
         id: 'svc-1',
         name: 'Test',
-        isHibernationRequested: true,
-        lastHibernated: before - 60_000,
+        isSleepRequested: true,
+        lastSlept: before - 60_000,
         lastUsed: before - 120_000,
       };
       const store = Object.create(
@@ -481,10 +645,10 @@ describe('ServicesStore', () => {
       ) as ServicesStoreClass;
       store.one = jest.fn().mockReturnValue(service);
 
-      store._awake({ serviceId: 'svc-1' });
+      store._wake({ serviceId: 'svc-1', recordUse: true });
 
-      expect(service.isHibernationRequested).toBe(false);
-      expect(service.lastHibernated).toBeNull();
+      expect(service.isSleepRequested).toBe(false);
+      expect(service.lastSlept).toBeNull();
       expect(service.lastUsed).toBeGreaterThanOrEqual(before);
     });
   });

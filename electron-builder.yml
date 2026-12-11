@@ -59,6 +59,10 @@ rpm:
   # Prevent creation of symlinks in /usr/lib/.build_id to avoid conflicts with other electron-based app having the symlink to chrome-sandbox
   fpm: ["--rpm-rpmbuild-define=_build_id_links none"]
 
+# sqlite3 loads node-pre-gyp, which needs string-width. pnpm marks that
+# copy as a duplicate, so electron-builder leaves it out of the asar.
+afterPack: ./scripts/pack-sqlite-runtime.js
+
 # This is the notarization process which allows the app to be opened after download with the minimal warning.
 afterSign: ./build-helpers/notarize.js
 

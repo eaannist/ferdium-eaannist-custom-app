@@ -10,7 +10,7 @@ interface RecipeData {
   version: string;
   aliases?: string[];
   path: string;
-  config: {
+  config?: {
     serviceURL?: string;
     hasDirectMessages?: boolean;
     hasIndirectMessages?: boolean;
@@ -136,62 +136,61 @@ export default class Recipe implements IRecipe {
       );
     }
 
+    // Recipes installed by older Ferdium builds sometimes omit config.
+    const config = data.config ?? {
+      serviceURL: '',
+    };
+
     // from the recipe
     this.id = ifUndefined<string>(data.id, this.id);
     this.name = ifUndefined<string>(data.name, this.name);
     this.defaultIcon = ifUndefined<string>(data.defaultIcon, this.defaultIcon);
     this.version = ifUndefined<string>(data.version, this.version);
     this.aliases = ifUndefined<string[]>(data.aliases, this.aliases);
-    this.serviceURL = ifUndefined<string>(
-      data.config.serviceURL,
-      this.serviceURL,
-    );
+    this.serviceURL = ifUndefined<string>(config.serviceURL, this.serviceURL);
     this.hasDirectMessages = ifUndefined<boolean>(
-      data.config.hasDirectMessages,
+      config.hasDirectMessages,
       this.hasDirectMessages,
     );
     this.hasIndirectMessages = ifUndefined<boolean>(
-      data.config.hasIndirectMessages,
+      config.hasIndirectMessages,
       this.hasIndirectMessages,
     );
     this.hasNotificationSound = ifUndefined<boolean>(
-      data.config.hasNotificationSound,
+      config.hasNotificationSound,
       this.hasNotificationSound,
     );
-    this.hasTeamId = ifUndefined<boolean>(
-      data.config.hasTeamId,
-      this.hasTeamId,
-    );
+    this.hasTeamId = ifUndefined<boolean>(config.hasTeamId, this.hasTeamId);
     this.hasCustomUrl = ifUndefined<boolean>(
-      data.config.hasCustomUrl,
+      config.hasCustomUrl,
       this.hasCustomUrl,
     );
     this.hasHostedOption = ifUndefined<boolean>(
-      data.config.hasHostedOption,
+      config.hasHostedOption,
       this.hasHostedOption,
     );
     this.urlInputPrefix = ifUndefined<string>(
-      data.config.urlInputPrefix,
+      config.urlInputPrefix,
       this.urlInputPrefix,
     );
     this.urlInputSuffix = ifUndefined<string>(
-      data.config.urlInputSuffix,
+      config.urlInputSuffix,
       this.urlInputSuffix,
     );
     this.disablewebsecurity = ifUndefined<boolean>(
-      data.config.disablewebsecurity,
+      config.disablewebsecurity,
       this.disablewebsecurity,
     );
-    this.local = ifUndefined<boolean>(data.config.local, this.local);
-    this.message = ifUndefined<string>(data.config.message, this.message);
+    this.local = ifUndefined<boolean>(config.local, this.local);
+    this.message = ifUndefined<string>(config.message, this.message);
     this.allowFavoritesDelineationInUnreadCount = ifUndefined<boolean>(
-      data.config.allowFavoritesDelineationInUnreadCount,
+      config.allowFavoritesDelineationInUnreadCount,
       this.allowFavoritesDelineationInUnreadCount,
     );
 
     // computed
     this.path = data.path;
-    this.partition = ifUndefined<string>(data.config.partition, this.partition);
+    this.partition = ifUndefined<string>(config.partition, this.partition);
   }
 
   // TODO: Need to remove this if its not used anywhere

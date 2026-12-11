@@ -34,12 +34,26 @@ import { DEFAULT_APP_SETTINGS } from '../config';
 import { cleanseJSObject, ifUndefined, safeParseInt } from '../jsUtils';
 import type Service from '../models/Service';
 
-// For some services darkreader tries to use the chrome extension message API
-// This will cause the service to fail loading
-// As the message API is not actually needed, we'll add this shim sendMessage
-// function in order for darkreader to continue working
-// @ts-expect-error Fix this
-window.chrome.runtime.sendMessage = noop;
+// Some pages call chrome.runtime.sendMessage. In a webview that object is
+// missing, and assigning onto it aborts this preload before notifications
+// and recipe polling are installed.
+type ChromeWindow = Window & {
+  chrome?: {
+    runtime?: {
+      sendMessage?: (...args: unknown[]) => void;
+    };
+  };
+};
+
+try {
+  const chromeWindow = window as ChromeWindow;
+  const chromeApi = chromeWindow.chrome ?? {};
+  chromeWindow.chrome = chromeApi;
+  chromeApi.runtime = chromeApi.runtime ?? {};
+  chromeApi.runtime.sendMessage = noop;
+} catch {
+  // A broken chrome object must not abort the preload.
+}
 
 const debug = require('../preload-safe-debug')('Ferdium:Plugin');
 
@@ -106,12 +120,35 @@ if (process.platform === 'linux') {
   });
 }
 
-ipcRenderer.sendToHost(
-  'inject-js-unsafe',
-  windowOpenShim,
-  notificationsClassDefinition,
-  screenShareJs,
-);
+let pageShimsInjected = false;
+
+function injectPageShims(): void {
+  if (pageShimsInjected) {
+    return;
+  }
+
+  const root = document.documentElement ?? document.head;
+  if (!root) {
+    return;
+  }
+
+  pageShimsInjected = true;
+
+  const script = document.createElement('script');
+  script.textContent = [
+    windowOpenShim,
+    notificationsClassDefinition,
+    screenShareJs,
+  ].join('\n');
+  root.append(script);
+  script.remove();
+}
+
+if (document.documentElement) {
+  injectPageShims();
+} else {
+  process.once('document-start', injectPageShims);
+}
 
 class RecipeController {
   @observable settings: {

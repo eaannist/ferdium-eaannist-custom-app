@@ -43,20 +43,6 @@ export default class UIStore extends TypedStore {
       },
       { fireImmediately: true },
     );
-    reaction(
-      () => this.isSplitModeActive,
-      () => {
-        this._setupModeInDOM();
-      },
-      { fireImmediately: true },
-    );
-    reaction(
-      () => this.splitColumnsNo,
-      () => {
-        this._setupColumnsInDOM();
-      },
-      { fireImmediately: true },
-    );
   }
 
   @computed get showMessageBadgesEvenWhenMuted() {
@@ -81,14 +67,6 @@ export default class UIStore extends TypedStore {
       isWithoutAdaptableInDarkMode ||
       isInDarkMode
     );
-  }
-
-  @computed get isSplitModeActive(): boolean {
-    return this.stores.settings.app.splitMode;
-  }
-
-  @computed get splitColumnsNo(): number {
-    return this.stores.settings.app.splitColumns;
   }
 
   @computed get theme(): Theme {
@@ -146,18 +124,5 @@ export default class UIStore extends TypedStore {
     } else {
       document.body.classList.remove('theme__dark');
     }
-  }
-
-  _setupModeInDOM(): void {
-    if (this.isSplitModeActive) {
-      document.body.classList.add('mode__split');
-      document.body.dataset.columns = this.splitColumnsNo.toString();
-    } else {
-      document.body.classList.remove('mode__split');
-    }
-  }
-
-  _setupColumnsInDOM(): void {
-    document.body.dataset.columns = this.splitColumnsNo.toString();
   }
 }

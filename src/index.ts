@@ -300,7 +300,7 @@ const createWindow = () => {
       contextIsolation: false,
       webviewTag: true,
     },
-    ...(isLinux ? linuxMainWindowConf : {}),
+    ...(isMac ? {} : linuxMainWindowConf),
   });
 
   enableWebContents(mainWindow.webContents);

@@ -384,11 +384,16 @@ export default class ServerApi {
 
     this.recipes = paths
       .map(id => {
-        // eslint-disable-next-line import/no-dynamic-require
-        const Recipe = require(id)(RecipeModel);
-        return new Recipe(loadRecipeConfig(id));
+        try {
+          // eslint-disable-next-line import/no-dynamic-require
+          const Recipe = require(id)(RecipeModel);
+          return new Recipe(loadRecipeConfig(id));
+        } catch (error) {
+          console.error(`Unable to load installed recipe ${id}`, error);
+          return null;
+        }
       })
-      .filter(recipe => recipe.id);
+      .filter((recipe): recipe is IRecipe => Boolean(recipe?.id));
 
     // @ts-expect-error Type 'boolean' is not assignable to type 'ConcatArray<IRecipe>'.
     // eslint-disable-next-line unicorn/prefer-spread
@@ -485,18 +490,11 @@ export default class ServerApi {
 
     await sleep(ms('10ms'));
 
-    const { id, defaultIcon } = readJsonSync(
-      join(recipeTempDirectory, 'package.json'),
-    );
+    const { id } = readJsonSync(join(recipeTempDirectory, 'package.json'));
     const recipeDirectory = join(recipesDirectory, id);
     copySync(recipeTempDirectory, recipeDirectory);
     removeSync(recipeTempDirectory);
     removeSync(join(recipesDirectory, recipeId, 'recipe.tar.gz'));
-
-    // TODO: This is a temporary fix to remove svg icons from the user AppData. This should be removed after versions of all recipes have been bumped up
-    if (defaultIcon) {
-      removeSync(join(recipeDirectory, 'icon.svg'));
-    }
 
     return id;
   }

@@ -9,7 +9,6 @@ import {
   mdiLock,
   mdiMenu,
   mdiPlusBox,
-  mdiViewSplitVertical,
 } from '@mdi/js';
 import { inject, observer } from 'mobx-react';
 import { Component } from 'react';
@@ -26,7 +25,6 @@ import {
   lockFerdiumShortcutKey,
   muteFerdiumShortcutKey,
   settingsShortcutKey,
-  splitModeToggleShortcutKey,
   todosToggleShortcutKey,
 } from '../../environment';
 import { todosStore } from '../../features/todos';
@@ -41,10 +39,6 @@ const messages = defineMessages({
   addNewService: {
     id: 'sidebar.addNewService',
     defaultMessage: 'Add new service',
-  },
-  splitModeToggle: {
-    id: 'sidebar.splitModeToggle',
-    defaultMessage: 'Split Mode Toggle',
   },
   mute: {
     id: 'sidebar.muteApp',
@@ -146,9 +140,7 @@ class Sidebar extends Component<IProps, IState> {
       hideNotificationsButton,
       hideSettingsButton,
       hideDownloadButton,
-      hideSplitModeButton,
       useHorizontalStyle,
-      splitMode,
     } = stores!.settings.app;
     const { intl } = this.props;
     const todosToggleMessage = todosStore.isTodosPanelVisible
@@ -159,7 +151,6 @@ class Sidebar extends Component<IProps, IState> {
       !hideRecipesButton,
       !hideNotificationsButton,
       !hideSettingsButton,
-      !hideSplitModeButton,
       todosStore.isFeatureEnabledByUser,
     ].filter(Boolean).length;
 
@@ -219,26 +210,6 @@ class Sidebar extends Component<IProps, IState> {
             )} (${addNewServiceShortcutKey(false)})`}
           >
             <Icon icon={mdiPlusBox} size={1.5} />
-          </button>
-        ) : null}
-        {!hideSplitModeButton && !isMenuCollapsed ? (
-          <button
-            type="button"
-            onClick={() => {
-              actions!.settings.update({
-                type: 'app',
-                data: {
-                  splitMode: !splitMode,
-                },
-              });
-            }}
-            className="sidebar__button sidebar__button--split-mode-toggle"
-            data-tooltip-id="tooltip-sidebar-button"
-            data-tooltip-content={`${intl.formatMessage(
-              messages.splitModeToggle,
-            )} (${splitModeToggleShortcutKey(false)})`}
-          >
-            <Icon icon={mdiViewSplitVertical} size={1.5} />
           </button>
         ) : null}
         {!hideNotificationsButton && !isMenuCollapsed ? (

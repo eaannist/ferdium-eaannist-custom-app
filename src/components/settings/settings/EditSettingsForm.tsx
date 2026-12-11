@@ -17,8 +17,6 @@ import {
   FERDIUM_TRANSLATION,
   GITHUB_FERDIUM_URL,
   GITHUB_FRANZ_URL,
-  SPLIT_COLUMNS_MAX,
-  SPLIT_COLUMNS_MIN,
 } from '../../../config';
 import {
   isMac,
@@ -295,10 +293,6 @@ const messages = defineMessages({
     id: 'infobar.buttonReloadServices',
     defaultMessage: 'Reload services',
   },
-  numberOfColumns: {
-    id: 'settings.app.form.splitColumns',
-    defaultMessage: 'Number of columns',
-  },
   warningSelfSignedCertificates: {
     id: 'settings.app.warningSelfSignedCertificates',
     defaultMessage:
@@ -357,7 +351,6 @@ interface IProps extends WrappedComponentProps {
   isAdaptableDarkModeEnabled: boolean;
   isUseGrayscaleServicesEnabled: boolean;
   isLockingFeatureEnabled: boolean;
-  isSplitModeEnabled: boolean;
   isOnline: boolean;
   showServicesUpdatedInfoBar: boolean;
   updateVersion: string;
@@ -491,7 +484,6 @@ class EditSettingsForm extends Component<IProps, IState> {
       getCacheSize,
       automaticUpdates,
       isTwoFactorAutoCatcherEnabled,
-      isSplitModeEnabled,
       openProcessManager,
       isTodosActivated,
       isOnline,
@@ -869,18 +861,6 @@ class EditSettingsForm extends Component<IProps, IState> {
                 {!isAdaptableDarkModeEnabled && (
                   <Toggle {...form.$('darkMode').bind()} />
                 )}
-                {isSplitModeEnabled && <Hr />}
-                <Toggle {...form.$('splitMode').bind()} />
-                {isSplitModeEnabled && (
-                  <Input
-                    type="number"
-                    min={SPLIT_COLUMNS_MIN}
-                    max={SPLIT_COLUMNS_MAX}
-                    placeholder={`${SPLIT_COLUMNS_MIN}-${SPLIT_COLUMNS_MAX}`}
-                    onChange={e => this.submit(e)}
-                    {...form.$('splitColumns').bind()}
-                  />
-                )}
 
                 <HrSections />
                 <H2 className="settings__section_header">
@@ -939,8 +919,6 @@ class EditSettingsForm extends Component<IProps, IState> {
                 <Toggle {...form.$('hideCollapseButton').bind()} />
 
                 <Toggle {...form.$('hideRecipesButton').bind()} />
-
-                <Toggle {...form.$('hideSplitModeButton').bind()} />
 
                 <Toggle {...form.$('hideNotificationsButton').bind()} />
 

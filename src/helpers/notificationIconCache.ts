@@ -5,6 +5,7 @@ export type NotificationIconCacheParams = {
   iconSource: string;
   iconHue: number;
   iconSaturation: number;
+  iconTint: number;
   isEnabled: boolean;
 };
 
@@ -16,6 +17,7 @@ export function buildNotificationIconCacheFileName(
     params.iconSource,
     String(params.iconHue),
     String(params.iconSaturation),
+    String(params.iconTint),
     params.isEnabled ? '1' : '0',
   ].join('\0');
 

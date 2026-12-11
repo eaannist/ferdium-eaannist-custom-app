@@ -4,9 +4,13 @@ import { Component, type ReactNode } from 'react';
 import type { Stores } from '../../../@types/stores.types';
 import type { Actions } from '../../../actions/lib/actions';
 import type { IServiceGroup } from '../../../config';
-import { groupServicesForSidebar } from '../../../helpers/groupServicesForSidebar';
+import {
+  groupServicesForSidebar,
+  plainServiceGroup,
+  reorderVisibleGroups,
+} from '../../../helpers/groupServicesForSidebar';
 import type Service from '../../../models/Service';
-import TabBarGroupHeader from './TabBarGroupHeader';
+import TabBarGroupList, { type ISidebarGroupBlock } from './TabBarGroupList';
 import TabBarSortableList from './TabBarSortableList';
 
 interface IProps {
@@ -37,7 +41,18 @@ interface IProps {
 @inject('stores', 'actions')
 @observer
 class TabBar extends Component<IProps> {
-  shouldPreventSorting = event => event.target.tagName !== 'LI';
+  shouldPreventSorting = (event: { target: EventTarget | null }): boolean => {
+    const { target } = event;
+    if (!(target instanceof Element)) {
+      return true;
+    }
+
+    if (target.closest('button, a, input, textarea, select')) {
+      return true;
+    }
+
+    return !target.closest('.tab-item');
+  };
 
   toggleService = (args: { serviceId: string; isEnabled: boolean }) => {
     const { updateService } = this.props;
@@ -70,9 +85,10 @@ class TabBar extends Component<IProps> {
       type: 'app',
       data: {
         serviceGroups: groups.map(group =>
-          group.id === groupId
-            ? { ...group, collapsed: !group.collapsed }
-            : group,
+          plainServiceGroup(
+            group,
+            group.id === groupId ? { collapsed: !group.collapsed } : undefined,
+          ),
         ),
       },
     });
@@ -141,7 +157,8 @@ class TabBar extends Component<IProps> {
         disableService={args => this.disableService(args)}
         enableService={args => this.enableService(args)}
         openSettings={openSettings}
-        distance={20}
+        distance={8}
+        helperContainer={() => document.body}
         axis={axis}
         lockAxis={axis}
         helperClass="is-reordering"
@@ -154,45 +171,70 @@ class TabBar extends Component<IProps> {
     );
   }
 
-  render() {
+  reorderGroups = ({
+    oldIndex,
+    newIndex,
+  }: {
+    oldIndex: number;
+    newIndex: number;
+  }): void => {
+    const groups: IServiceGroup[] =
+      this.props.stores!.settings.all.app.serviceGroups ?? [];
+    const visibleIds = this.visibleGroupBlocks().map(block => block.group.id);
+
+    this.props.actions!.settings.update({
+      type: 'app',
+      data: {
+        serviceGroups: reorderVisibleGroups(
+          groups,
+          visibleIds,
+          oldIndex,
+          newIndex,
+        ),
+      },
+    });
+  };
+
+  visibleGroupBlocks(): ISidebarGroupBlock[] {
     const { services, stores } = this.props;
     const serviceGroups: IServiceGroup[] =
       stores!.settings.all.app.serviceGroups ?? [];
+
+    return groupServicesForSidebar(services, serviceGroups).flatMap(block =>
+      block.kind === 'group' && block.services.length > 0
+        ? [{ group: block.group, services: block.services }]
+        : [],
+    );
+  }
+
+  render() {
+    const { services, stores, useHorizontalStyle } = this.props;
+    const serviceGroups: IServiceGroup[] =
+      stores!.settings.all.app.serviceGroups ?? [];
     const blocks = groupServicesForSidebar(services, serviceGroups);
+    const ungrouped = blocks.find(block => block.kind === 'ungrouped');
+    const axis = useHorizontalStyle ? 'x' : 'y';
 
     return (
       <div className="sidebar__services">
-        {blocks.map(block => {
-          if (block.services.length === 0) {
-            return null;
+        {ungrouped && ungrouped.services.length > 0
+          ? this.renderSortableList('ungrouped', ungrouped.services)
+          : null}
+        <TabBarGroupList
+          groups={this.visibleGroupBlocks()}
+          axis={axis}
+          showMessageBadgeWhenMutedSetting={
+            this.props.showMessageBadgeWhenMutedSetting
           }
-
-          if (block.kind === 'ungrouped') {
-            return this.renderSortableList('ungrouped', block.services);
+          showMessageBadgesEvenWhenMuted={
+            this.props.showMessageBadgesEvenWhenMuted
           }
-
-          const unreadCount = block.services.reduce(
-            (sum, service) => sum + service.unreadDirectMessageCount,
-            0,
-          );
-
-          return (
-            <div key={block.group.id} className="tab-group">
-              <TabBarGroupHeader
-                group={block.group}
-                unreadCount={unreadCount}
-                onToggle={this.toggleGroupCollapsed}
-              />
-              {block.group.collapsed
-                ? null
-                : this.renderSortableList(
-                    block.group.id,
-                    block.services,
-                    block.group.color,
-                  )}
-            </div>
-          );
-        })}
+          onSortEnd={this.reorderGroups}
+          onToggle={this.toggleGroupCollapsed}
+          renderServices={(group, sectionServices) =>
+            this.renderSortableList(group.id, sectionServices, group.color)
+          }
+        />
       </div>
     );
   }

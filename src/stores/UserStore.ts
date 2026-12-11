@@ -1,13 +1,20 @@
 import { ipcRenderer } from 'electron';
 import jwt from 'jsonwebtoken';
-import { action, computed, makeObservable, observable } from 'mobx';
+import {
+  action,
+  computed,
+  makeObservable,
+  observable,
+  reaction,
+  when,
+} from 'mobx';
 import localStorage from 'mobx-localstorage';
 import moment from 'moment';
 
 import type { Stores } from '../@types/stores.types';
 import type { Actions } from '../actions/lib/actions';
 import type { ApiInterface } from '../api';
-import { TODOS_PARTITION_ID } from '../config';
+import { LOCAL_SERVER, TODOS_PARTITION_ID } from '../config';
 import { isDevMode } from '../environment-remote';
 import CachedRequest from './lib/CachedRequest';
 import Request from './lib/Request';
@@ -80,6 +87,8 @@ export default class UserStore extends TypedStore {
 
   @observable hasCompletedSignup: boolean = false;
 
+  private localResumeAttempted = false;
+
   @observable userData: object = {};
 
   logoutReasonTypes = {
@@ -118,6 +127,41 @@ export default class UserStore extends TypedStore {
   setup(): void {
     // Data migration
     this._migrateUserLocale();
+
+    reaction(
+      () => this.stores.settings.loaded,
+      loaded => {
+        if (
+          !loaded ||
+          this.localResumeAttempted ||
+          this.isLoggedIn ||
+          this.stores.settings.all.app.server !== LOCAL_SERVER
+        ) {
+          return;
+        }
+
+        this.localResumeAttempted = true;
+        this._resumeLocalProfile();
+      },
+      { fireImmediately: true },
+    );
+  }
+
+  async _resumeLocalProfile(): Promise<void> {
+    try {
+      await when(() => Boolean(this.stores.requests.localServerToken), {
+        timeout: 10_000,
+      });
+      const authToken = await this.loginRequest.execute(
+        'local@localhost',
+        'local',
+      ).promise;
+      this._setUserData(authToken);
+      this.stores.router.push('/');
+    } catch (error) {
+      debug('Unable to resume the local profile', error);
+      this.localResumeAttempted = false;
+    }
   }
 
   // Routes

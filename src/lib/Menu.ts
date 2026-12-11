@@ -38,7 +38,6 @@ import {
   osArch,
   settingsShortcutKey,
   shiftKey,
-  splitModeToggleShortcutKey,
   todosToggleShortcutKey,
   toggleFullScreenKey,
 } from '../environment';
@@ -144,10 +143,6 @@ export const menuItems = defineMessages({
   toggleNavigationBar: {
     id: 'menu.view.toggleNavigationBar',
     defaultMessage: 'Toggle Navigation Bar',
-  },
-  splitModeToggle: {
-    id: 'menu.view.splitModeToggle',
-    defaultMessage: 'Toggle Split Mode',
   },
   toggleDarkMode: {
     id: 'menu.view.toggleDarkMode',
@@ -557,21 +552,6 @@ function titleBarTemplateFactory(
                 navigationBarManualActive:
                   !window['ferdium'].stores.settings.app
                     .navigationBarManualActive,
-              },
-            });
-          },
-        },
-        {
-          label: intl.formatMessage(menuItems.splitModeToggle),
-          accelerator: `${splitModeToggleShortcutKey()}`,
-          // role: 'splitModeToggle',
-          type: 'checkbox',
-          checked: window['ferdium'].stores.settings.app.splitMode,
-          click: () => {
-            window['ferdium'].actions.settings.update({
-              type: 'app',
-              data: {
-                splitMode: !window['ferdium'].stores.settings.app.splitMode,
               },
             });
           },

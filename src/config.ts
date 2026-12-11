@@ -510,9 +510,6 @@ export const CUSTOM_WEBSITE_RECIPE_ID = 'franz-custom-website';
 
 export const DEFAULT_SERVICE_ORDER = 99; // something high enough that it gets added to the end of the already-added services on the left sidebar
 
-export const SPLIT_COLUMNS_MIN = 1;
-export const SPLIT_COLUMNS_MAX = 5;
-
 export const DEFAULT_LOADER_COLOR = '#FFFFFF';
 
 export interface IServiceGroup {
@@ -562,8 +559,6 @@ export const DEFAULT_APP_SETTINGS = {
   navigationBarManualActive: false,
   webviewPaddingSize: WEBVIEW_PADDING_SIZE_DEFAULT,
   serviceWebviewBorderRadius: SERVICE_WEBVIEW_BORDER_RADIUS_DEFAULT,
-  splitMode: false,
-  splitColumns: 3,
   fallbackLocale: 'en-US',
   beta: false,
   isAppMuted: false,
@@ -604,7 +599,6 @@ export const DEFAULT_APP_SETTINGS = {
   hideCollapseButton: false,
   isMenuCollapsed: false,
   hideRecipesButton: false,
-  hideSplitModeButton: true,
   useGrayscaleServices: false,
   grayscaleServicesDim: 50,
   hideNotificationsButton: false,
@@ -623,6 +617,7 @@ export const DEFAULT_APP_SETTINGS = {
 export const DEFAULT_SERVICE_SETTINGS = {
   isEnabled: true,
   isNotificationEnabled: true,
+  sleepModeEnabled: true,
   isBadgeEnabled: true,
   isMediaBadgeEnabled: false,
   trapLinkClicks: false,
@@ -648,6 +643,7 @@ export const DEFAULT_SERVICE_SETTINGS = {
   proxyPassword: '',
   iconHue: 0,
   iconSaturation: 100,
+  iconTint: 0,
   groupId: '',
 };
 

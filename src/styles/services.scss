@@ -99,25 +99,6 @@
   }
 }
 
-.mode__split {
-  .services {
-    display: flex;
-    overflow: visible;
-
-    .services__webview {
-      position: relative;
-      flex: 1 0 33.3333%;
-      scroll-snap-align: start;
-    }
-  }
-
-  @for $i from $split-columns-min through $split-columns-max {
-    &[data-columns='#{$i}'] .services .services__webview {
-      flex-basis: calc(100% / $i);
-    }
-  }
-}
-
 .services {
   --service-webview-corner-color: #{$theme-gray-lightest};
 
@@ -184,6 +165,19 @@
 
     &.is-active {
       z-index: 100;
+    }
+
+    &.is-sleep-reading {
+      height: 0 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      pointer-events: none !important;
+      width: 0 !important;
+
+      webview {
+        height: 0 !important;
+        width: 0 !important;
+      }
     }
 
     &--force-repaint webview {

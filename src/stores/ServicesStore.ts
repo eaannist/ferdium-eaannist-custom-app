@@ -28,6 +28,9 @@ import TypedStore from './lib/TypedStore';
 
 const debug = require('../preload-safe-debug')('Ferdium:ServiceStore');
 
+// A sleeping service that never finishes loading must not hold the turn.
+const NOTIFICATION_POLL_LOAD_TIMEOUT_MS = ms('60s');
+
 export default class ServicesStore extends TypedStore {
   @observable allServicesRequest: CachedRequest = new CachedRequest(
     this.api.services,
@@ -81,7 +84,12 @@ export default class ServicesStore extends TypedStore {
   private notificationPollGraceTimeout: ReturnType<typeof setTimeout> | null =
     null;
 
+  private notificationPollLoadTimeout: ReturnType<typeof setTimeout> | null =
+    null;
+
   private notificationPollRoundRobinIndex = 0;
+
+  private notificationPollPageReady = false;
 
   constructor(stores: Stores, api: ApiInterface, actions: Actions) {
     super(stores, api, actions);
@@ -203,20 +211,6 @@ export default class ServicesStore extends TypedStore {
     );
 
     reaction(
-      () => this.stores.settings.app.splitMode,
-      () => {
-        this._shareSettingsWithServiceProcess();
-      },
-    );
-
-    reaction(
-      () => this.stores.settings.app.splitColumns,
-      () => {
-        this._shareSettingsWithServiceProcess();
-      },
-    );
-
-    reaction(
       () => this.stores.settings.app.searchEngine,
       () => {
         this._shareSettingsWithServiceProcess();
@@ -263,7 +257,6 @@ export default class ServicesStore extends TypedStore {
     ipcRenderer.on('service-host-hidden', this.serviceHostHiddenCallback);
     ipcRenderer.on('service-host-shown', this.serviceHostShownCallback);
 
-    // Check services to become hibernated
     this.serviceMaintenanceTick();
     setTimeout(() => this._maybeStartNotificationPoll(), 0);
   }
@@ -277,7 +270,6 @@ export default class ServicesStore extends TypedStore {
     ipcRenderer.off('service-host-hidden', this.serviceHostHiddenCallback);
     ipcRenderer.off('service-host-shown', this.serviceHostShownCallback);
 
-    // Stop checking services for hibernation
     this.serviceMaintenanceTick.cancel();
   }
 
@@ -287,24 +279,26 @@ export default class ServicesStore extends TypedStore {
     debug('Service maintenance tick');
   }
 
-  /**
-   * Сheck for services to become hibernated.
-   */
   serviceMaintenanceTick = debounce(this._serviceMaintenanceTicker, ms('10s'));
 
   /**
    * Run various maintenance tasks on services
    */
   _serviceMaintenance() {
+    const idleMs = ms(`${this.stores.settings.all.app.idleUnloadSeconds}s`);
+
     for (const service of this.enabled) {
-      // Defines which services should be hibernated or woken up
-      if (
+      if (service.sleepModeEnabled === false) {
+        if (service.isSleepRequested) {
+          this._wake({ serviceId: service.id });
+        }
+      } else if (
+        service.id !== this.notificationPollTurnServiceId &&
         !service.isActive &&
-        !service.lastHibernated &&
-        Date.now() - service.lastUsed >
-          ms(`${this.stores.settings.all.app.idleUnloadSeconds}s`)
+        !service.isSleepRequested &&
+        Date.now() - service.lastUsed > idleMs
       ) {
-        this._hibernate({ serviceId: service.id });
+        this._sleep({ serviceId: service.id });
       }
 
       service.retryFailedLoad(this.stores.app.isOnline);
@@ -458,6 +452,8 @@ export default class ServicesStore extends TypedStore {
       isProgressbarEnabled: DEFAULT_SERVICE_SETTINGS.isProgressbarEnabled,
       iconHue: DEFAULT_SERVICE_SETTINGS.iconHue,
       iconSaturation: DEFAULT_SERVICE_SETTINGS.iconSaturation,
+      iconTint: DEFAULT_SERVICE_SETTINGS.iconTint,
+      sleepModeEnabled: DEFAULT_SERVICE_SETTINGS.sleepModeEnabled,
       groupId: DEFAULT_SERVICE_SETTINGS.groupId,
       spellcheckerLanguage:
         SPELLCHECKER_LOCALES[this.stores.settings.app.spellcheckerLanguage],
@@ -555,6 +551,10 @@ export default class ServicesStore extends TypedStore {
       );
     });
 
+    if (service.sleepModeEnabled === false && service.isSleepRequested) {
+      this._wake({ serviceId, recordUse: true });
+    }
+
     await request.promise;
     this.actionStatus = request.result.status;
 
@@ -639,8 +639,12 @@ export default class ServicesStore extends TypedStore {
   }
 
   @action _setActive({ serviceId, keepActiveRoute = null }) {
-    if (this.notificationPollTurnServiceId === serviceId) {
+    const turnId = this.notificationPollTurnServiceId;
+    if (turnId) {
       this._cancelNotificationPollTurn();
+      if (turnId !== serviceId) {
+        this._sleep({ serviceId: turnId });
+      }
     }
 
     if (!keepActiveRoute) this.stores.router.push('/');
@@ -654,7 +658,7 @@ export default class ServicesStore extends TypedStore {
       }
     }
     this._setIsActive(service, true);
-    this._awake({ serviceId: service.id });
+    this._wake({ serviceId: service.id, recordUse: true });
     service.retryFailedLoad(this.stores.app.isOnline, true);
 
     if (
@@ -673,6 +677,8 @@ export default class ServicesStore extends TypedStore {
     // A different active service is focused by _focusServiceReaction.
     // Clicking the current service still needs to restore keyboard focus.
     if (wasActive) this._focusActiveService();
+
+    this._maybeStartNotificationPoll();
   }
 
   @action _blurActive() {
@@ -706,6 +712,11 @@ export default class ServicesStore extends TypedStore {
 
   @action _setUnreadMessageCount({ serviceId, count }) {
     const service = this.one(serviceId);
+
+    // Teardown sends a trailing zero. Keep the count read while the page was open.
+    if (service.isSleepRequested) {
+      return;
+    }
 
     service.unreadDirectMessageCount = count.direct;
     service.unreadIndirectMessageCount = count.indirect;
@@ -759,24 +770,13 @@ export default class ServicesStore extends TypedStore {
     }
   }
 
-  @action _focusActiveService(focusEvent = null) {
+  @action _focusActiveService() {
     if (this.stores.user.isLoggedIn) {
       // TODO: add checks to not focus service when router path is /settings or /auth
       const service = this.active;
       if (service) {
         if (service.webview) {
           this._focusService({ serviceId: service.id });
-          if (this.stores.settings.app.splitMode && !focusEvent) {
-            setTimeout(() => {
-              document
-                .querySelector('.services__webview-wrapper.is-active')
-                ?.scrollIntoView({
-                  behavior: 'smooth',
-                  block: 'end',
-                  inline: 'nearest',
-                });
-            }, 10);
-          }
         }
       } else {
         debug('No service is active');
@@ -821,6 +821,7 @@ export default class ServicesStore extends TypedStore {
             indirect: args[0].indirect,
           },
         });
+        this._advanceNotificationPollIfReady(serviceId);
 
         break;
       }
@@ -937,6 +938,8 @@ export default class ServicesStore extends TypedStore {
             serviceId,
           });
         }
+
+        this._advanceNotificationPollIfReady(serviceId);
 
         break;
       }
@@ -1145,16 +1148,17 @@ export default class ServicesStore extends TypedStore {
     }
   }
 
-  @action _hibernate({ serviceId }) {
+  @action _sleep({ serviceId }) {
     const service = this.one(serviceId);
-    if (!service.canHibernate) {
+    if (!service?.canSleep || service.sleepModeEnabled === false) {
       return;
     }
 
-    debug(`Hibernate ${service.name}`);
+    debug(`Sleep ${service.name}`);
 
-    service.isHibernationRequested = true;
-    service.lastHibernated = Date.now();
+    service.isSleepReading = false;
+    service.isSleepRequested = true;
+    service.lastSlept = Date.now();
   }
 
   @action _suspendForHiddenWindow() {
@@ -1169,13 +1173,12 @@ export default class ServicesStore extends TypedStore {
     const resumeIds: string[] = [];
 
     for (const service of this.enabled) {
-      if (
-        !service.isHibernationRequested &&
-        now - service.lastUsed <= threshold
-      ) {
-        resumeIds.push(service.id);
+      if (service.sleepModeEnabled !== false) {
+        if (!service.isSleepRequested && now - service.lastUsed <= threshold) {
+          resumeIds.push(service.id);
+        }
+        this._sleep({ serviceId: service.id });
       }
-      this._hibernate({ serviceId: service.id });
     }
 
     this.hiddenWindowResumeServiceIds = resumeIds;
@@ -1189,7 +1192,7 @@ export default class ServicesStore extends TypedStore {
     }
 
     for (const serviceId of this.hiddenWindowResumeServiceIds) {
-      this._awake({ serviceId });
+      this._wake({ serviceId, recordUse: true });
     }
 
     this.hiddenWindowResumeServiceIds = [];
@@ -1199,9 +1202,7 @@ export default class ServicesStore extends TypedStore {
 
   _isNotificationPollEligible(service: Service): boolean {
     return (
-      service.isEnabled &&
-      service.isNotificationEnabled &&
-      service.isHibernating
+      service.isEnabled && service.isNotificationEnabled && service.isSleeping
     );
   }
 
@@ -1237,8 +1238,35 @@ export default class ServicesStore extends TypedStore {
       return;
     }
 
+    this.notificationPollPageReady = false;
     this.notificationPollTurnServiceId = serviceId;
-    this._awake({ serviceId });
+    const service = this.one(serviceId);
+    service.isSleepReading = true;
+    this._wake({ serviceId });
+    this._armNotificationPollLoadTimeout();
+  }
+
+  _armNotificationPollLoadTimeout() {
+    if (this.notificationPollLoadTimeout) {
+      clearTimeout(this.notificationPollLoadTimeout);
+    }
+
+    this.notificationPollLoadTimeout = setTimeout(() => {
+      this.notificationPollLoadTimeout = null;
+      this._endNotificationPollTurn();
+    }, NOTIFICATION_POLL_LOAD_TIMEOUT_MS);
+  }
+
+  _clearNotificationPollTimers() {
+    if (this.notificationPollGraceTimeout) {
+      clearTimeout(this.notificationPollGraceTimeout);
+      this.notificationPollGraceTimeout = null;
+    }
+
+    if (this.notificationPollLoadTimeout) {
+      clearTimeout(this.notificationPollLoadTimeout);
+      this.notificationPollLoadTimeout = null;
+    }
   }
 
   @action _onNotificationPollDidStopLoading(serviceId: string) {
@@ -1247,8 +1275,15 @@ export default class ServicesStore extends TypedStore {
     }
 
     if (this.notificationPollGraceTimeout) {
-      clearTimeout(this.notificationPollGraceTimeout);
+      return;
     }
+
+    if (this.notificationPollLoadTimeout) {
+      clearTimeout(this.notificationPollLoadTimeout);
+      this.notificationPollLoadTimeout = null;
+    }
+
+    this.notificationPollPageReady = true;
 
     const graceMs = ms(
       `${this.stores.settings.all.app.notificationPollGraceSeconds}s`,
@@ -1259,17 +1294,30 @@ export default class ServicesStore extends TypedStore {
     }, graceMs);
   }
 
-  @action _cancelNotificationPollTurn() {
-    if (this.notificationPollGraceTimeout) {
-      clearTimeout(this.notificationPollGraceTimeout);
-      this.notificationPollGraceTimeout = null;
+  @action _advanceNotificationPollIfReady(serviceId: string) {
+    if (
+      serviceId !== this.notificationPollTurnServiceId ||
+      !this.notificationPollPageReady
+    ) {
+      return;
     }
+
+    this._endNotificationPollTurn();
+  }
+
+  @action _cancelNotificationPollTurn() {
+    this._clearNotificationPollTimers();
 
     const turnId = this.notificationPollTurnServiceId;
     if (turnId) {
+      const service = this.one(turnId);
+      if (service) {
+        service.isSleepReading = false;
+      }
       this._stopRecipePolling(turnId);
     }
     this.notificationPollTurnServiceId = null;
+    this.notificationPollPageReady = false;
   }
 
   @action _endNotificationPollTurn() {
@@ -1278,14 +1326,12 @@ export default class ServicesStore extends TypedStore {
       return;
     }
 
-    if (this.notificationPollGraceTimeout) {
-      clearTimeout(this.notificationPollGraceTimeout);
-      this.notificationPollGraceTimeout = null;
-    }
+    this._clearNotificationPollTimers();
 
     this.notificationPollTurnServiceId = null;
+    this.notificationPollPageReady = false;
     this._stopRecipePolling(turnId);
-    this._hibernate({ serviceId: turnId });
+    this._sleep({ serviceId: turnId });
     this._maybeStartNotificationPoll();
   }
 
@@ -1297,13 +1343,24 @@ export default class ServicesStore extends TypedStore {
     }
   }
 
-  @action _awake({ serviceId }: { serviceId: string }) {
-    const now = Date.now();
+  @action _wake({
+    serviceId,
+    recordUse = false,
+  }: {
+    serviceId: string;
+    recordUse?: boolean;
+  }) {
     const service = this.one(serviceId);
-    debug(`Waking up from service hibernation for ${service.name}`);
-    service.lastUsed = now;
-    service.isHibernationRequested = false;
-    service.lastHibernated = null;
+    if (!service) {
+      return;
+    }
+
+    debug(`Waking ${service.name} from sleep mode`);
+    service.isSleepRequested = false;
+    service.lastSlept = null;
+    if (recordUse) {
+      service.lastUsed = Date.now();
+    }
   }
 
   @action _resetLastPollTimer({ serviceId = null }) {
