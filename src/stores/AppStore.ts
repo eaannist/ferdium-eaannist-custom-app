@@ -25,6 +25,7 @@ import type { Stores } from '../@types/stores.types';
 import type { Actions } from '../actions/lib/actions';
 import type { ApiInterface } from '../api';
 import { CHECK_INTERVAL, DEFAULT_APP_SETTINGS } from '../config';
+import { resolveServiceNotificationIconPath } from '../helpers/serviceNotificationIcon';
 import {
   electronVersion,
   isMac,
@@ -498,18 +499,29 @@ export default class AppStore extends TypedStore {
   }
 
   // Actions
-  @action _notify({ title, options, notificationId, serviceId = null }) {
+  @action async _notify({ title, options, notificationId, serviceId = null }) {
     if (this.stores.settings.all.app.isAppMuted) return;
 
-    // TODO: is there a simple way to use blobs for notifications without storing them on disk?
-    if (options.icon?.startsWith('blob:')) {
-      // eslint-disable-next-line no-param-reassign
-      delete options.icon;
+    const notificationOptions = { ...options };
+    delete notificationOptions.icon;
+
+    if (serviceId) {
+      const service = this.stores.services.all.find(
+        item => item.id === serviceId,
+      );
+
+      if (service) {
+        const iconPath = await resolveServiceNotificationIconPath(service);
+
+        if (iconPath) {
+          notificationOptions.icon = iconPath;
+        }
+      }
     }
 
-    const notification = new window.Notification(title, options);
+    const notification = new window.Notification(title, notificationOptions);
 
-    debug('New notification', title, options);
+    debug('New notification', title, notificationOptions);
 
     const timeoutSeconds =
       this.stores.settings.all.app.notificationTimeoutSeconds ??

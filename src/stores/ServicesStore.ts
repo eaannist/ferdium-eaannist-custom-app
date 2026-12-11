@@ -962,11 +962,11 @@ export default class ServicesStore extends TypedStore {
 
           if (isPrivate) {
             options.body = '';
-            options.icon = service.icon;
           } else {
-            options.icon = options.icon || service.icon;
             options.body = typeof options.body === 'string' ? options.body : '';
           }
+
+          delete options.icon;
 
           const title = formatServiceNotificationTitle(
             service.name,
