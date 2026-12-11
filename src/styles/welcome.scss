@@ -137,3 +137,75 @@
     }
   }
 }
+
+.auth.local-profile-screen {
+  align-items: center;
+  height: 100%;
+  min-height: 100vh;
+
+  .local-profile {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 420px;
+    padding: 32px 24px;
+    text-align: center;
+    width: 100%;
+
+    &__logo {
+      height: 72px;
+      width: 72px;
+    }
+
+    h1 {
+      color: #fff;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 4px 0 0;
+    }
+
+    p {
+      color: #b5b5b5;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    &__note {
+      color: #8a8a8a;
+    }
+
+    &__actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      width: 100%;
+    }
+
+    .button {
+      border: 1px solid transparent;
+      display: block;
+      margin: 0;
+      width: 100%;
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.6;
+      }
+    }
+
+    .button--ghost {
+      background: transparent;
+      border-color: #fff;
+      color: #fff;
+
+      &:hover {
+        background: #fff;
+        color: $theme-brand-primary;
+      }
+    }
+  }
+}

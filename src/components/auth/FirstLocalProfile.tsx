@@ -4,7 +4,6 @@ import {
   defineMessages,
   injectIntl,
 } from 'react-intl';
-import { H1 } from '../ui/headline';
 
 const messages = defineMessages({
   title: {
@@ -48,36 +47,29 @@ class FirstLocalProfile extends Component<IProps> {
       this.props;
 
     return (
-      <div className="welcome">
-        <div className="welcome__content">
-          <img
-            src="./assets/images/logo.svg"
-            className="welcome__logo"
-            alt=""
-          />
-        </div>
-        <div className="welcome__text">
-          <H1>{intl.formatMessage(messages.title)}</H1>
-          <p>{intl.formatMessage(messages.description)}</p>
-        </div>
-        <div className="welcome__buttons">
-          {canImportFromFerdium ? (
+      <div className="local-profile">
+        <img src="./assets/images/logo.svg" className="local-profile__logo" alt="" />
+        <h1>{intl.formatMessage(messages.title)}</h1>
+        <p>{intl.formatMessage(messages.description)}</p>
+        {!canImportFromFerdium && (
+          <p className="local-profile__note">
+            {intl.formatMessage(messages.importUnavailable)}
+          </p>
+        )}
+        <div className="local-profile__actions">
+          {canImportFromFerdium && (
             <button
               type="button"
-              className="button button__inverted"
+              className="button"
               disabled={isWorking}
               onClick={onImport}
             >
               {intl.formatMessage(messages.importButton)}
             </button>
-          ) : (
-            <p className="welcome__text__change-server">
-              {intl.formatMessage(messages.importUnavailable)}
-            </p>
           )}
           <button
             type="button"
-            className="button"
+            className="button button--ghost"
             disabled={isWorking}
             onClick={onStartFresh}
           >

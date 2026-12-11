@@ -31,7 +31,7 @@ class FirstLocalProfileScreen extends Component<IProps, IState> {
 
     return (
       <ThemeProvider theme={ui.theme}>
-        <div className="auth">
+        <div className="auth local-profile-screen">
           <FirstLocalProfile
             canImportFromFerdium={user.canImportFromFerdium}
             isWorking={this.state.isWorking}
