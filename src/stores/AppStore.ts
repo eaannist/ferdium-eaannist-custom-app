@@ -25,7 +25,6 @@ import type { Stores } from '../@types/stores.types';
 import type { Actions } from '../actions/lib/actions';
 import type { ApiInterface } from '../api';
 import { CHECK_INTERVAL, DEFAULT_APP_SETTINGS } from '../config';
-import { resolveServiceNotificationIconPath } from '../helpers/serviceNotificationIcon';
 import {
   electronVersion,
   isMac,
@@ -43,6 +42,7 @@ import {
   getServiceIdsFromPartitions,
   removeServicePartitionDirectory,
 } from '../helpers/service-helpers';
+import { resolveServiceNotificationIconPath } from '../helpers/serviceNotificationIcon';
 import { openExternalUrl } from '../helpers/url-helpers';
 import generatedTranslations from '../i18n/translations';
 import { cleanseJSObject } from '../jsUtils';
@@ -482,10 +482,6 @@ export default class AppStore extends TypedStore {
           isProgressbarEnabled: service.isProgressbarEnabled,
         })),
         messages: this.stores.globalError.messages,
-        workspaces: this.stores.workspaces.workspaces.map(workspace => ({
-          id: workspace.id,
-          services: workspace.services,
-        })),
         windowSettings: readJsonSync(userDataPath('window-state.json')),
         settings,
         features: this.stores.features.features,

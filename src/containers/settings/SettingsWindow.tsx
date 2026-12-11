@@ -6,7 +6,6 @@ import type { StoresProps } from '../../@types/ferdium-components.types';
 import Layout from '../../components/settings/SettingsLayout';
 import Navigation from '../../components/settings/navigation/SettingsNavigation';
 import ErrorBoundary from '../../components/util/ErrorBoundary';
-import { workspaceStore } from '../../features/workspaces';
 
 interface IProps extends Partial<StoresProps> {}
 
@@ -42,7 +41,6 @@ class SettingsContainer extends Component<IProps> {
       <Navigation
         serviceCount={stores!.services.all.length}
         groupCount={(stores!.settings.all.app.serviceGroups ?? []).length}
-        workspaceCount={workspaceStore.workspaces.length}
       />
     );
 

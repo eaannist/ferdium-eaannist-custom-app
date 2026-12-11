@@ -1,7 +1,6 @@
 /* eslint-disable no-await-in-loop, unicorn/no-await-expression-member */
 const User = use('App/Models/User');
 const Service = use('App/Models/Service');
-const Workspace = use('App/Models/Workspace');
 const { validateAll } = use('Validator');
 
 const crypto = require('node:crypto');
@@ -205,18 +204,6 @@ class UserController {
       return response.status(401).send(errorMessage);
     }
 
-    // Import workspaces
-    try {
-      const workspaces = await apiRequest(server, 'workspace', 'GET', token);
-
-      for (const workspace of workspaces) {
-        await this._createWorkspace(workspace, serviceIdTranslation);
-      }
-    } catch (error) {
-      const errorMessage = `Could not import your workspaces into our system.\nError: ${error}`;
-      return response.status(401).send(errorMessage);
-    }
-
     return response.send(
       'Your account has been imported. You can now use your Franz account in Ferdium.',
     );
@@ -226,14 +213,11 @@ class UserController {
   async export({ response }) {
     const allServices = await Service.all();
     const services = allServices.toJSON();
-    const allWorkspaces = await Workspace.all();
-    const workspaces = allWorkspaces.toJSON();
-
     const exportData = {
       username: 'Ferdium',
       mail: 'internal@ferdium.org',
       services,
-      workspaces,
+      workspaces: [],
     };
 
     return response
@@ -261,7 +245,7 @@ class UserController {
       );
     }
 
-    if (!file || !file.services || !file.workspaces) {
+    if (!file || !file.services) {
       return response.send('Could not import: Invalid file (2)');
     }
 
@@ -277,50 +261,7 @@ class UserController {
       return response.send(errorMessage);
     }
 
-    // Import workspaces
-    try {
-      for (const workspace of file.workspaces) {
-        await this._createWorkspace(workspace, serviceIdTranslation);
-      }
-    } catch (error) {
-      const errorMessage = `Could not import your workspaces into our system.\nError: ${error}`;
-      return response.status(401).send(errorMessage);
-    }
-
     return response.send('Your account has been imported.');
-  }
-
-  async _createWorkspace(workspace, serviceIdTranslation) {
-    let newWorkspaceId;
-    do {
-      newWorkspaceId = uuid();
-    } while (
-      (await Workspace.query().where('workspaceId', newWorkspaceId).fetch())
-        .rows.length > 0
-    );
-
-    if (workspace.services) {
-      // eslint-disable-next-line no-param-reassign
-      workspace.services = convertToJSON(workspace.services);
-    }
-    const services =
-      workspace.services && typeof workspace.services === 'object'
-        ? workspace.services.map(
-            oldServiceId => serviceIdTranslation[oldServiceId],
-          )
-        : [];
-    if (workspace.data) {
-      // eslint-disable-next-line no-param-reassign
-      workspace.data = convertToJSON(workspace.data);
-    }
-
-    await Workspace.create({
-      workspaceId: newWorkspaceId,
-      name: workspace.name,
-      order: workspace.order,
-      services: JSON.stringify(services),
-      data: JSON.stringify(workspace.data || {}),
-    });
   }
 
   async _createAndCacheService(service, serviceIdTranslation) {

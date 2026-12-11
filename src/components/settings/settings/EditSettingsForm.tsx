@@ -695,8 +695,6 @@ class EditSettingsForm extends Component<IProps, IState> {
                   </>
                 )}
 
-                <Toggle {...form.$('keepAllWorkspacesLoaded').bind()} />
-
                 {isTodosActivated && <Hr />}
                 <Toggle {...form.$('enableTodos').bind()} />
                 {isTodosActivated && (
@@ -965,19 +963,11 @@ class EditSettingsForm extends Component<IProps, IState> {
 
                 <Toggle {...form.$('hideSplitModeButton').bind()} />
 
-                <Toggle {...form.$('hideWorkspacesButton').bind()} />
-
                 <Toggle {...form.$('hideNotificationsButton').bind()} />
 
                 <Toggle {...form.$('hideSettingsButton').bind()} />
 
                 <Toggle {...form.$('hideDownloadButton').bind()} />
-
-                <Toggle {...form.$('alwaysShowWorkspaces').bind()} />
-
-                <Toggle {...form.$('useCompactWorkspaceDrawer').bind()} />
-
-                <Toggle {...form.$('hideAllServicesWorkspace').bind()} />
               </div>
             )}
 

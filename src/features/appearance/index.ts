@@ -18,7 +18,6 @@ import {
 } from '../../config';
 import { isLinux, isWindows } from '../../environment';
 import { userDataPath } from '../../environment-remote';
-import { workspaceStore } from '../workspaces';
 
 const STYLE_ELEMENT_ID = 'custom-appearance-style';
 
@@ -565,6 +564,9 @@ const generateAppContentTransition = alwaysShowWorkspaces => {
 const generateStyle = (settings, app) => {
   let style = '';
 
+  const alwaysShowWorkspaces = false;
+  const useCompactWorkspaceDrawer = false;
+
   const {
     accentColor,
     serviceRibbonWidth,
@@ -574,9 +576,7 @@ const generateStyle = (settings, app) => {
     iconSize,
     showDragArea,
     useHorizontalStyle,
-    alwaysShowWorkspaces,
     showServiceName,
-    useCompactWorkspaceDrawer,
     webviewPaddingSize,
     serviceWebviewBorderRadius,
   } = settings;
@@ -618,7 +618,7 @@ const generateStyle = (settings, app) => {
   style += generateWorkspaceDrawerTransform(
     serviceRibbonWidth,
     useCompactWorkspaceDrawer,
-    workspaceStore.isWorkspaceDrawerOpen,
+    false,
     alwaysShowWorkspaces,
   );
 
@@ -673,32 +673,18 @@ export default function initAppearance(stores) {
 
   // Track drawer settings changes (ribbon width and compact mode) to disable transition temporarily
   reaction(
-    () => [
-      settings.all.app.serviceRibbonWidth,
-      settings.all.app.useCompactWorkspaceDrawer,
-    ],
+    () => [settings.all.app.serviceRibbonWidth],
     () => {
-      // Disable transitions only if drawer is closed and always show is off
-      const shouldDisableTransitions =
-        !workspaceStore.isWorkspaceDrawerOpen &&
-        !settings.all.app.alwaysShowWorkspaces;
-
-      if (shouldDisableTransitions) {
-        if (drawerSettingsTimeout) {
-          clearTimeout(drawerSettingsTimeout);
-        }
-        isChangingDrawerSettings = true;
-        updateStyle(settings, app);
-
-        // Re-enable transition after a brief delay
-        drawerSettingsTimeout = setTimeout(() => {
-          isChangingDrawerSettings = false;
-          updateStyle(settings, app);
-        }, 50);
-      } else {
-        // Always update style even when transitions should be enabled
-        updateStyle(settings, app);
+      if (drawerSettingsTimeout) {
+        clearTimeout(drawerSettingsTimeout);
       }
+      isChangingDrawerSettings = true;
+      updateStyle(settings, app);
+
+      drawerSettingsTimeout = setTimeout(() => {
+        isChangingDrawerSettings = false;
+        updateStyle(settings, app);
+      }, 50);
     },
   );
 
@@ -713,13 +699,10 @@ export default function initAppearance(stores) {
       settings.all.app.useGrayscaleServices,
       settings.all.app.grayscaleServicesDim,
       settings.all.app.useHorizontalStyle,
-      settings.all.app.alwaysShowWorkspaces,
       settings.all.app.showServiceName,
-      settings.all.app.useCompactWorkspaceDrawer,
       settings.all.app.webviewPaddingSize,
       settings.all.app.serviceWebviewBorderRadius,
       app.isFullScreen,
-      workspaceStore.isWorkspaceDrawerOpen,
     ],
     () => {
       updateStyle(settings, app);

@@ -29,14 +29,11 @@ import InviteSettingsScreen from './containers/settings/InviteScreen';
 import RecipesScreen from './containers/settings/RecipesScreen';
 import ReleaseNotesScreen from './containers/settings/ReleaseNotesScreen';
 import ReleaseNotesWindow from './containers/settings/ReleaseNotesWindow';
-import ServicesScreen from './containers/settings/ServicesScreen';
 import ServiceGroupsScreen from './containers/settings/ServiceGroupsScreen';
+import ServicesScreen from './containers/settings/ServicesScreen';
 import SettingsWindow from './containers/settings/SettingsWindow';
 import SupportFerdiumScreen from './containers/settings/SupportScreen';
 import TeamScreen from './containers/settings/TeamScreen';
-import { WORKSPACES_ROUTES } from './features/workspaces/constants';
-import EditWorkspaceScreen from './features/workspaces/containers/EditWorkspaceScreen';
-import WorkspacesScreen from './features/workspaces/containers/WorkspacesScreen';
 import type { RealStores } from './stores';
 
 interface IProps {
@@ -153,16 +150,6 @@ class FerdiumRoutes extends Component<IProps> {
               <Route
                 path="/settings/services/:action/:id"
                 element={<EditServiceScreen {...this.props} />}
-              />
-              <Route
-                path={WORKSPACES_ROUTES.ROOT}
-                // @ts-expect-error Fix me
-                element={<WorkspacesScreen {...this.props} />}
-              />
-              <Route
-                path={WORKSPACES_ROUTES.EDIT}
-                // @ts-expect-error Fix me
-                element={<EditWorkspaceScreen {...this.props} />}
               />
               <Route
                 path="/settings/user"

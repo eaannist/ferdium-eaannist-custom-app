@@ -7,7 +7,7 @@ class StaticController {
   features({ response }) {
     return response.send({
       isServiceProxyEnabled: true,
-      isWorkspaceEnabled: true,
+      isWorkspaceEnabled: false,
       isAnnouncementsEnabled: true,
       isSettingsWSEnabled: false,
       isMagicBarEnabled: true,

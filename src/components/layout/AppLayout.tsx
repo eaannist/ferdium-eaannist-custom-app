@@ -21,7 +21,6 @@ import ErrorBoundary from '../util/ErrorBoundary';
 
 import { isMac, isSnap, isWindows } from '../../environment';
 import Todos from '../../features/todos/containers/TodosScreen';
-import WorkspaceSwitchingIndicator from '../../features/workspaces/components/WorkspaceSwitchingIndicator';
 import AppUpdateInfoBar from '../AppUpdateInfoBar';
 import Icon from '../ui/icon';
 
@@ -77,7 +76,6 @@ interface IProps extends WrappedComponentProps, WithStylesProps<typeof styles> {
   updateVersion: string;
   isFullScreen: boolean;
   sidebar: React.ReactElement;
-  workspacesDrawer: React.ReactElement;
   services: React.ReactElement;
   showServicesUpdatedInfoBar: boolean;
   appUpdateIsDownloaded: boolean;
@@ -109,7 +107,6 @@ class AppLayout extends Component<PropsWithChildren<IProps>, IState> {
     const {
       classes,
       isFullScreen,
-      workspacesDrawer,
       sidebar,
       services,
       showServicesUpdatedInfoBar,
@@ -127,8 +124,7 @@ class AppLayout extends Component<PropsWithChildren<IProps>, IState> {
 
     const { intl } = this.props;
 
-    const { locked, automaticUpdates, useCompactWorkspaceDrawer } =
-      settings.app;
+    const { locked, automaticUpdates } = settings.app;
     if (locked) {
       return <LockedScreen />;
     }
@@ -137,9 +133,7 @@ class AppLayout extends Component<PropsWithChildren<IProps>, IState> {
       <>
         {isMac && !isFullScreen && <div className="window-draggable" />}
         <ErrorBoundary>
-          <div
-            className={`app ${useCompactWorkspaceDrawer ? 'app--compact-workspace' : ''}`}
-          >
+          <div className="app">
             {isWindows && !isFullScreen && (
               <TitleBar
                 menu={window['ferdium'].menu.template}
@@ -153,10 +147,8 @@ class AppLayout extends Component<PropsWithChildren<IProps>, IState> {
               />
             )}
             <div className={`app__content ${classes.appContent}`}>
-              {workspacesDrawer}
               {sidebar}
               <div className="app__service">
-                <WorkspaceSwitchingIndicator />
                 {!areRequiredRequestsSuccessful &&
                   showRequiredRequestsError && (
                     <InfoBar

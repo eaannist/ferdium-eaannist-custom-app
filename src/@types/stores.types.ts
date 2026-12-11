@@ -1,5 +1,4 @@
 /* eslint-disable no-use-before-define */
-import type Workspace from '../features/workspaces/models/Workspace';
 import type Recipe from '../models/Recipe';
 import type Service from '../models/Service';
 import type User from '../models/User';
@@ -24,7 +23,6 @@ export interface FerdiumStores {
   todos: TodosStore;
   ui: UIStore;
   user: UserStore;
-  workspaces: WorkspacesStore;
 }
 
 export interface Stores {
@@ -41,7 +39,6 @@ export interface Stores {
   todos: TodosStore;
   ui: UIStore;
   user: UserStore;
-  workspaces: WorkspacesStore;
 }
 
 interface Actions {
@@ -54,7 +51,6 @@ interface Actions {
   todos: TodosStore;
   ui: UIStore;
   user: UserStore;
-  workspaces: WorkspacesStore;
 }
 
 interface Api {
@@ -337,41 +333,4 @@ interface UserStore extends TypedStore {
   passwordRoute: string;
   signupRoute: string;
   team: () => void;
-}
-
-interface WorkspacesStore extends TypedStore {
-  activeWorkspace: () => void;
-  delete: ({ workspace }) => void;
-  update: ({ workspace }) => void;
-  create: ({ workspace }) => void;
-  edit: ({ workspace }) => void;
-  saving: boolean;
-  filterServicesByActiveWorkspace: (services: Service[]) => Service[];
-  isFeatureActive: () => void;
-  isAnyWorkspaceActive: boolean;
-  isSettingsRouteActive: () => void;
-  isSwitchingWorkspace: () => void;
-  isWorkspaceDrawerOpen: () => void;
-  nextWorkspace: () => void;
-  workspaces: Workspace[];
-  workspaceBeingEdited: () => void;
-  reorderServicesOfActiveWorkspace: ({
-    oldIndex,
-    newIndex,
-  }: {
-    oldIndex: string;
-    newIndex: string;
-  }) => void;
-  settings: any;
-  _activateLastUsedWorkspaceReaction: () => void;
-  _allActions: any[];
-  _allReactions: any[];
-  _cleanupInvalidServiceReferences: () => void;
-  _getWorkspaceById: () => void;
-  _openDrawerWithSettingsReaction: () => void;
-  _setActiveServiceOnWorkspaceSwitchReaction: () => void;
-  _setWorkspaceBeingEditedReaction: () => void;
-  _toggleKeepAllWorkspacesLoadedSetting: () => void;
-  _updateSettings: () => void;
-  _wasDrawerOpenBeforeSettingsRoute: null;
 }

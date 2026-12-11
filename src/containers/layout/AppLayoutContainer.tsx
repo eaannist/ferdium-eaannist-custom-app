@@ -9,8 +9,6 @@ import AppLayout from '../../components/layout/AppLayout';
 import Sidebar from '../../components/layout/Sidebar';
 import Services from '../../components/services/content/Services';
 import AppLoader from '../../components/ui/AppLoader';
-import { workspaceStore } from '../../features/workspaces';
-import WorkspaceDrawer from '../../features/workspaces/components/WorkspaceDrawer';
 
 interface IProps extends StoresProps {}
 
@@ -32,10 +30,8 @@ class AppLayoutContainer extends Component<IProps> {
 
     const {
       setActive,
-      // handleIPCMessage,
       setWebviewReference,
       detachService,
-      // openWindow,
       reorder,
       reload,
       toggleNotifications,
@@ -72,18 +68,6 @@ class AppLayoutContainer extends Component<IProps> {
       );
     }
 
-    const workspacesDrawer = (
-      <WorkspaceDrawer
-        getServicesForWorkspace={workspace =>
-          workspace
-            ? workspaceStore.getWorkspaceServices(workspace).map(s => s.name)
-            : services.all.map(s => s.name)
-        }
-        stores={this.props.stores}
-        actions={this.props.actions}
-      />
-    );
-
     const sidebar = (
       <Sidebar
         services={services.allDisplayed}
@@ -103,10 +87,6 @@ class AppLayoutContainer extends Component<IProps> {
         clearCache={clearCache}
         toggleMuteApp={toggleMuteApp}
         toggleCollapseMenu={toggleCollapseMenu}
-        toggleWorkspaceDrawer={
-          this.props.actions.workspaces.toggleWorkspaceDrawer
-        }
-        isWorkspaceDrawerOpen={workspaceStore.isWorkspaceDrawerOpen}
         showServicesUpdatedInfoBar={ui.showServicesUpdatedInfoBar}
         showMessageBadgeWhenMutedSetting={
           settings.app.showMessageBadgeWhenMuted
@@ -120,10 +100,8 @@ class AppLayoutContainer extends Component<IProps> {
     const servicesContainer = (
       <Services
         services={services.allDisplayedUnordered}
-        // handleIPCMessage={handleIPCMessage} // TODO: [TECH DEBT] check it later
         setWebviewReference={setWebviewReference}
         detachService={detachService}
-        // openWindow={openWindow} // TODO: [TECH DEBT] check it later
         reload={reload}
         openSettings={openSettings}
         update={updateService}
@@ -133,7 +111,6 @@ class AppLayoutContainer extends Component<IProps> {
     );
 
     return (
-      // TODO: Using 2 ThemeProviders is not ideal, but it's a workaround for now
       <MUIThemeProvider theme={ui.muiTheme}>
         <ThemeProvider theme={ui.theme}>
           <AppLayout
@@ -145,7 +122,6 @@ class AppLayoutContainer extends Component<IProps> {
             }
             authRequestFailed={app.authRequestFailed}
             sidebar={sidebar}
-            workspacesDrawer={workspacesDrawer}
             services={servicesContainer}
             installAppUpdate={installUpdate}
             showRequiredRequestsError={requests.showRequiredRequestsError}

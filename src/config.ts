@@ -35,8 +35,6 @@ export const PRODUCTION_TODOS_FRONTEND_URL = 'https://app.franztodos.com';
 
 export const CDN_URL = 'https://cdn.franzinfra.com';
 
-export const KEEP_WS_LOADED_USID = '0a0aa000-0a0a-49a0-a000-a0a0a0a0a0a0';
-
 // Configuration messages for internationalization
 export const configMessages = defineMessages({
   // WEBRTC_IP_HANDLING_POLICY
@@ -610,19 +608,14 @@ export const DEFAULT_APP_SETTINGS = {
   hideSplitModeButton: true,
   useGrayscaleServices: false,
   grayscaleServicesDim: 50,
-  hideWorkspacesButton: false,
   hideNotificationsButton: false,
   hideSettingsButton: false,
   hideDownloadButton: false,
-  alwaysShowWorkspaces: false,
-  useCompactWorkspaceDrawer: false,
-  hideAllServicesWorkspace: false,
   liftSingleInstanceLock: false,
   enableLongPressServiceHint: false,
   isTodosFeatureEnabled: true,
   customTodoServer: '',
   locale: 'en-US',
-  keepAllWorkspacesLoaded: false,
   useSelfSignedCertificates: false,
   sandboxServices: true,
   serviceGroups: [] as IServiceGroup[],

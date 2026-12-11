@@ -15,7 +15,6 @@ import publishDebugInfo from '../features/publishDebugInfo';
 import quickSwitch from '../features/quickSwitch';
 import serviceProxy from '../features/serviceProxy';
 import todos from '../features/todos';
-import workspaces from '../features/workspaces';
 import CachedRequest from './lib/CachedRequest';
 import TypedStore from './lib/TypedStore';
 
@@ -82,7 +81,6 @@ export default class FeaturesStore extends TypedStore {
   _setupFeatures(): void {
     serviceProxy(this.stores);
     basicAuth();
-    workspaces(this.stores, this.actions);
     quickSwitch();
     publishDebugInfo();
     communityRecipes(this.stores, this.actions);

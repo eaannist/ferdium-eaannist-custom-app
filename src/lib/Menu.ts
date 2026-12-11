@@ -41,12 +41,9 @@ import {
   splitModeToggleShortcutKey,
   todosToggleShortcutKey,
   toggleFullScreenKey,
-  workspaceToggleShortcutKey,
 } from '../environment';
 import { ferdiumVersion } from '../environment-remote';
 import { todoActions } from '../features/todos/actions';
-import workspaceActions from '../features/workspaces/actions';
-import { workspaceStore } from '../features/workspaces/index';
 import { writeTextToClipboard } from '../helpers/clipboard-helpers';
 import { onAuthGoToReleaseNotes } from '../helpers/update-helpers';
 import { openExternalUrl } from '../helpers/url-helpers';
@@ -602,12 +599,6 @@ function titleBarTemplateFactory(
       submenu: [],
     },
     {
-      label: intl.formatMessage(menuItems.workspaces),
-      accelerator: `${altKey()}+W`,
-      submenu: [],
-      visible: !locked,
-    },
-    {
       label: intl.formatMessage(menuItems.todos),
       submenu: [],
       visible: !locked,
@@ -890,9 +881,7 @@ class FranzMenu implements StoresProps {
         tpl[2].submenu = serviceTpl;
       }
 
-      tpl[3].submenu = this.workspacesMenu();
-
-      tpl[4].submenu = this.todosMenu();
+      tpl[3].submenu = this.todosMenu();
     }
 
     tpl.unshift({
@@ -1069,9 +1058,7 @@ class FranzMenu implements StoresProps {
         tpl[3].submenu = serviceTpl;
       }
 
-      tpl[4].submenu = this.workspacesMenu();
-
-      tpl[5].submenu = this.todosMenu();
+      tpl[4].submenu = this.todosMenu();
 
       // eslint-disable-next-line unicorn/prefer-at
       (tpl[tpl.length - 1].submenu as MenuItemConstructorOptions[]).push(
@@ -1190,71 +1177,6 @@ class FranzMenu implements StoresProps {
           click: () => this.actions.service.reloadActive(),
         },
       );
-    }
-
-    return menu;
-  }
-
-  workspacesMenu(): MenuItemConstructorOptions[] {
-    const { workspaces, activeWorkspace, isWorkspaceDrawerOpen } =
-      workspaceStore;
-    const { intl } = window['ferdium'];
-
-    const menu: MenuItemConstructorOptions[] = [];
-    // Add new workspace item:
-    menu.push({
-      label: intl.formatMessage(menuItems.addNewWorkspace),
-      accelerator: `${cmdOrCtrlShortcutKey()}+${shiftKey()}+N`,
-      click: () => {
-        workspaceActions.openWorkspaceSettings();
-      },
-      enabled: this.stores.user.isLoggedIn,
-    });
-
-    // Open workspace drawer:
-    if (!this.stores.settings.app.alwaysShowWorkspaces) {
-      const drawerLabel = isWorkspaceDrawerOpen
-        ? menuItems.closeWorkspaceDrawer
-        : menuItems.openWorkspaceDrawer;
-      menu.push({
-        label: intl.formatMessage(drawerLabel),
-        accelerator: `${workspaceToggleShortcutKey()}`,
-        click: () => {
-          workspaceActions.toggleWorkspaceDrawer();
-        },
-        enabled: this.stores.user.isLoggedIn,
-      });
-    }
-
-    if (!this.stores.settings.app.hideAllServicesWorkspace) {
-      menu.push(
-        {
-          type: 'separator',
-        },
-        {
-          label: intl.formatMessage(menuItems.defaultWorkspace),
-          accelerator: `${cmdOrCtrlShortcutKey()}+${altKey()}+0`,
-          type: 'radio',
-          checked: !activeWorkspace,
-          click: () => {
-            workspaceActions.deactivate();
-          },
-        },
-      );
-    }
-
-    // Workspace items
-    for (const [i, workspace] of workspaces.entries()) {
-      menu.push({
-        label: workspace.name,
-        accelerator:
-          i < 9 ? `${cmdOrCtrlShortcutKey()}+${altKey()}+${i + 1}` : undefined,
-        type: 'radio',
-        checked: activeWorkspace ? workspace.id === activeWorkspace.id : false,
-        click: () => {
-          workspaceActions.activate({ workspace });
-        },
-      });
     }
 
     return menu;

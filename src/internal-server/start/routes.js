@@ -85,12 +85,6 @@ Route.group(() => {
   Route.get('recipes/popular', 'RecipeController.popularRecipes');
   Route.get('recipes/download/:recipe', 'RecipeController.download');
   Route.post('recipes/update', 'RecipeController.update');
-
-  // Workspaces
-  Route.put('workspace/:id', 'WorkspaceController.edit');
-  Route.delete('workspace/:id', 'WorkspaceController.delete');
-  Route.post('workspace', 'WorkspaceController.create');
-  Route.get('workspace', 'WorkspaceController.list');
 })
   .prefix(API_VERSION)
   .middleware(OnlyAllowFerdium);

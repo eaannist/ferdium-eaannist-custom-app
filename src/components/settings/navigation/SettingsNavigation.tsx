@@ -27,10 +27,6 @@ const messages = defineMessages({
     id: 'settings.navigation.yourGroups',
     defaultMessage: 'Your groups',
   },
-  yourWorkspaces: {
-    id: 'settings.navigation.yourWorkspaces',
-    defaultMessage: 'Your workspaces',
-  },
   account: {
     id: 'settings.navigation.account',
     defaultMessage: 'Account',
@@ -60,7 +56,6 @@ const messages = defineMessages({
 interface IProps extends Partial<StoresProps>, WrappedComponentProps {
   serviceCount: number;
   groupCount: number;
-  workspaceCount: number;
 }
 
 @inject('stores', 'actions')
@@ -92,8 +87,7 @@ class SettingsNavigation extends Component<IProps> {
   }
 
   render() {
-    const { serviceCount, groupCount, workspaceCount, stores, intl } =
-      this.props;
+    const { serviceCount, groupCount, stores, intl } = this.props;
     const isUsingWithoutAccount = stores!.settings.app.server === LOCAL_SERVER;
     const isUsingFranzServer = stores!.settings.app.server === LIVE_FRANZ_API;
 
@@ -130,17 +124,6 @@ class SettingsNavigation extends Component<IProps> {
         >
           {intl.formatMessage(messages.yourGroups)}{' '}
           <span className="badge">{groupCount}</span>
-        </NavLink>
-        <NavLink
-          to="/settings/workspaces"
-          className={({ isActive }) =>
-            isActive
-              ? 'settings-navigation__link is-active'
-              : 'settings-navigation__link'
-          }
-        >
-          {intl.formatMessage(messages.yourWorkspaces)}{' '}
-          <span className="badge">{workspaceCount}</span>
         </NavLink>
         {!isUsingWithoutAccount && (
           <NavLink
