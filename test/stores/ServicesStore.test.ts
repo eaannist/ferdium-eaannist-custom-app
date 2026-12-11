@@ -86,6 +86,82 @@ function hiddenWindowResumeIds(store: ServicesStoreClass): string[] {
     .hiddenWindowResumeServiceIds;
 }
 
+function buildNotificationPollStore(
+  services: Record<string, unknown>[],
+  notificationPollEnabled = true,
+) {
+  const store = Object.create(ServicesStore.prototype) as ServicesStoreClass &
+    Record<string, unknown>;
+  (
+    store as unknown as { notificationPollTurnServiceId: string | null }
+  ).notificationPollTurnServiceId = null;
+  (
+    store as unknown as { notificationPollRoundRobinIndex: number }
+  ).notificationPollRoundRobinIndex = 0;
+  Object.defineProperty(store, 'enabled', {
+    configurable: true,
+    get: () => services,
+  });
+  store.one = jest.fn((id: string) =>
+    services.find(service => service.id === id),
+  ) as unknown as ServicesStoreClass['one'];
+  store.stores = {
+    settings: {
+      all: {
+        app: {
+          notificationPollEnabled,
+          notificationPollGraceSeconds: 20,
+          idleUnloadSeconds: 300,
+        },
+      },
+      app: {},
+    },
+    app: { isOnline: true },
+    router: { push: jest.fn() },
+    todos: { settings: { isFeatureEnabledByUser: false } },
+  } as unknown as ServicesStoreClass['stores'];
+  store.lastUsedServices = [];
+  Object.defineProperty(store, 'all', {
+    configurable: true,
+    get: () => services,
+  });
+  Object.defineProperty(store, 'isTodosServiceActive', {
+    configurable: true,
+    get: () => false,
+  });
+  return store;
+}
+
+function notificationPollTurnId(store: ServicesStoreClass): string | null {
+  return (store as unknown as { notificationPollTurnServiceId: string | null })
+    .notificationPollTurnServiceId;
+}
+
+function hibernatingService(
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    id: 'svc-1',
+    name: 'Test',
+    isEnabled: true,
+    isNotificationEnabled: true,
+    isHibernationRequested: true,
+    canHibernate: true,
+    isActive: false,
+    lastUsed: Date.now(),
+    lastHibernated: Date.now(),
+    retryFailedLoad: jest.fn(),
+    timer: null,
+    get isHibernating() {
+      return (
+        (this as { isHibernationRequested: boolean }).isHibernationRequested &&
+        (this as { canHibernate: boolean }).canHibernate
+      );
+    },
+    ...overrides,
+  };
+}
+
 describe('ServicesStore', () => {
   it('clears UserAgent webview reference when detaching a service', () => {
     const store = Object.create(ServicesStore.prototype) as ServicesStoreClass;
@@ -314,6 +390,88 @@ describe('ServicesStore', () => {
       store._resumeAfterShown();
 
       expect(service.isHibernationRequested).toBe(false);
+    });
+  });
+
+  describe('notification poll rotation', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('does not start when notificationPollEnabled is false', () => {
+      const service = hibernatingService();
+      const store = buildNotificationPollStore([service], false);
+
+      store._maybeStartNotificationPoll();
+
+      expect(notificationPollTurnId(store)).toBeNull();
+      expect(service.isHibernationRequested).toBe(true);
+    });
+
+    it('wakes a hibernated service and hibernates again after grace', () => {
+      const service = hibernatingService();
+      const store = buildNotificationPollStore([service]);
+
+      store._maybeStartNotificationPoll();
+
+      expect(notificationPollTurnId(store)).toBe('svc-1');
+      expect(service.isHibernationRequested).toBe(false);
+
+      const maybeStartSpy = jest
+        .spyOn(store, '_maybeStartNotificationPoll')
+        .mockImplementation(() => {});
+
+      store._onNotificationPollDidStopLoading('svc-1');
+      jest.advanceTimersByTime(ms('20s'));
+      expect(notificationPollTurnId(store)).toBeNull();
+      expect(service.isHibernationRequested).toBe(true);
+      expect(maybeStartSpy).toHaveBeenCalled();
+      maybeStartSpy.mockRestore();
+    });
+
+    it('ignores mounted services that are not hibernating', () => {
+      const mounted = {
+        ...hibernatingService({
+          id: 'svc-mounted',
+          isHibernationRequested: false,
+        }),
+        isHibernating: false,
+      };
+      const hibernated = hibernatingService({ id: 'svc-2' });
+      const store = buildNotificationPollStore([mounted, hibernated]);
+
+      store._maybeStartNotificationPoll();
+
+      expect(notificationPollTurnId(store)).toBe('svc-2');
+    });
+
+    it('cancels the turn when the user activates that service', () => {
+      const service = hibernatingService({ isActive: false });
+      const store = buildNotificationPollStore([service]);
+
+      store._maybeStartNotificationPoll();
+      store._onNotificationPollDidStopLoading('svc-1');
+
+      store._setActive({ serviceId: 'svc-1' });
+
+      expect(notificationPollTurnId(store)).toBeNull();
+      expect(service.isHibernationRequested).toBe(false);
+      jest.advanceTimersByTime(ms('20s'));
+      expect(service.isHibernationRequested).toBe(false);
+    });
+
+    it('clears the active turn on cancel', () => {
+      const service = hibernatingService();
+      const store = buildNotificationPollStore([service]);
+
+      store._maybeStartNotificationPoll();
+      store._cancelNotificationPollTurn();
+
+      expect(notificationPollTurnId(store)).toBeNull();
     });
   });
 
