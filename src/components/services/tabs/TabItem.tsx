@@ -122,6 +122,7 @@ interface IProps extends WrappedComponentProps, WithStylesProps<typeof styles> {
   showMessageBadgeWhenMutedSetting: boolean;
   showServiceNameSetting: boolean;
   showMessageBadgesEvenWhenMuted: boolean;
+  groupBorderColor?: string;
   service: Service;
   shortcutIndex: number;
   stores?: Stores;
@@ -263,6 +264,7 @@ class TabItem extends Component<IProps, IState> {
       showMessageBadgeWhenMutedSetting,
       showServiceNameSetting,
       showMessageBadgesEvenWhenMuted,
+      groupBorderColor,
     } = this.props;
     const { intl } = this.props;
 
@@ -375,7 +377,13 @@ class TabItem extends Component<IProps, IState> {
           'has-custom-icon': service.hasCustomIcon,
           'is-disabled': !service.isEnabled,
           'is-label-enabled': showServiceNameSetting,
+          'is-grouped': Boolean(groupBorderColor),
         })}
+        style={
+          groupBorderColor
+            ? { borderLeft: `3px solid ${groupBorderColor}` }
+            : undefined
+        }
         onClick={clickHandler}
         onKeyDown={noop}
         role="presentation"

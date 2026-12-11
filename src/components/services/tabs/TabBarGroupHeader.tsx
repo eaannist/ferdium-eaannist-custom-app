@@ -15,14 +15,10 @@ class TabBarGroupHeader extends Component<IProps> {
 
     return (
       <div className="tab-group-header">
-        <span
-          className="tab-group-header__color"
-          style={{ backgroundColor: group.color }}
-          aria-hidden
-        />
         <button
           type="button"
           className="tab-group-header__name"
+          style={{ color: group.color }}
           aria-expanded={!group.collapsed}
           onClick={() => onToggle(group.id)}
         >

@@ -800,12 +800,6 @@
   min-height: 0;
 }
 
-.service-groups-toolbar {
-  display: flex;
-  justify-content: flex-start;
-  margin-bottom: 16px;
-}
-
 .service-groups-layout {
   align-items: stretch;
   display: grid;
@@ -852,13 +846,12 @@
     box-shadow: 0 0 0 1px $theme-gray-lighter;
     font-weight: 600;
   }
-}
 
-.service-groups-list__color {
-  border-radius: 50%;
-  flex-shrink: 0;
-  height: 14px;
-  width: 14px;
+  &--add {
+    color: $theme-brand-primary;
+    font-weight: 600;
+    justify-content: center;
+  }
 }
 
 .service-groups-list__label {
