@@ -503,6 +503,7 @@ export default class ServicesStore extends TypedStore {
       iconHue: DEFAULT_SERVICE_SETTINGS.iconHue,
       iconSaturation: DEFAULT_SERVICE_SETTINGS.iconSaturation,
       iconLetters: DEFAULT_SERVICE_SETTINGS.iconLetters,
+      groupId: DEFAULT_SERVICE_SETTINGS.groupId,
       spellcheckerLanguage:
         SPELLCHECKER_LOCALES[this.stores.settings.app.spellcheckerLanguage],
       userAgentPref: '',

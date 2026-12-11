@@ -517,6 +517,25 @@ export const SPLIT_COLUMNS_MAX = 5;
 
 export const DEFAULT_LOADER_COLOR = '#FFFFFF';
 
+export interface IServiceGroup {
+  id: string;
+  name: string;
+  color: string;
+  collapsed: boolean;
+  order: number;
+}
+
+export const SERVICE_GROUP_COLORS = [
+  '#e53935',
+  '#d81b60',
+  '#8e24aa',
+  '#3949ab',
+  '#00897b',
+  '#43a047',
+  '#f4511e',
+  '#6d4c41',
+] as const;
+
 export const DEFAULT_APP_SETTINGS = {
   autoLaunchOnStart: false,
   autoLaunchInBackground: false,
@@ -606,6 +625,7 @@ export const DEFAULT_APP_SETTINGS = {
   keepAllWorkspacesLoaded: false,
   useSelfSignedCertificates: false,
   sandboxServices: true,
+  serviceGroups: [] as IServiceGroup[],
 };
 
 export const DEFAULT_SERVICE_SETTINGS = {
@@ -641,6 +661,7 @@ export const DEFAULT_SERVICE_SETTINGS = {
   iconHue: 0,
   iconSaturation: 100,
   iconLetters: '',
+  groupId: '',
 };
 
 export const DEFAULT_SHORTCUTS = {

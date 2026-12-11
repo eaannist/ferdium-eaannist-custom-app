@@ -176,6 +176,8 @@ export default class Service {
 
   @observable iconLetters: string = DEFAULT_SERVICE_SETTINGS.iconLetters;
 
+  @observable groupId: string = DEFAULT_SERVICE_SETTINGS.groupId;
+
   @action _setAutoRun() {
     if (!this.isEnabled) {
       this.webview = null;
@@ -216,6 +218,7 @@ export default class Service {
       this.iconSaturation,
     );
     this.iconLetters = ifUndefined<string>(data.iconLetters, this.iconLetters);
+    this.groupId = ifUndefined<string>(data.groupId, this.groupId);
     this.order = ifUndefined<number>(data.order, this.order);
     this.isEnabled = ifUndefined<boolean>(data.isEnabled, this.isEnabled);
     this.isNotificationEnabled = ifUndefined<boolean>(
