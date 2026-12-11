@@ -24,7 +24,6 @@ import Tabs from '../../ui/Tabs/Tabs';
 import Button from '../../ui/button';
 import { H3 } from '../../ui/headline';
 import Icon from '../../ui/icon';
-import ImageUpload from '../../ui/imageUpload';
 import Input from '../../ui/input/index';
 import Toggle from '../../ui/toggle';
 
@@ -124,14 +123,6 @@ const messages = defineMessages({
     id: 'settings.service.form.headlineDarkReaderSettings',
     defaultMessage: 'Dark Reader Settings',
   },
-  iconDelete: {
-    id: 'settings.service.form.iconDelete',
-    defaultMessage: 'Delete',
-  },
-  iconUpload: {
-    id: 'settings.service.form.iconUpload',
-    defaultMessage: 'Drop your image, or click here',
-  },
   headlineProxy: {
     id: 'settings.service.form.proxy.headline',
     defaultMessage: 'HTTP/HTTPS Proxy Settings',
@@ -148,14 +139,6 @@ const messages = defineMessages({
   serviceReloadRequired: {
     id: 'settings.service.reloadRequired',
     defaultMessage: 'Changes require reload of the service',
-  },
-  maxFileSize: {
-    id: 'settings.service.form.maxFileSize',
-    defaultMessage: 'Maximum filesize:',
-  },
-  maxFileSizeError: {
-    id: 'settings.service.form.maxFileSizeError',
-    defaultMessage: 'The file you are trying to submit is too large.',
   },
   iconTintReset: {
     id: 'settings.service.form.iconTintReset',
@@ -385,101 +368,85 @@ class EditServiceForm extends Component<IProps, IState> {
                 {recipe.message}
               </p>
             )}
-            <div className="service-flex-grid">
-              <div className="settings__options">
-                <div className="settings__settings-group">
-                  <H3>{intl.formatMessage(messages.headlineNotifications)}</H3>
-                  <Toggle {...form.$('isNotificationEnabled').bind()} />
-                  <Toggle {...form.$('isMuted').bind()} />
-                  <p className="settings__help indented__help">
-                    {intl.formatMessage(messages.isMutedInfo)}
-                  </p>
-                  <Toggle {...form.$('isMediaBadgeEnabled').bind()} />
-                </div>
+            <div className="settings__options">
+              <div className="settings__settings-group">
+                <H3>{intl.formatMessage(messages.headlineNotifications)}</H3>
+                <Toggle {...form.$('isNotificationEnabled').bind()} />
+                <Toggle {...form.$('isMuted').bind()} />
+                <p className="settings__help indented__help">
+                  {intl.formatMessage(messages.isMutedInfo)}
+                </p>
+                <Toggle {...form.$('isMediaBadgeEnabled').bind()} />
+              </div>
 
-                <div className="settings__settings-group">
-                  <H3>{intl.formatMessage(messages.headlineBadges)}</H3>
-                  <Toggle {...form.$('isBadgeEnabled').bind()} />
-                  {recipe.hasIndirectMessages &&
-                    form.$('isBadgeEnabled').value && (
-                      <>
-                        <Toggle
-                          {...form.$('isIndirectMessageBadgeEnabled').bind()}
-                        />
-                        <p className="settings__help indented__help">
-                          {intl.formatMessage(messages.indirectMessageInfo)}
-                        </p>
-                      </>
-                    )}
-                  {recipe.allowFavoritesDelineationInUnreadCount && (
-                    <Toggle
-                      {...form.$('onlyShowFavoritesInUnreadCount').bind()}
-                    />
-                  )}
-                </div>
-
-                <div className="settings__settings-group">
-                  <H3>{intl.formatMessage(messages.headlineGeneral)}</H3>
-                  <Toggle {...form.$('isEnabled').bind()} />
-                  <Toggle {...form.$('trapLinkClicks').bind()} />
-                  {/* TODO: Need to figure out how to effect this change without a reload of the recipe */}
-                  <p className="settings__help indented__help">
-                    {intl.formatMessage(messages.serviceReloadRequired)}
-                  </p>
-                </div>
-
-                <div className="settings__settings-group">
-                  <H3>{intl.formatMessage(messages.headlineAppearance)}</H3>
-                  <Toggle {...form.$('useFavicon').bind()} />
-                  <Slider field={form.$('iconHue')} min={0} max={360} />
-                  <Slider field={form.$('iconSaturation')} min={0} max={200} />
-                  <Input {...form.$('iconLetters').bind()} maxLength={2} />
-                  <Select field={form.$('groupId')} />
-                  <Button
-                    type="button"
-                    buttonType="secondary"
-                    label={intl.formatMessage(messages.iconTintReset)}
-                    onClick={() => this.resetIconTint()}
-                  />
-                  <Toggle {...form.$('isDarkModeEnabled').bind()} />
-                  {form.$('isDarkModeEnabled').value && (
+              <div className="settings__settings-group">
+                <H3>{intl.formatMessage(messages.headlineBadges)}</H3>
+                <Toggle {...form.$('isBadgeEnabled').bind()} />
+                {recipe.hasIndirectMessages &&
+                  form.$('isBadgeEnabled').value && (
                     <>
-                      <H3>
-                        {intl.formatMessage(
-                          messages.headlineDarkReaderSettings,
-                        )}
-                      </H3>
-                      <Slider field={form.$('darkReaderBrightness')} />
-                      <Slider field={form.$('darkReaderContrast')} />
-                      <Slider field={form.$('darkReaderSepia')} />
+                      <Toggle
+                        {...form.$('isIndirectMessageBadgeEnabled').bind()}
+                      />
+                      <p className="settings__help indented__help">
+                        {intl.formatMessage(messages.indirectMessageInfo)}
+                      </p>
                     </>
                   )}
-                  <Toggle {...form.$('isProgressbarEnabled').bind()} />
-                </div>
+                {recipe.allowFavoritesDelineationInUnreadCount && (
+                  <Toggle
+                    {...form.$('onlyShowFavoritesInUnreadCount').bind()}
+                  />
+                )}
               </div>
-              <div className="service-icon">
-                {serviceProp ? (
-                  <div className="settings__settings-group">
-                    <H3>{intl.formatMessage(messages.iconPreview)}</H3>
-                    <ServiceIcon
-                      service={serviceProp}
-                      iconHue={Number(form.$('iconHue').value)}
-                      iconSaturation={Number(form.$('iconSaturation').value)}
-                      iconLetters={String(form.$('iconLetters').value ?? '')}
-                    />
-                  </div>
-                ) : null}
-                <ImageUpload
-                  field={form.$('customIcon')}
-                  textDelete={intl.formatMessage(messages.iconDelete)}
-                  textUpload={intl.formatMessage(messages.iconUpload)}
-                  maxSize={2_097_152}
-                  maxFiles={1}
-                  textMaxFileSize={intl.formatMessage(messages.maxFileSize)}
-                  textMaxFileSizeError={intl.formatMessage(
-                    messages.maxFileSizeError,
-                  )}
+
+              <div className="settings__settings-group">
+                <H3>{intl.formatMessage(messages.headlineGeneral)}</H3>
+                <Toggle {...form.$('isEnabled').bind()} />
+                <Toggle {...form.$('trapLinkClicks').bind()} />
+                {/* TODO: Need to figure out how to effect this change without a reload of the recipe */}
+                <p className="settings__help indented__help">
+                  {intl.formatMessage(messages.serviceReloadRequired)}
+                </p>
+              </div>
+
+              <div className="settings__settings-group">
+                <H3>{intl.formatMessage(messages.iconPreview)}</H3>
+                <Toggle {...form.$('useFavicon').bind()} />
+                <Slider field={form.$('iconHue')} min={0} max={360} />
+                <Slider field={form.$('iconSaturation')} min={0} max={200} />
+                <Input {...form.$('iconLetters').bind()} maxLength={2} />
+                <Select field={form.$('groupId')} />
+                <Button
+                  type="button"
+                  buttonType="secondary"
+                  label={intl.formatMessage(messages.iconTintReset)}
+                  onClick={() => this.resetIconTint()}
                 />
+                {serviceProp ? (
+                  <ServiceIcon
+                    service={serviceProp}
+                    iconHue={Number(form.$('iconHue').value)}
+                    iconSaturation={Number(form.$('iconSaturation').value)}
+                    iconLetters={String(form.$('iconLetters').value ?? '')}
+                  />
+                ) : null}
+              </div>
+
+              <div className="settings__settings-group">
+                <H3>{intl.formatMessage(messages.headlineAppearance)}</H3>
+                <Toggle {...form.$('isDarkModeEnabled').bind()} />
+                {form.$('isDarkModeEnabled').value && (
+                  <>
+                    <H3>
+                      {intl.formatMessage(messages.headlineDarkReaderSettings)}
+                    </H3>
+                    <Slider field={form.$('darkReaderBrightness')} />
+                    <Slider field={form.$('darkReaderContrast')} />
+                    <Slider field={form.$('darkReaderSepia')} />
+                  </>
+                )}
+                <Toggle {...form.$('isProgressbarEnabled').bind()} />
               </div>
             </div>
 
