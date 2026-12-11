@@ -14,10 +14,14 @@ class TabBarGroupHeader extends Component<IProps> {
     const { group, unreadCount, onToggle } = this.props;
 
     return (
-      <div className="tab-group-header">
+      <div
+        className="tab-group-header"
+        style={{ borderLeftColor: group.color }}
+      >
         <button
           type="button"
           className="tab-group-header__name"
+          aria-expanded={!group.collapsed}
           onClick={() => onToggle(group.id)}
         >
           {group.name}

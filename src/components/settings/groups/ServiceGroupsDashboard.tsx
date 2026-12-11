@@ -147,10 +147,13 @@ class ServiceGroupsDashboard extends Component<
         <H2 className="settings__section_header">
           {intl.formatMessage(messages.headline)}
         </H2>
-        <Button
-          label={intl.formatMessage(messages.addGroup)}
-          onClick={this.addGroup}
-        />
+        <div className="service-groups-toolbar">
+          <span />
+          <Button
+            label={intl.formatMessage(messages.addGroup)}
+            onClick={this.addGroup}
+          />
+        </div>
         <div className="service-groups-layout">
           <ul className="service-groups-list">
             {groups.map(group => (
@@ -164,7 +167,13 @@ class ServiceGroupsDashboard extends Component<
                   })}
                   onClick={() => this.selectGroup(group.id)}
                 >
-                  {group.name}
+                  <span
+                    className="service-groups-list__color"
+                    style={{ backgroundColor: group.color }}
+                  />
+                  <span className="service-groups-list__label">
+                    {group.name}
+                  </span>
                 </button>
               </li>
             ))}
@@ -184,7 +193,7 @@ class ServiceGroupsDashboard extends Component<
                 value={selected.name}
                 onChange={this.onNameChange(selected.id)}
               />
-              <div className="service-group-color-picker">
+              <div className="service-group-color-picker service-groups-editor__colors">
                 {SERVICE_GROUP_COLORS.map(color => (
                   <button
                     key={color}
@@ -200,18 +209,20 @@ class ServiceGroupsDashboard extends Component<
                   />
                 ))}
               </div>
-              <ColorPickerInput
-                fields={{}}
-                name={`group-color-${selected.id}`}
-                value={selected.color}
-                onColorChange={noop}
-                onChange={
-                  this.onGroupColorChange(selected.id) as (
-                    event: ChangeEvent<HTMLInputElement>,
-                  ) => void
-                }
-                className="color-picker-input"
-              />
+              <div className="service-groups-editor__custom-color">
+                <ColorPickerInput
+                  fields={{}}
+                  name={`group-color-${selected.id}`}
+                  value={selected.color}
+                  onColorChange={noop}
+                  onChange={
+                    this.onGroupColorChange(selected.id) as (
+                      event: ChangeEvent<HTMLInputElement>,
+                    ) => void
+                  }
+                  className="color-picker-input"
+                />
+              </div>
               <Button
                 buttonType="danger"
                 label={intl.formatMessage(messages.deleteGroup)}

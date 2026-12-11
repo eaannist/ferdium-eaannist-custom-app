@@ -1,7 +1,7 @@
 import { app, dialog } from '@electron/remote';
 import { mdiInformation } from '@mdi/js';
 import { noop } from 'lodash';
-import { observer } from 'mobx-react';
+import { Observer, observer } from 'mobx-react';
 import { Component, type FormEvent, type ReactElement } from 'react';
 import {
   type WrappedComponentProps,
@@ -11,6 +11,10 @@ import {
 import { Link } from 'react-router-dom';
 import { DEFAULT_SERVICE_SETTINGS } from '../../../config';
 import { isMac } from '../../../environment';
+import {
+  buildServiceIconImageFilter,
+  getServiceIconLettersOverlay,
+} from '../../../helpers/serviceIconStyle';
 import { normalizedUrl } from '../../../helpers/url-helpers';
 import globalMessages from '../../../i18n/globalMessages';
 import type Form from '../../../lib/Form';
@@ -186,6 +190,49 @@ class EditServiceForm extends Component<IProps, IState> {
     form.$('iconLetters').set(DEFAULT_SERVICE_SETTINGS.iconLetters);
   }
 
+  renderIconPreview(): ReactElement | null {
+    const { form, recipe, service: serviceProp } = this.props;
+    const iconHue = Number(form.$('iconHue').value);
+    const iconSaturation = Number(form.$('iconSaturation').value);
+    const iconLetters = String(form.$('iconLetters').value ?? '');
+    const imageFilter = buildServiceIconImageFilter(
+      iconHue,
+      iconSaturation,
+      true,
+    );
+    const letters = getServiceIconLettersOverlay(iconLetters);
+
+    if (serviceProp) {
+      return (
+        <ServiceIcon
+          service={serviceProp}
+          iconHue={iconHue}
+          iconSaturation={iconSaturation}
+          iconLetters={iconLetters}
+          className="service-form-icon-preview__icon"
+        />
+      );
+    }
+
+    const iconSrc = recipe.defaultIcon;
+    if (!iconSrc) {
+      return null;
+    }
+
+    return (
+      <div className="service-form-icon-preview__icon">
+        <img
+          src={iconSrc}
+          alt=""
+          style={imageFilter ? { filter: imageFilter } : undefined}
+        />
+        {letters ? (
+          <span className="service-form-icon-preview__letters">{letters}</span>
+        ) : null}
+      </div>
+    );
+  }
+
   submit(e: FormEvent): void {
     const { recipe } = this.props;
 
@@ -227,8 +274,7 @@ class EditServiceForm extends Component<IProps, IState> {
   render(): ReactElement {
     const {
       recipe,
-      service: serviceProp,
-      service = {} as Service,
+      service: serviceProp = null,
       action = '',
       form,
       isSaving,
@@ -260,7 +306,7 @@ class EditServiceForm extends Component<IProps, IState> {
             type: 'question',
             message: intl.formatMessage(messages.deleteService),
             detail: intl.formatMessage(messages.confirmDeleteService, {
-              serviceName: service?.name || recipe.name,
+              serviceName: serviceProp?.name || recipe.name,
             }),
             buttons: [
               intl.formatMessage(globalMessages.yes),
@@ -284,9 +330,9 @@ class EditServiceForm extends Component<IProps, IState> {
     );
 
     let activeTabIndex = 0;
-    if (recipe.hasHostedOption && service?.team) {
+    if (recipe.hasHostedOption && serviceProp?.team) {
       activeTabIndex = 1;
-    } else if (recipe.hasHostedOption && service?.customUrl) {
+    } else if (recipe.hasHostedOption && serviceProp?.customUrl) {
       activeTabIndex = 2;
     }
 
@@ -315,7 +361,9 @@ class EditServiceForm extends Component<IProps, IState> {
                 })
               : intl.formatMessage(messages.editServiceHeadline, {
                   name:
-                    service && service.name !== '' ? service.name : recipe.name,
+                    serviceProp && serviceProp.name !== ''
+                      ? serviceProp.name
+                      : recipe.name,
                 })}
           </span>
         </div>
@@ -410,27 +458,30 @@ class EditServiceForm extends Component<IProps, IState> {
                 </p>
               </div>
 
-              <div className="settings__settings-group">
+              <div className="settings__settings-group service-form-icon-section">
                 <H3>{intl.formatMessage(messages.iconPreview)}</H3>
-                <Toggle {...form.$('useFavicon').bind()} />
-                <Slider field={form.$('iconHue')} min={0} max={360} />
-                <Slider field={form.$('iconSaturation')} min={0} max={200} />
-                <Input {...form.$('iconLetters').bind()} maxLength={2} />
-                <Select field={form.$('groupId')} />
-                <Button
-                  type="button"
-                  buttonType="secondary"
-                  label={intl.formatMessage(messages.iconTintReset)}
-                  onClick={() => this.resetIconTint()}
-                />
-                {serviceProp ? (
-                  <ServiceIcon
-                    service={serviceProp}
-                    iconHue={Number(form.$('iconHue').value)}
-                    iconSaturation={Number(form.$('iconSaturation').value)}
-                    iconLetters={String(form.$('iconLetters').value ?? '')}
-                  />
-                ) : null}
+                <div className="service-form-icon-section__layout">
+                  <div className="service-form-icon-preview">
+                    <Observer>{() => this.renderIconPreview()}</Observer>
+                  </div>
+                  <div className="service-form-icon-section__controls">
+                    <Toggle {...form.$('useFavicon').bind()} />
+                    <Slider field={form.$('iconHue')} min={0} max={360} />
+                    <Slider
+                      field={form.$('iconSaturation')}
+                      min={0}
+                      max={200}
+                    />
+                    <Input {...form.$('iconLetters').bind()} maxLength={2} />
+                    <Select field={form.$('groupId')} />
+                    <Button
+                      type="button"
+                      buttonType="secondary"
+                      label={intl.formatMessage(messages.iconTintReset)}
+                      onClick={() => this.resetIconTint()}
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="settings__settings-group">

@@ -166,6 +166,10 @@ class TabBar extends Component<IProps> {
     return (
       <div className="sidebar__services">
         {blocks.map(block => {
+          if (block.services.length === 0) {
+            return null;
+          }
+
           if (block.kind === 'ungrouped') {
             return this.renderSortableList('ungrouped', block.services);
           }
