@@ -637,6 +637,9 @@ export const DEFAULT_SERVICE_SETTINGS = {
   darkReaderBrightness: 100,
   darkReaderContrast: 90,
   darkReaderSepia: 10,
+  iconHue: 0,
+  iconSaturation: 100,
+  iconLetters: '',
 };
 
 export const DEFAULT_SHORTCUTS = {

@@ -499,6 +499,9 @@ export default class ServicesStore extends TypedStore {
       customIcon: DEFAULT_SERVICE_SETTINGS.customIcon,
       isDarkModeEnabled: DEFAULT_SERVICE_SETTINGS.isDarkModeEnabled,
       isProgressbarEnabled: DEFAULT_SERVICE_SETTINGS.isProgressbarEnabled,
+      iconHue: DEFAULT_SERVICE_SETTINGS.iconHue,
+      iconSaturation: DEFAULT_SERVICE_SETTINGS.iconSaturation,
+      iconLetters: DEFAULT_SERVICE_SETTINGS.iconLetters,
       spellcheckerLanguage:
         SPELLCHECKER_LOCALES[this.stores.settings.app.spellcheckerLanguage],
       userAgentPref: '',

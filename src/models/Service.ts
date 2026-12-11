@@ -170,6 +170,12 @@ export default class Service {
 
   @observable useFavicon: boolean = DEFAULT_SERVICE_SETTINGS.useFavicon;
 
+  @observable iconHue: number = DEFAULT_SERVICE_SETTINGS.iconHue;
+
+  @observable iconSaturation: number = DEFAULT_SERVICE_SETTINGS.iconSaturation;
+
+  @observable iconLetters: string = DEFAULT_SERVICE_SETTINGS.iconLetters;
+
   @action _setAutoRun() {
     if (!this.isEnabled) {
       this.webview = null;
@@ -204,6 +210,12 @@ export default class Service {
     this.customUrl = ifUndefined<string>(data.customUrl, this.customUrl);
     this.iconUrl = ifUndefined<string>(data.iconUrl, this.iconUrl);
     this.useFavicon = ifUndefined<boolean>(data.useFavicon, this.useFavicon);
+    this.iconHue = ifUndefined<number>(data.iconHue, this.iconHue);
+    this.iconSaturation = ifUndefined<number>(
+      data.iconSaturation,
+      this.iconSaturation,
+    );
+    this.iconLetters = ifUndefined<string>(data.iconLetters, this.iconLetters);
     this.order = ifUndefined<number>(data.order, this.order);
     this.isEnabled = ifUndefined<boolean>(data.isEnabled, this.isEnabled);
     this.isNotificationEnabled = ifUndefined<boolean>(
