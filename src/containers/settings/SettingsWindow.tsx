@@ -41,6 +41,7 @@ class SettingsContainer extends Component<IProps> {
     const navigation: ReactElement = (
       <Navigation
         serviceCount={stores!.services.all.length}
+        groupCount={(stores!.settings.all.app.serviceGroups ?? []).length}
         workspaceCount={workspaceStore.workspaces.length}
       />
     );

@@ -9,14 +9,15 @@ import {
   injectIntl,
 } from 'react-intl';
 import { Link } from 'react-router-dom';
-import { isMac } from '../../../environment';
 import { DEFAULT_SERVICE_SETTINGS } from '../../../config';
+import { isMac } from '../../../environment';
 import { normalizedUrl } from '../../../helpers/url-helpers';
 import globalMessages from '../../../i18n/globalMessages';
 import type Form from '../../../lib/Form';
 import type { IRecipe } from '../../../models/Recipe';
 import type Service from '../../../models/Service';
 import Select from '../../ui/Select';
+import ServiceIcon from '../../ui/ServiceIcon';
 import Slider from '../../ui/Slider';
 import TabItem from '../../ui/Tabs/TabItem';
 import Tabs from '../../ui/Tabs/Tabs';
@@ -25,7 +26,6 @@ import { H3 } from '../../ui/headline';
 import Icon from '../../ui/icon';
 import ImageUpload from '../../ui/imageUpload';
 import Input from '../../ui/input/index';
-import ServiceIcon from '../../ui/ServiceIcon';
 import Toggle from '../../ui/toggle';
 
 const messages = defineMessages({
@@ -431,17 +431,10 @@ class EditServiceForm extends Component<IProps, IState> {
                 <div className="settings__settings-group">
                   <H3>{intl.formatMessage(messages.headlineAppearance)}</H3>
                   <Toggle {...form.$('useFavicon').bind()} />
-                  <Slider
-                    field={form.$('iconHue')}
-                    min={0}
-                    max={360}
-                  />
-                  <Slider
-                    field={form.$('iconSaturation')}
-                    min={0}
-                    max={200}
-                  />
+                  <Slider field={form.$('iconHue')} min={0} max={360} />
+                  <Slider field={form.$('iconSaturation')} min={0} max={200} />
                   <Input {...form.$('iconLetters').bind()} maxLength={2} />
+                  <Select field={form.$('groupId')} />
                   <Button
                     type="button"
                     buttonType="secondary"

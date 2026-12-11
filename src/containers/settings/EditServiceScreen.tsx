@@ -76,6 +76,14 @@ const messages = defineMessages({
     id: 'settings.service.form.iconLetters',
     defaultMessage: 'Icon letters',
   },
+  serviceGroup: {
+    id: 'settings.service.form.serviceGroup',
+    defaultMessage: 'Group',
+  },
+  noServiceGroup: {
+    id: 'settings.service.form.noServiceGroup',
+    defaultMessage: 'No group',
+  },
   enableDarkMode: {
     id: 'settings.service.form.enableDarkMode',
     defaultMessage: 'Enable Dark Mode',
@@ -194,6 +202,18 @@ class EditServiceScreen extends Component<IProps> {
       );
     }
 
+    const serviceGroups = stores.settings.all.app.serviceGroups ?? [];
+    const groupOptions = [
+      {
+        value: '',
+        label: intl.formatMessage(messages.noServiceGroup),
+      },
+      ...serviceGroups.map(group => ({
+        value: group.id,
+        label: group.name,
+      })),
+    ];
+
     const spellcheckerLanguage = getSelectOptions({
       locales: SPELLCHECKER_LOCALES,
       resetToDefaultText: intl.formatMessage(
@@ -304,6 +324,15 @@ class EditServiceScreen extends Component<IProps> {
             DEFAULT_SERVICE_SETTINGS.iconLetters,
           ),
           default: DEFAULT_SERVICE_SETTINGS.iconLetters,
+        },
+        groupId: {
+          label: intl.formatMessage(messages.serviceGroup),
+          value: ifUndefined<string>(
+            service?.groupId,
+            DEFAULT_SERVICE_SETTINGS.groupId,
+          ),
+          default: DEFAULT_SERVICE_SETTINGS.groupId,
+          options: groupOptions,
         },
         isDarkModeEnabled: {
           label: intl.formatMessage(messages.enableDarkMode),

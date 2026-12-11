@@ -30,6 +30,7 @@ import RecipesScreen from './containers/settings/RecipesScreen';
 import ReleaseNotesScreen from './containers/settings/ReleaseNotesScreen';
 import ReleaseNotesWindow from './containers/settings/ReleaseNotesWindow';
 import ServicesScreen from './containers/settings/ServicesScreen';
+import ServiceGroupsScreen from './containers/settings/ServiceGroupsScreen';
 import SettingsWindow from './containers/settings/SettingsWindow';
 import SupportFerdiumScreen from './containers/settings/SupportScreen';
 import TeamScreen from './containers/settings/TeamScreen';
@@ -143,6 +144,11 @@ class FerdiumRoutes extends Component<IProps> {
                 path="/settings/services"
                 // @ts-expect-error Fix me
                 element={<ServicesScreen {...this.props} />}
+              />
+              <Route
+                path="/settings/groups"
+                // @ts-expect-error Fix me
+                element={<ServiceGroupsScreen {...this.props} />}
               />
               <Route
                 path="/settings/services/:action/:id"

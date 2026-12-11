@@ -712,3 +712,23 @@
     margin-right: auto;
   }
 }
+
+.service-group-color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.service-group-color-picker__swatch {
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  height: 28px;
+  padding: 0;
+  width: 28px;
+
+  &.is-selected {
+    border-color: $theme-text-color;
+  }
+}
