@@ -24,6 +24,7 @@ import enforceMacOSAppLocation from './enforce-macos-app-location';
 initializeRemote();
 
 import {
+  DEFAULT_ACCENT_COLOR,
   DEFAULT_APP_SETTINGS,
   DEFAULT_SHORTCUTS,
   DEFAULT_WINDOW_OPTIONS,
@@ -266,10 +267,7 @@ const createWindow = () => {
     DEFAULT_APP_SETTINGS.darkMode,
   )
     ? darkThemeGrayDarkest
-    : (retrieveSettingValue(
-        'accentColor',
-        DEFAULT_APP_SETTINGS.accentColor,
-      ) as string);
+    : DEFAULT_ACCENT_COLOR;
 
   const linuxMainWindowConf = {
     icon: asarPath(

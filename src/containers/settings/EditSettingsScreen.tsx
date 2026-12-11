@@ -261,14 +261,6 @@ const messages = defineMessages({
     id: 'settings.app.form.hideDownloadButton',
     defaultMessage: 'Hide Downloads button',
   },
-  accentColor: {
-    id: 'settings.app.form.accentColor',
-    defaultMessage: 'Accent color',
-  },
-  progressbarAccentColor: {
-    id: 'settings.app.form.progressbarAccentColor',
-    defaultMessage: 'Progressbar Accent color',
-  },
   showDisabledServices: {
     id: 'settings.app.form.showDisabledServices',
     defaultMessage: 'Display disabled services tabs',
@@ -468,8 +460,6 @@ class EditSettingsScreen extends Component<
       hideNotificationsButton: Boolean(settingsData.hideNotificationsButton),
       hideSettingsButton: Boolean(settingsData.hideSettingsButton),
       hideDownloadButton: Boolean(settingsData.hideDownloadButton),
-      accentColor: settingsData.accentColor,
-      progressbarAccentColor: settingsData.progressbarAccentColor,
       showMessageBadgeWhenMuted: Boolean(
         settingsData.showMessageBadgeWhenMuted,
       ),
@@ -1216,22 +1206,6 @@ class EditSettingsScreen extends Component<
           ),
           default: DEFAULT_APP_SETTINGS.hideDownloadButton,
           type: 'checkbox',
-        },
-        accentColor: {
-          label: intl.formatMessage(messages.accentColor),
-          value: ifUndefined<string>(
-            settings.all.app.accentColor,
-            DEFAULT_APP_SETTINGS.accentColor,
-          ),
-          default: DEFAULT_APP_SETTINGS.accentColor,
-        },
-        progressbarAccentColor: {
-          label: intl.formatMessage(messages.progressbarAccentColor),
-          value: ifUndefined<string>(
-            settings.all.app.progressbarAccentColor,
-            DEFAULT_APP_SETTINGS.progressbarAccentColor,
-          ),
-          default: DEFAULT_APP_SETTINGS.progressbarAccentColor,
         },
         enableGPUAcceleration: {
           label: intl.formatMessage(messages.enableGPUAcceleration),

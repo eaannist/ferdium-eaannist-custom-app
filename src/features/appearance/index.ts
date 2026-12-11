@@ -4,7 +4,7 @@ import TopBarProgress from 'react-topbar-progress-indicator';
 
 import { pathExistsSync, readFileSync } from 'fs-extra';
 import {
-  DEFAULT_APP_SETTINGS,
+  DEFAULT_ACCENT_COLOR,
   SERVICE_WEBVIEW_BORDER_RADIUS_DEFAULT,
   SERVICE_WEBVIEW_BORDER_RADIUS_MAX,
   SERVICE_WEBVIEW_BORDER_RADIUS_MIN,
@@ -76,13 +76,13 @@ const generateUserCustomCSS = () => {
 };
 
 const generateAccentStyle = accentColorStr => {
+  let resolvedAccent = accentColorStr;
   let accentColor;
   try {
-    accentColor = color(accentColorStr);
+    accentColor = color(resolvedAccent);
   } catch {
-    // eslint-disable-next-line no-param-reassign
-    accentColorStr = DEFAULT_APP_SETTINGS.accentColor;
-    accentColor = color(accentColorStr);
+    resolvedAccent = DEFAULT_ACCENT_COLOR;
+    accentColor = color(resolvedAccent);
   }
   const darkerColorStr = darkenAbsolute(accentColor, 5).hex();
   return `
@@ -99,7 +99,7 @@ const generateAccentStyle = accentColorStr => {
     .franz-form .franz-form__radio.is-selected,
     .theme__dark .franz-form__button.franz-form__button--inverted,
     .franz-form__button.franz-form__button--inverted {
-      color: ${accentColorStr};
+      color: ${resolvedAccent};
     }
 
     .settings .settings__header,
@@ -123,11 +123,11 @@ const generateAccentStyle = accentColorStr => {
     .ferdium__fab,
     .franz-form .franz-form__slider-wrapper .slider::-webkit-slider-thumb,
     span.loader div > div > div {
-      background: ${accentColorStr};
+      background: ${resolvedAccent};
     }
 
     .settings .settings__header .separator {
-      border-right-color: ${accentColorStr};
+      border-right-color: ${resolvedAccent};
     }
 
     a.button:hover, button.button:hover {
@@ -155,7 +155,7 @@ const generateAccentStyle = accentColorStr => {
     .theme__dark .franz-form__button.franz-form__button--inverted,
     .franz-form__button.franz-form__button--inverted {
       background: none;
-      border-color: ${accentColorStr};
+      border-color: ${resolvedAccent};
     }
 
     .tab-item.is-active {
@@ -543,8 +543,9 @@ const generateStyle = (settings, app) => {
   const alwaysShowWorkspaces = false;
   const useCompactWorkspaceDrawer = false;
 
+  const accentColor = DEFAULT_ACCENT_COLOR;
+
   const {
-    accentColor,
     serviceRibbonWidth,
     sidebarServicesLocation,
     useGrayscaleServices,
@@ -566,11 +567,7 @@ const generateStyle = (settings, app) => {
     serviceWebviewBorderRadius,
   );
 
-  if (
-    accentColor.toLowerCase() !== DEFAULT_APP_SETTINGS.accentColor.toLowerCase()
-  ) {
-    style += generateAccentStyle(accentColor);
-  }
+  style += generateAccentStyle(accentColor);
 
   style += generateServiceRibbonWidthStyle(
     serviceRibbonWidth,
@@ -620,11 +617,11 @@ const generateStyle = (settings, app) => {
   return style;
 };
 
-const updateProgressbar = settings => {
+const updateProgressbar = () => {
   TopBarProgress.config({
     barThickness: 4,
     barColors: {
-      '0': settings.progressbarAccentColor,
+      '0': DEFAULT_ACCENT_COLOR,
     },
     shadowBlur: 5,
   });
@@ -634,13 +631,13 @@ const updateStyle = (settings, app) => {
   const appSettings = settings.all?.app ?? settings;
   const style = generateStyle(appSettings, app);
   setAppearance(style);
-  updateProgressbar(appSettings);
+  updateProgressbar();
 };
 
 export default function initAppearance(stores) {
   const { settings, app } = stores;
   createStyleElement();
-  updateProgressbar(settings.all.app);
+  updateProgressbar();
 
   // Track drawer settings changes (ribbon width and compact mode) to disable transition temporarily
   reaction(
@@ -662,8 +659,6 @@ export default function initAppearance(stores) {
   // Update style when settings change
   reaction(
     () => [
-      settings.all.app.accentColor,
-      settings.all.app.progressbarAccentColor,
       settings.all.app.iconSize,
       settings.all.app.showDragArea,
       settings.all.app.sidebarServicesLocation,

@@ -264,7 +264,10 @@
   color: $dark-theme-text-color;
 }
 
-.theme__dark .settings-page .settings-navigation .settings-navigation__link.is-active {
+.theme__dark
+  .settings-page
+  .settings-navigation
+  .settings-navigation__link.is-active {
   background: $dark-theme-gray;
   border-left: 3px solid $theme-brand-primary;
   color: $dark-theme-gray-lightest;
@@ -273,6 +276,64 @@
   .badge {
     background: $theme-brand-primary;
     color: #1a1a1a;
+  }
+}
+
+.settings-page .settings__section_header {
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.settings-app-sections {
+  border-bottom: 1px solid $theme-gray-lighter;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 28px;
+  padding-bottom: 12px;
+
+  .settings-app-sections__item {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: $theme-gray;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0;
+    padding: 6px 10px;
+    position: relative;
+
+    &:hover {
+      color: $theme-text-color;
+    }
+
+    &.is-active {
+      border-bottom-color: $theme-brand-primary;
+      color: $theme-text-color;
+    }
+
+    .update-available {
+      margin-left: 4px;
+      position: static;
+    }
+  }
+}
+
+.theme__dark .settings-app-sections {
+  border-bottom-color: $dark-theme-gray-dark;
+
+  .settings-app-sections__item {
+    color: $dark-theme-gray-lighter;
+
+    &:hover {
+      color: $dark-theme-gray-lightest;
+    }
+
+    &.is-active {
+      color: $dark-theme-gray-lightest;
+    }
   }
 }
 

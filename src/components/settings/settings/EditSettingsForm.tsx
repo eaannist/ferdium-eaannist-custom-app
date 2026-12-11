@@ -1,18 +1,17 @@
 import { systemPreferences } from '@electron/remote';
 import { mdiGithub, mdiOpenInNew, mdiPowerPlug } from '@mdi/js';
 import { ipcRenderer } from 'electron';
+import classnames from 'classnames';
 import { noop } from 'lodash';
 import { observer } from 'mobx-react';
 import prettyBytes from 'pretty-bytes';
-import { Component, type ReactElement } from 'react';
+import { Component, type ReactElement, type ReactNode } from 'react';
 import {
   type WrappedComponentProps,
   defineMessages,
   injectIntl,
 } from 'react-intl';
-import tinycolor from 'tinycolor2';
 import {
-  DEFAULT_ACCENT_COLOR,
   DEFAULT_APP_SETTINGS,
   FERDIUM_TRANSLATION,
   GITHUB_FERDIUM_URL,
@@ -39,8 +38,7 @@ import Infobox from '../../ui/Infobox';
 import Select from '../../ui/Select';
 import Slider from '../../ui/Slider';
 import Button from '../../ui/button';
-import ColorPickerInput from '../../ui/colorPickerInput';
-import { H1, H2, H3, H5 } from '../../ui/headline';
+import { H1, H2, H3 } from '../../ui/headline';
 import Icon from '../../ui/icon';
 import Input from '../../ui/input/index';
 import Toggle from '../../ui/toggle';
@@ -153,27 +151,6 @@ const messages = defineMessages({
   sectionServiceIconsSettings: {
     id: 'settings.app.sectionServiceIconsSettings',
     defaultMessage: 'Service Icons Settings',
-  },
-  sectionAccentColorSettings: {
-    id: 'settings.app.sectionAccentColorSettings',
-    defaultMessage: 'Accent Color Settings',
-  },
-  accentColorInfo: {
-    id: 'settings.app.accentColorInfo',
-    defaultMessage:
-      'Write your color choice in a CSS-compatible format. (Default: {defaultAccentColor} or clear the input field)',
-  },
-  applyColor: {
-    id: 'settings.app.applyColor',
-    defaultMessage: 'Apply color',
-  },
-  overallTheme: {
-    id: 'settings.app.overallTheme',
-    defaultMessage: 'Overall Theme',
-  },
-  progressbarTheme: {
-    id: 'settings.app.progressbarTheme',
-    defaultMessage: 'Progressbar Theme',
   },
   universalDarkModeInfo: {
     id: 'settings.app.universalDarkModeInfo',
@@ -385,64 +362,38 @@ class EditSettingsForm extends Component<IProps, IState> {
     });
   }
 
+  renderSettingsSectionTab(id: string, label: ReactNode): ReactElement {
+    const isActive = this.state.activeSetttingsTab === id;
+
+    return (
+      <button
+        type="button"
+        key={id}
+        className={classnames('settings-app-sections__item', {
+          'is-active': isActive,
+        })}
+        onClick={() => {
+          this.setActiveSettingsTab(id);
+        }}
+      >
+        {label}
+      </button>
+    );
+  }
+
   onClearCacheClicked = () => {
     this.setState({ clearCacheButtonClicked: true });
   };
-
-  resetColorOnEmptyInput(name: string): void {
-    if (this.props.form.$(name).value.trim().length === 0) {
-      this.props.form.$(name).set(DEFAULT_ACCENT_COLOR);
-    }
-  }
-
-  resetColorsFromSettings(): void {
-    const { accentColor, progressbarAccentColor } =
-      window['ferdium'].stores.settings.app;
-    this.props.form.$('accentColor').set(accentColor);
-    this.props.form.$('progressbarAccentColor').set(progressbarAccentColor);
-  }
 
   submit(e): void {
     if (e) {
       e.preventDefault();
     }
 
-    // Reset color to default if input is empty
-    this.resetColorOnEmptyInput('accentColor');
-    this.resetColorOnEmptyInput('progressbarAccentColor');
-
-    const tinyAccentColor = tinycolor(this.props.form.$('accentColor').value);
-    const tinyProgressbarAccentColor = tinycolor(
-      this.props.form.$('progressbarAccentColor').value,
-    );
-
-    // Do not submit if one of the accent color is not set and the action is the change of color
-    if (!tinyAccentColor.isValid() || !tinyProgressbarAccentColor.isValid()) {
-      if (
-        e.target.name === 'accentColor' ||
-        e.target.name === 'progressbarAccentColor'
-      ) {
-        return;
-      }
-      // Reset colors in the form to the ones stored in the file settings
-      // when we are trying to modify a setting which is not about the colors
-      // but these are badly set so that other changes are not prevented
-      this.resetColorsFromSettings();
-    }
-
     this.props.form.submit({
       onSuccess: (form: Form) => {
         const values = form.values();
         const { isTwoFactorAutoCatcherEnabled } = values;
-
-        // react-color does not work well with named colors, so we pass their hex value instead
-        if (tinyAccentColor.getFormat() === 'name') {
-          values.accentColor = tinyAccentColor.toHexString();
-        }
-        if (tinyProgressbarAccentColor.getFormat() === 'name') {
-          values.progressbarAccentColor =
-            tinyProgressbarAccentColor.toHexString();
-        }
 
         // set twoFactorAutoCatcherMatcher to the default value, if its get enabled the input is prefilled
         if (
@@ -545,106 +496,47 @@ class EditSettingsForm extends Component<IProps, IState> {
             onChange={e => this.submit(e)}
             id="form"
           >
-            {/* Titles */}
-            <div className="recipes__navigation">
-              <H5
-                id="general"
-                className={
-                  this.state.activeSetttingsTab === 'general'
-                    ? 'badge badge--primary'
-                    : 'badge'
-                }
-                onClick={() => {
-                  this.setActiveSettingsTab('general');
-                }}
-              >
-                {intl.formatMessage(messages.headlineGeneral)}
-              </H5>
-              <H5
-                id="services"
-                className={
-                  this.state.activeSetttingsTab === 'services'
-                    ? 'badge badge--primary'
-                    : 'badge'
-                }
-                onClick={() => {
-                  this.setActiveSettingsTab('services');
-                }}
-              >
-                {intl.formatMessage(messages.headlineServices)}
-              </H5>
-              <H5
-                id="appearance"
-                className={
-                  this.state.activeSetttingsTab === 'appearance'
-                    ? 'badge badge--primary'
-                    : 'badge'
-                }
-                onClick={() => {
-                  this.setActiveSettingsTab('appearance');
-                }}
-              >
-                {intl.formatMessage(messages.headlineAppearance)}
-              </H5>
-              <H5
-                id="privacy"
-                className={
-                  this.state.activeSetttingsTab === 'privacy'
-                    ? 'badge badge--primary'
-                    : 'badge'
-                }
-                onClick={() => {
-                  this.setActiveSettingsTab('privacy');
-                }}
-              >
-                {intl.formatMessage(messages.headlinePrivacy)}
-              </H5>
-              <H5
-                id="language"
-                className={
-                  this.state.activeSetttingsTab === 'language'
-                    ? 'badge badge--primary'
-                    : 'badge'
-                }
-                onClick={() => {
-                  this.setActiveSettingsTab('language');
-                }}
-              >
-                {intl.formatMessage(messages.headlineLanguage)}
-              </H5>
-              <H5
-                id="advanced"
-                className={
-                  this.state.activeSetttingsTab === 'advanced'
-                    ? 'badge badge--primary'
-                    : 'badge'
-                }
-                onClick={() => {
-                  this.setActiveSettingsTab('advanced');
-                }}
-              >
-                {intl.formatMessage(messages.headlineAdvanced)}
-              </H5>
-              <H5
-                id="updates"
-                className={
-                  this.state.activeSetttingsTab === 'updates'
-                    ? 'badge badge--primary'
-                    : 'badge'
-                }
-                onClick={() => {
-                  this.setActiveSettingsTab('updates');
-                }}
-              >
-                {intl.formatMessage(messages.headlineUpdates)}
-                {automaticUpdates &&
-                  (updateIsReadyToInstall ||
-                    isUpdateAvailable ||
-                    showServicesUpdatedInfoBar) && (
-                    <span className="update-available">•</span>
-                  )}
-              </H5>
-            </div>
+            <nav
+              className="settings-app-sections"
+              aria-label={intl.formatMessage(globalMessages.settings)}
+            >
+              {this.renderSettingsSectionTab(
+                'general',
+                intl.formatMessage(messages.headlineGeneral),
+              )}
+              {this.renderSettingsSectionTab(
+                'services',
+                intl.formatMessage(messages.headlineServices),
+              )}
+              {this.renderSettingsSectionTab(
+                'appearance',
+                intl.formatMessage(messages.headlineAppearance),
+              )}
+              {this.renderSettingsSectionTab(
+                'privacy',
+                intl.formatMessage(messages.headlinePrivacy),
+              )}
+              {this.renderSettingsSectionTab(
+                'language',
+                intl.formatMessage(messages.headlineLanguage),
+              )}
+              {this.renderSettingsSectionTab(
+                'advanced',
+                intl.formatMessage(messages.headlineAdvanced),
+              )}
+              {this.renderSettingsSectionTab(
+                'updates',
+                <>
+                  {intl.formatMessage(messages.headlineUpdates)}
+                  {automaticUpdates &&
+                    (updateIsReadyToInstall ||
+                      isUpdateAvailable ||
+                      showServicesUpdatedInfoBar) && (
+                      <span className="update-available">•</span>
+                    )}
+                </>,
+              )}
+            </nav>
 
             {/* General */}
             {this.state.activeSetttingsTab === 'general' && (
@@ -863,44 +755,6 @@ class EditSettingsForm extends Component<IProps, IState> {
                   <Toggle {...form.$('darkMode').bind()} />
                 )}
 
-                <HrSections />
-                <H2 className="settings__section_header">
-                  {intl.formatMessage(messages.sectionAccentColorSettings)}
-                </H2>
-                <p>
-                  {intl.formatMessage(messages.accentColorInfo, {
-                    defaultAccentColor: DEFAULT_APP_SETTINGS.accentColor,
-                  })}
-                </p>
-                <p>{intl.formatMessage(messages.overallTheme)}</p>
-                <div className="settings__settings-group__apply-color">
-                  <ColorPickerInput
-                    {...form.$('accentColor').bind()}
-                    name="accentColor"
-                    onColorChange={e => this.submit(e)}
-                    className="color-picker-input"
-                  />
-                </div>
-                <p>{intl.formatMessage(messages.progressbarTheme)}</p>
-                <div className="settings__settings-group__apply-color">
-                  <ColorPickerInput
-                    {...form.$('progressbarAccentColor').bind()}
-                    name="progressbarAccentColor"
-                    onColorChange={e => this.submit(e)}
-                    className="color-picker-input"
-                  />
-                </div>
-
-                <div className="settings__settings-group__apply-color">
-                  <Button
-                    buttonType="secondary"
-                    className="settings__settings-group__apply-color__button"
-                    label={intl.formatMessage(messages.applyColor)}
-                    onClick={e => {
-                      this.submit(e);
-                    }}
-                  />
-                </div>
                 <HrSections />
 
                 <H2 className="settings__section_header">

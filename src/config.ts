@@ -5,7 +5,7 @@ import { defineMessages } from 'react-intl';
 
 import { shiftKey } from './environment';
 
-export const DEFAULT_ACCENT_COLOR = '#7367F0';
+export const DEFAULT_ACCENT_COLOR = '#ffd000';
 
 export const CHECK_INTERVAL = ms('1h'); // How often should we perform checks
 
@@ -601,8 +601,6 @@ export const DEFAULT_APP_SETTINGS = {
   userAgentPref: '',
   downloadFolderPath: '',
   adaptableDarkMode: true,
-  accentColor: DEFAULT_ACCENT_COLOR,
-  progressbarAccentColor: DEFAULT_ACCENT_COLOR,
   serviceRibbonWidth: 68,
   sidebarServicesLocation: SIDEBAR_SERVICES_LOCATION_TOPLEFT,
   iconSize: iconSizeBias,

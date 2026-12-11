@@ -1,8 +1,6 @@
 import { nativeTheme } from '@electron/remote';
 import { createTheme } from '@mui/material/styles';
 import { action, computed, makeObservable, observable, reaction } from 'mobx';
-import tinycolor from 'tinycolor2';
-
 import type { Stores } from '../@types/stores.types';
 import type { Actions } from '../actions/lib/actions';
 import type { ApiInterface } from '../api';
@@ -74,20 +72,17 @@ export default class UIStore extends TypedStore {
       this.isDarkThemeActive || this.stores.settings.app.darkMode
         ? ThemeType.dark
         : ThemeType.default;
-    const { accentColor } = this.stores.settings.app;
-    return theme(themeId, accentColor);
+    return theme(themeId, DEFAULT_ACCENT_COLOR);
   }
 
   @computed get muiTheme() {
-    const { accentColor, darkMode } = this.stores.settings.app;
+    const { darkMode } = this.stores.settings.app;
 
     return createTheme({
       palette: {
         mode: darkMode ? 'dark' : 'light',
         primary: {
-          main: tinycolor(accentColor).isValid()
-            ? accentColor
-            : DEFAULT_ACCENT_COLOR,
+          main: DEFAULT_ACCENT_COLOR,
         },
       },
     });

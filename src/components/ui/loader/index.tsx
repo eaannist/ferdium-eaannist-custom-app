@@ -4,7 +4,7 @@ import { Component } from 'react';
 import injectStyle, { type WithStylesProps } from 'react-jss';
 import { Oval } from 'react-loader-spinner';
 import type { FerdiumStores } from '../../../@types/stores.types';
-import { DEFAULT_LOADER_COLOR } from '../../../config';
+import { DEFAULT_ACCENT_COLOR, DEFAULT_LOADER_COLOR } from '../../../config';
 
 const styles = {
   container: {
@@ -21,6 +21,7 @@ interface IProps extends WithStylesProps<typeof styles> {
   color?: string;
   size?: number;
   loaded?: boolean;
+  // eslint-disable-next-line react/no-unused-prop-types -- mobx inject
   stores?: FerdiumStores;
 }
 
@@ -31,7 +32,7 @@ class LoaderComponent extends Component<IProps> {
       classes,
       className,
       size = 100,
-      color = this.props.stores?.settings.app.accentColor,
+      color = DEFAULT_ACCENT_COLOR,
       loaded = false,
     } = this.props;
     const loaderColor = color ?? DEFAULT_LOADER_COLOR;
