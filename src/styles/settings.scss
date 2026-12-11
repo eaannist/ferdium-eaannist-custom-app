@@ -197,6 +197,82 @@
     min-height: 0;
     width: 100%;
     z-index: 1;
+
+    > .settings__main {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .settings__main {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .settings__header {
+      background: $theme-gray-lightest;
+      border-bottom: 1px solid $theme-gray-lighter;
+      color: $theme-text-color;
+      padding-right: 52px;
+      width: 100%;
+
+      h1,
+      .settings__header-item {
+        color: inherit;
+      }
+
+      .separator {
+        border-right-color: rgba($theme-gray, 0.25);
+      }
+
+      .mdi {
+        color: $theme-gray;
+      }
+    }
+
+    .settings__close {
+      border-radius: 0;
+      border-top-right-radius: 0;
+    }
+  }
+
+  .settings-navigation {
+    align-self: stretch;
+    border-radius: 0;
+    box-shadow: none;
+    height: auto;
+    min-height: 0;
+    width: 220px;
+
+    .settings-navigation__link.is-active {
+      background: color.adjust($theme-gray-lightest, $lightness: -6%);
+      border-left: 3px solid $theme-brand-primary;
+      color: $theme-text-color;
+      padding-left: 17px;
+
+      .badge {
+        background: $theme-brand-primary;
+        color: #1a1a1a;
+      }
+    }
+  }
+}
+
+.theme__dark .settings-page > .settings .settings__header {
+  background: $dark-theme-gray-darker;
+  border-bottom-color: $dark-theme-gray-dark;
+  color: $dark-theme-text-color;
+}
+
+.theme__dark .settings-page .settings-navigation .settings-navigation__link.is-active {
+  background: $dark-theme-gray;
+  border-left: 3px solid $theme-brand-primary;
+  color: $dark-theme-gray-lightest;
+  padding-left: 17px;
+
+  .badge {
+    background: $theme-brand-primary;
+    color: #1a1a1a;
   }
 }
 
