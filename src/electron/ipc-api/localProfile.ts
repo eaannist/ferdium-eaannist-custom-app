@@ -4,6 +4,7 @@ import {
   completeLocalProfile,
   getLocalProfileState,
   inspectLegacyProfile,
+  queueLocalDataWipe,
   queueProfileImport,
 } from '../localProfile';
 
@@ -19,6 +20,17 @@ export default (params: { settings: { app: Settings } }) => {
       await completeLocalProfile(params.settings.app);
     } catch (error) {
       debug('Unable to finish local profile setup', error);
+      throw error;
+    }
+    app.relaunch();
+    app.exit(0);
+  });
+
+  ipcMain.handle('local-profile:wipe', async () => {
+    try {
+      queueLocalDataWipe();
+    } catch (error) {
+      debug('Unable to queue a local data wipe', error);
       throw error;
     }
     app.relaunch();

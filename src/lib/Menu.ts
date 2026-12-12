@@ -1219,13 +1219,6 @@ class FranzMenu implements StoresProps {
           });
         },
       },
-      {
-        label: intl.formatMessage(menuItems.publishDebugInfo),
-        click: () => {
-          window['ferdium'].features.publishDebugInfo.state.isModalVisible =
-            true;
-        },
-      },
     ];
   }
 

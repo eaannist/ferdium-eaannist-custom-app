@@ -44,7 +44,7 @@ describe('local profile migration', () => {
       if (path.endsWith('local-profile.json')) {
         return profileFlagWritten;
       }
-      if (path.endsWith('settings.json')) {
+      if (path.endsWith('settings.json') || path.endsWith('server.sqlite')) {
         return true;
       }
       return false;
@@ -76,6 +76,26 @@ describe('local profile migration', () => {
 
     expect(state.hasProfile).toBe(false);
     expect(state.canImportFromFerdium).toBe(true);
+    expect(fs.outputJson).not.toHaveBeenCalled();
+  });
+
+  it('keeps the first-run screen when settings exist but the database does not', async () => {
+    fs.pathExists.mockImplementation(async (path: string) => {
+      if (
+        path.endsWith('local-profile.json') ||
+        path.endsWith('server.sqlite')
+      ) {
+        return false;
+      }
+      if (path.endsWith('settings.json')) {
+        return true;
+      }
+      return false;
+    });
+
+    const state = await getLocalProfileState();
+
+    expect(state.hasProfile).toBe(false);
     expect(fs.outputJson).not.toHaveBeenCalled();
   });
 });

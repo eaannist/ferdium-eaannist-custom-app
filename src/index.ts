@@ -45,6 +45,7 @@ import handleDeepLink, { getDeepLinkFromArgs } from './electron/deepLinking';
 import './electron/exception';
 // eslint-disable-next-line import/no-cycle
 import ipcApi from './electron/ipc-api';
+import { consumePendingDataWipe } from './electron/localProfile';
 import { popupWindowOptions } from './electron/popupWindowOptions';
 import isPositionValid, {
   centeredWindowPosition,
@@ -110,6 +111,9 @@ const onDidLoad = (fn: {
     fn(mainWindow);
   }
 };
+
+// A wipe requested on the previous run must finish before settings are read.
+consumePendingDataWipe();
 
 // Ensure that the recipe directory exists
 emptyDirSync(userDataRecipesPath('temp'));

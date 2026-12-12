@@ -18,7 +18,7 @@ const messages = defineMessages({
   description: {
     id: 'settings.userData.description',
     defaultMessage:
-      'Bring services across from an existing Ferdium installation on this computer. You choose which services to add, and whether logged-in browser sessions come with them.',
+      'Bring user data from an existing Ferdium installation on this computer. You choose which services to add, and whether browser sessions come with them.',
   },
   importButton: {
     id: 'settings.userData.importButton',
@@ -37,16 +37,37 @@ const messages = defineMessages({
     id: 'settings.userData.error',
     defaultMessage: 'The Ferdium profile could not be read. Try again.',
   },
+  deleteButton: {
+    id: 'settings.userData.deleteButton',
+    defaultMessage: 'Delete all local data forever',
+  },
+  deleteWarning: {
+    id: 'settings.userData.deleteWarning',
+    defaultMessage:
+      'This removes forever all data stored in the local FerdiumECA user profile !',
+  },
+  deleteConfirm: {
+    id: 'settings.userData.deleteConfirm',
+    defaultMessage: 'Delete everything and restart',
+  },
+  deleteCancel: {
+    id: 'settings.userData.deleteCancel',
+    defaultMessage: 'Cancel',
+  },
 });
 
 interface IProps extends WrappedComponentProps {
   canImportFromFerdium: boolean;
   step: 'home' | 'reading' | 'import';
+  confirmWipe: boolean;
   services: ImportableService[];
   error: string | null;
   onStartImport: () => void;
   onCancelImport: () => void;
   onImport: (selection: ProfileImportSelection) => void;
+  onAskWipe: () => void;
+  onCancelWipe: () => void;
+  onConfirmWipe: () => void;
 }
 
 class UserDataPanel extends Component<IProps> {
@@ -54,11 +75,15 @@ class UserDataPanel extends Component<IProps> {
     const {
       canImportFromFerdium,
       step,
+      confirmWipe,
       services,
       error,
       onStartImport,
       onCancelImport,
       onImport,
+      onAskWipe,
+      onCancelWipe,
+      onConfirmWipe,
       intl,
     } = this.props;
 
@@ -103,6 +128,39 @@ class UserDataPanel extends Component<IProps> {
                     {intl.formatMessage(messages.importButton)}
                   </button>
                 )}
+                <div className="profile-import-page__danger">
+                  {confirmWipe ? (
+                    <>
+                      <p className="profile-import__error">
+                        {intl.formatMessage(messages.deleteWarning)}
+                      </p>
+                      <div className="profile-import__actions">
+                        <button
+                          type="button"
+                          className="button button--danger"
+                          onClick={onConfirmWipe}
+                        >
+                          {intl.formatMessage(messages.deleteConfirm)}
+                        </button>
+                        <button
+                          type="button"
+                          className="button button--ghost"
+                          onClick={onCancelWipe}
+                        >
+                          {intl.formatMessage(messages.deleteCancel)}
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="button button--danger"
+                      onClick={onAskWipe}
+                    >
+                      {intl.formatMessage(messages.deleteButton)}
+                    </button>
+                  )}
+                </div>
               </>
             )}
           </div>

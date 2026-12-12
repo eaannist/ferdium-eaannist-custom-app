@@ -123,6 +123,7 @@ export default class UserStore extends TypedStore {
         this._setUserData(authToken);
         this.localSessionReady = true;
       });
+      this._migrateUserLocale().catch(() => {});
       this.stores.router.push('/');
     } catch (error) {
       debug('Unable to resume the local profile', error);
@@ -302,6 +303,9 @@ export default class UserStore extends TypedStore {
   }
 
   async _migrateUserLocale(): Promise<void> {
+    if (!this.localSessionReady) {
+      return;
+    }
     try {
       await this.getUserInfoRequest.promise;
     } catch {

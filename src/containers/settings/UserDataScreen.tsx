@@ -12,6 +12,7 @@ interface IProps extends Partial<StoresProps> {}
 
 interface IState {
   step: 'home' | 'reading' | 'import';
+  confirmWipe: boolean;
   services: ImportableService[];
   error: string | null;
 }
@@ -23,6 +24,7 @@ class UserDataScreen extends Component<IProps, IState> {
     super(props);
     this.state = {
       step: 'home',
+      confirmWipe: false,
       services: [],
       error: null,
     };
@@ -52,6 +54,15 @@ class UserDataScreen extends Component<IProps, IState> {
     }
   };
 
+  wipeLocalData = async (): Promise<void> => {
+    this.setState({ step: 'reading', error: null, confirmWipe: false });
+    try {
+      await ipcRenderer.invoke('local-profile:wipe');
+    } catch {
+      this.setState({ step: 'home', error: 'wipe-failed' });
+    }
+  };
+
   importSelection = async (
     selection: ProfileImportSelection,
   ): Promise<void> => {
@@ -71,11 +82,15 @@ class UserDataScreen extends Component<IProps, IState> {
         <UserDataPanel
           canImportFromFerdium={user.canImportFromFerdium}
           step={this.state.step}
+          confirmWipe={this.state.confirmWipe}
           services={this.state.services}
           error={this.state.error}
           onStartImport={this.startImport}
           onCancelImport={() => this.setState({ step: 'home', error: null })}
           onImport={this.importSelection}
+          onAskWipe={() => this.setState({ confirmWipe: true })}
+          onCancelWipe={() => this.setState({ confirmWipe: false })}
+          onConfirmWipe={this.wipeLocalData}
         />
       </ErrorBoundary>
     );

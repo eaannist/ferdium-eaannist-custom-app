@@ -78,6 +78,10 @@ Route.group(() => {
   Route.delete('service/:id', 'ServiceController.delete');
   Route.get('me/services', 'ServiceController.list');
 
+  // Local capability flags. These are not a cloud account.
+  Route.get('features', 'StaticController.features');
+  Route.get('features/default', 'StaticController.features');
+
   // Recipe store
   Route.get('recipes', 'RecipeController.list');
   Route.get('recipes/search', 'RecipeController.search');

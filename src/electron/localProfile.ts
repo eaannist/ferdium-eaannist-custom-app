@@ -1,6 +1,16 @@
 import { join } from 'node:path';
 import { app } from 'electron';
-import { ensureDir, outputJson, pathExists, readJson, remove } from 'fs-extra';
+import {
+  ensureDir,
+  outputJson,
+  outputJsonSync,
+  pathExists,
+  pathExistsSync,
+  readJson,
+  readdirSync,
+  remove,
+  removeSync,
+} from 'fs-extra';
 import { LOCAL_SERVER } from '../config';
 import { userDataPath } from '../environment-remote';
 import type Settings from './Settings';
@@ -35,8 +45,17 @@ export async function hasLocalProfileFlag(): Promise<boolean> {
   return pathExists(localProfileFlagPath());
 }
 
+export const pendingDataWipePath = (): string =>
+  join(app.getPath('temp'), 'ferdiumeca-wipe-profile');
+
 export async function ensureLocalProfileForExistingUsers(): Promise<void> {
   if (await hasLocalProfileFlag()) {
+    return;
+  }
+
+  // A fresh settings file uses the local server by default. That is not an
+  // existing profile: the first-run screen stays until a database is present.
+  if (!(await pathExists(userDataPath('server.sqlite')))) {
     return;
   }
 
@@ -47,6 +66,32 @@ export async function ensureLocalProfileForExistingUsers(): Promise<void> {
   const settings = await readJson(appSettingsFilePath());
   if (settings.server === LOCAL_SERVER) {
     await writeLocalProfile('existing');
+  }
+}
+
+export function queueLocalDataWipe(): void {
+  outputJsonSync(pendingDataWipePath(), { requestedAt: Date.now() });
+}
+
+export function consumePendingDataWipe(): void {
+  if (!pathExistsSync(pendingDataWipePath())) {
+    return;
+  }
+
+  const root = userDataPath();
+  let failed = false;
+  if (pathExistsSync(root)) {
+    for (const name of readdirSync(root)) {
+      try {
+        removeSync(join(root, name));
+      } catch {
+        failed = true;
+      }
+    }
+  }
+
+  if (!failed) {
+    removeSync(pendingDataWipePath());
   }
 }
 

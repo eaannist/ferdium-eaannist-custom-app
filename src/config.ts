@@ -247,8 +247,6 @@ export const SEARCH_ENGINE_NAMES = {
 export const TRANSLATOR_ENGINE_GOOGLE = 'Google';
 export const TRANSLATOR_ENGINE_LIBRETRANSLATE = 'LibreTranslate';
 export const TRANSLATOR_ENGINE_NAMES = {
-  [TRANSLATOR_ENGINE_LIBRETRANSLATE]:
-    'Ferdium Translator (Powered by LibreTranslate)',
   [TRANSLATOR_ENGINE_GOOGLE]: 'Google',
 };
 
@@ -609,7 +607,7 @@ export const DEFAULT_APP_SETTINGS = {
   webRTCIPHandlingPolicy: disableWebRTCIPHandlingPolicy,
   searchEngine: SEARCH_ENGINE_STARTPAGE,
   translatorLanguage: 'en',
-  translatorEngine: TRANSLATOR_ENGINE_LIBRETRANSLATE,
+  translatorEngine: TRANSLATOR_ENGINE_GOOGLE,
   hideCollapseButton: false,
   isMenuCollapsed: false,
   hideRecipesButton: false,

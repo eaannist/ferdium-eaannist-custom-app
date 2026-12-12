@@ -7,7 +7,6 @@ import {
 } from 'react-intl';
 import withStyles, { type WithStylesProps } from 'react-jss';
 import type { StoresProps } from '../../@types/ferdium-components.types';
-import { sendAuthRequest } from '../../api/utils/auth';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/button';
 import { H1 } from '../../components/ui/headline';
@@ -114,37 +113,11 @@ class PublishDebugLogModal extends Component<IProps, IState> {
   }
 
   async publishDebugInfo(): Promise<void> {
-    debug('debugInfo: starting publish');
+    debug('debugInfo: publish is disabled');
     this.setState({
-      isSendingLogs: true,
+      isSendingLogs: false,
+      error: true,
     });
-
-    const debugInfo = JSON.stringify(this.props.stores?.app?.debugInfo);
-
-    const request = await sendAuthRequest(
-      `${DEBUG_API}/create`,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          log: debugInfo,
-        }),
-      },
-      false,
-    );
-
-    debug(`debugInfo: publishing status: ${request.status}`);
-    if (request.status === 200) {
-      const response = await request.json();
-      if (response.id) {
-        this.setState({ log: response.id });
-      } else {
-        this.setState({ error: true });
-      }
-    } else {
-      this.setState({ error: true });
-    }
-
-    debug('debugInfo: finished publishing');
   }
 
   render(): ReactElement {
