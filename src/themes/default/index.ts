@@ -100,7 +100,7 @@ export default (brandPrimary: string) => {
     colorSubscriptionContainerActionButtonColor: '#FFF',
 
     // Loader
-    colorAppLoaderSpinner: '#FFF',
+    colorAppLoaderSpinner: '#000',
     colorFullscreenLoaderSpinner: legacyStyles.themeGrayDark,
     colorWebviewLoaderBackground: color(legacyStyles.themeGrayLighter)
       .alpha(0.8)

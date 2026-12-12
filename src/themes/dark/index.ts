@@ -49,6 +49,7 @@ export default (brandPrimary: string) => {
     defaultContentBorder: legacyStyles.themeGrayDark,
 
     // Loader
+    colorAppLoaderSpinner: '#FFF',
     colorFullscreenLoaderSpinner: '#FFF',
     colorWebviewLoaderBackground: color(legacyStyles.darkThemeGrayDarkest)
       .alpha(0.5)

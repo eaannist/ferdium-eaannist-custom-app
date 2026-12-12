@@ -36,6 +36,12 @@ class LoaderComponent extends Component<IProps> {
       loaded = false,
     } = this.props;
     const loaderColor = color ?? DEFAULT_LOADER_COLOR;
+    let trackColor = loaderColor;
+    if (loaderColor === '#000') {
+      trackColor = 'rgba(0, 0, 0, 0.2)';
+    } else if (loaderColor === '#FFF' || loaderColor === '#fff') {
+      trackColor = 'rgba(255, 255, 255, 0.35)';
+    }
 
     return (
       <div
@@ -48,7 +54,7 @@ class LoaderComponent extends Component<IProps> {
         <Oval
           strokeWidth={5}
           color={loaderColor}
-          secondaryColor={loaderColor}
+          secondaryColor={trackColor}
           height={size}
           width={size}
           visible={!loaded}

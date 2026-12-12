@@ -209,6 +209,25 @@
     }
   }
 
+  > .appear-host {
+    height: 100%;
+    width: 100%;
+  }
+
+  .services__no-service {
+    height: 100%;
+    width: 100%;
+
+    .appear-host {
+      height: auto;
+    }
+  }
+
+  .services__no-service-logo {
+    height: 24vh;
+    width: auto;
+  }
+
   .services__info-layer {
     position: absolute;
     z-index: 110;

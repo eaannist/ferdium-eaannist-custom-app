@@ -124,7 +124,7 @@ class Services extends Component<IProps, IState> {
               <img
                 src="./assets/images/logo-beard-only.svg"
                 alt="Logo"
-                style={{ maxHeight: '50vh' }}
+                className="services__no-service-logo"
               />
               <Appear transitionName="slideUp">
                 <Link to="/settings/recipes" className="button">

@@ -1,12 +1,14 @@
+import type { Theme } from '../../../themes';
+
 const sloganTransition = window?.matchMedia(
   '(prefers-reduced-motion: no-preference)',
 )
   ? 'opacity 1s ease'
   : 'none';
 
-export default {
+export default (theme: Theme) => ({
   component: {
-    color: '#FFF',
+    color: theme.colorAppLoaderSpinner,
   },
   slogan: {
     display: 'block',
@@ -19,4 +21,4 @@ export default {
   visible: {
     opacity: 1,
   },
-};
+});

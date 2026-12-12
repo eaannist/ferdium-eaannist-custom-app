@@ -4,6 +4,10 @@
     <title>Ferdium</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' http://localhost:35729 http://127.0.0.1:35729; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' http://localhost:* http://127.0.0.1:* https: ws://localhost:* ws://127.0.0.1:* wss:; worker-src 'self' blob:;"
+    />
     <link rel="stylesheet" type="text/css" href="./styles/main.css" />
     <link
       rel="stylesheet"
@@ -39,29 +43,45 @@
         document.querySelector('body').classList.add('isDevMode');
 
         (function () {
-          const lrHost = 'http://localhost:35729';
-          const s = document.createElement('script');
-          s.async = true;
-          s.setAttribute('src', lrHost + '/livereload.js');
-          document.body.appendChild(s);
+          const lrHost = 'http://127.0.0.1:35729';
+          const net = require('net');
+          const socket = net.connect({ host: '127.0.0.1', port: 35729 });
+          let connected = false;
+          const stop = () => {
+            socket.destroy();
+          };
+          socket.setTimeout(400);
+          socket.once('timeout', stop);
+          socket.once('error', stop);
+          socket.once('connect', () => {
+            connected = true;
+            socket.end();
+          });
+          socket.once('close', () => {
+            if (!connected) {
+              return;
+            }
+            const s = document.createElement('script');
+            s.async = true;
+            s.setAttribute('src', lrHost + '/livereload.js');
+            document.body.appendChild(s);
 
-          s.onload = () => {
-            debug('livereload loaded');
-            const originalReloadBehaviour = window._onLiveReloadFileChanged;
+            s.onload = () => {
+              debug('livereload loaded');
+              const originalReloadBehaviour = window._onLiveReloadFileChanged;
 
-            window._onLiveReloadFileChanged = file => {
-              const isTodoPreloadPath = file.path.includes(
-                '/build/features/todos/preload.js',
-              );
-              if (
-                !file.path.includes('/build/webview/') &&
-                !file.path.includes('/build/index.js') &&
-                !file.path.includes('/build/electron/') &&
-                !isTodoPreloadPath
-              ) {
-                originalReloadBehaviour(file);
-              } else {
-                if (isTodoPreloadPath) {
+              window._onLiveReloadFileChanged = file => {
+                const isTodoPreloadPath = file.path.includes(
+                  '/build/features/todos/preload.js',
+                );
+                if (
+                  !file.path.includes('/build/webview/') &&
+                  !file.path.includes('/build/index.js') &&
+                  !file.path.includes('/build/electron/') &&
+                  !isTodoPreloadPath
+                ) {
+                  originalReloadBehaviour(file);
+                } else if (isTodoPreloadPath) {
                   debug('Livereload: Reloading all webviews');
                   const webview = document.querySelector(
                     'webview[partition="persist:todos"]',
@@ -69,7 +89,7 @@
                   if (webview) webview.reload();
                 } else if (file.path.includes('/build/webview/')) {
                   debug('Livereload: Reloading all webviews');
-                  const webviews = document
+                  document
                     .querySelectorAll('webview')
                     .forEach(webview => webview.reload());
                 } else {
@@ -77,9 +97,9 @@
                     'Livereload: skip reload as only main process files have changed',
                   );
                 }
-              }
+              };
             };
-          };
+          });
         })();
       }
     </script>

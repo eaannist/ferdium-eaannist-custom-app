@@ -51,20 +51,20 @@ const transition = window?.matchMedia('(prefers-reduced-motion: no-preference)')
   ? 'transform 0.5s ease'
   : 'none';
 
-const styles = () => ({
+const styles = {
   appContent: {
     width: '100%',
     transition,
   },
   titleBar: {
-    display: 'block',
+    display: 'block' as const,
     zIndex: 1,
     width: '100%',
     height: '10px',
-    position: 'absolute',
+    position: 'absolute' as const,
     top: 0,
   },
-});
+};
 
 const toggleFullScreen = () => {
   ipcRenderer.send('window.toolbar-double-clicked');
@@ -265,6 +265,4 @@ class AppLayout extends Component<PropsWithChildren<IProps>, IState> {
   }
 }
 
-export default injectIntl(
-  injectSheet(styles, { injectTheme: true })(AppLayout),
-);
+export default injectIntl(injectSheet(styles)(AppLayout));
