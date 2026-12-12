@@ -79,6 +79,10 @@ export default class RequestStore extends TypedStore {
 
   // Reactions
   _autoRetry(): void {
+    if (!this.stores.user.localSessionReady) {
+      return;
+    }
+
     const delay = (this.retries <= 10 ? this.retries : 10) * this.retryDelay;
     if (!this.areRequiredRequestsSuccessful && this.stores.user.isLoggedIn) {
       setTimeout(() => {

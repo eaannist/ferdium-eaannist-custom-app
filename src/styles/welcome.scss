@@ -216,5 +216,12 @@
         color: $theme-brand-primary;
       }
     }
+
+    &--import {
+      align-items: stretch;
+      color: #fff;
+      max-width: 640px;
+      text-align: left;
+    }
   }
 }

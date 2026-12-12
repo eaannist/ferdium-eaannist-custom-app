@@ -1,16 +1,16 @@
 import { join } from 'node:path';
 import { app } from 'electron';
-import {
-  copy,
-  ensureDir,
-  outputJson,
-  pathExists,
-  readJson,
-  remove,
-} from 'fs-extra';
+import { ensureDir, outputJson, pathExists, readJson, remove } from 'fs-extra';
 import { LOCAL_SERVER } from '../config';
 import { userDataPath } from '../environment-remote';
 import type Settings from './Settings';
+import {
+  type ImportableService,
+  type ProfileImportPlan,
+  applyProfileImport,
+  listLegacyServices,
+  parseProfileImportPlan,
+} from './profileImport';
 
 export type LocalProfileMode = 'import' | 'fresh' | 'existing';
 
@@ -22,6 +22,9 @@ export const legacyFerdiumUserDataPath = (): string =>
 
 export const appSettingsFilePath = (): string =>
   userDataPath('config', 'settings.json');
+
+export const pendingProfileImportPath = (): string =>
+  userDataPath('config', 'pending-profile-import.json');
 
 export async function writeLocalProfile(mode: LocalProfileMode): Promise<void> {
   await ensureDir(userDataPath('config'));
@@ -60,17 +63,6 @@ export async function getLocalProfileState(): Promise<{
   return { hasProfile, canImportFromFerdium };
 }
 
-async function copyPathFromLegacy(relativePath: string): Promise<void> {
-  const legacyPath = join(legacyFerdiumUserDataPath(), relativePath);
-  const targetPath = join(userDataPath(), relativePath);
-
-  if (!(await pathExists(legacyPath))) {
-    return;
-  }
-
-  await copy(legacyPath, targetPath, { overwrite: true });
-}
-
 async function resetFreshProfileData(): Promise<void> {
   const sqlitePath = userDataPath('server.sqlite');
   const partitionsPath = userDataPath('Partitions');
@@ -86,21 +78,43 @@ async function resetFreshProfileData(): Promise<void> {
   await ensureDir(partitionsPath);
 }
 
-export async function completeLocalProfile(
-  mode: 'import' | 'fresh',
-  settings: Settings,
-): Promise<void> {
-  if (mode === 'import') {
-    await copyPathFromLegacy('server.sqlite');
-    await copyPathFromLegacy('Partitions');
-  } else {
-    await resetFreshProfileData();
+export async function completeLocalProfile(settings: Settings): Promise<void> {
+  if (await pathExists(pendingProfileImportPath())) {
+    await remove(pendingProfileImportPath());
   }
 
+  await resetFreshProfileData();
   settings.set({ server: LOCAL_SERVER });
-  await writeLocalProfile(mode);
+  await writeLocalProfile('fresh');
 }
 
-export async function importFerdiumSessionsOnly(): Promise<void> {
-  await copyPathFromLegacy('Partitions');
+export async function inspectLegacyProfile(): Promise<ImportableService[]> {
+  return listLegacyServices(legacyFerdiumUserDataPath());
+}
+
+export async function queueProfileImport(
+  input: unknown,
+  settings: Settings,
+): Promise<void> {
+  const plan = parseProfileImportPlan(input);
+  await ensureDir(userDataPath('config'));
+  await outputJson(pendingProfileImportPath(), plan);
+  settings.set({ server: LOCAL_SERVER });
+
+  if (!(await hasLocalProfileFlag())) {
+    await writeLocalProfile('import');
+  }
+}
+
+export async function applyPendingProfileImport(): Promise<void> {
+  const pendingPath = pendingProfileImportPath();
+  if (!(await pathExists(pendingPath))) {
+    return;
+  }
+
+  const plan = parseProfileImportPlan(
+    await readJson(pendingPath),
+  ) satisfies ProfileImportPlan;
+  await applyProfileImport(legacyFerdiumUserDataPath(), userDataPath(), plan);
+  await remove(pendingPath);
 }

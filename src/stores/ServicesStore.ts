@@ -359,7 +359,7 @@ export default class ServicesStore extends TypedStore {
 
   // Computed props
   @computed get all(): Service[] {
-    if (this.stores.user.isLoggedIn) {
+    if (this.stores.user.localSessionReady && this.stores.user.isLoggedIn) {
       const services = this.allServicesRequest.execute().result;
       if (services) {
         return observable(
@@ -389,6 +389,10 @@ export default class ServicesStore extends TypedStore {
 
   // This is just used to avoid unnecessary rerendering of resource-heavy webviews
   @computed get allDisplayedUnordered() {
+    if (!this.stores.user.localSessionReady) {
+      return [];
+    }
+
     const { showDisabledServices } = this.stores.settings.app;
     const services = this.allServicesRequest.execute().result || [];
 

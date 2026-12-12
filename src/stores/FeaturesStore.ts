@@ -70,6 +70,10 @@ export default class FeaturesStore extends TypedStore {
   };
 
   _monitorLoginStatus(): void {
+    if (!this.stores.user.localSessionReady) {
+      return;
+    }
+
     if (this.stores.user.isLoggedIn) {
       this.featuresRequest.invalidate({ immediately: true });
     } else {

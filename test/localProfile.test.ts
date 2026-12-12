@@ -23,7 +23,7 @@ jest.mock('electron', () => ({
 
 const fs = jest.requireMock('fs-extra');
 
-const { getLocalProfileState, importFerdiumSessionsOnly } = jest.requireActual<
+const { getLocalProfileState } = jest.requireActual<
   typeof import('../src/electron/localProfile')
 >('../src/electron/localProfile');
 
@@ -77,18 +77,5 @@ describe('local profile migration', () => {
     expect(state.hasProfile).toBe(false);
     expect(state.canImportFromFerdium).toBe(true);
     expect(fs.outputJson).not.toHaveBeenCalled();
-  });
-
-  it('copies only session partitions when reimporting from Ferdium', async () => {
-    fs.pathExists.mockResolvedValue(true);
-
-    await importFerdiumSessionsOnly();
-
-    expect(fs.copy).toHaveBeenCalledWith(
-      expect.stringMatching(/Ferdium[/\\]Partitions$/),
-      expect.stringMatching(/profile[/\\]Partitions$/),
-      { overwrite: true },
-    );
-    expect(fs.copy.mock.calls[0][0]).not.toMatch(/server\.sqlite$/);
   });
 });

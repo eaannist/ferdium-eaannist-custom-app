@@ -4,7 +4,10 @@ import { type BrowserWindow, ipcMain } from 'electron';
 import { LOCAL_HOSTNAME, LOCAL_PORT } from '../../config';
 import { userDataPath } from '../../environment-remote';
 import { server } from '../../internal-server/start';
-import { hasLocalProfileFlag } from '../localProfile';
+import {
+  applyPendingProfileImport,
+  hasLocalProfileFlag,
+} from '../localProfile';
 
 const debug = require('../../preload-safe-debug')('Ferdium:LocalServer');
 
@@ -49,6 +52,7 @@ export default (params: { mainWindow: BrowserWindow }) => {
           'Starting local server at',
           `http://localhost:${port}/token/${token}`,
         );
+        await applyPendingProfileImport();
         await server(userDataPath(), port, token);
         localServerStarted = true;
       }

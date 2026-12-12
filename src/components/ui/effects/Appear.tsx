@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import { type ReactElement, type ReactNode, useRef } from 'react';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 
 interface IProps {
@@ -22,9 +22,12 @@ const Appear = ({
   transitionEnterTimeout = 1500,
   transitionLeaveTimeout = 1500,
 }: IProps): ReactElement | null => {
+  const nodeRef = useRef<HTMLDivElement>(null);
+
   return (
     <TransitionGroup component={null}>
       <CSSTransition
+        nodeRef={nodeRef}
         classNames={transitionName || className}
         appear={transitionAppear}
         exit={transitionLeave}
@@ -34,7 +37,9 @@ const Appear = ({
           exit: transitionLeaveTimeout,
         }}
       >
-        {children}
+        <div ref={nodeRef} className="appear-host">
+          {children}
+        </div>
       </CSSTransition>
     </TransitionGroup>
   );

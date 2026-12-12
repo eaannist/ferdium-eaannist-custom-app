@@ -28,7 +28,7 @@ import sleep from '../../helpers/async-helpers';
 import { SERVER_NOT_LOADED } from '../../config';
 import { userDataRecipesPath } from '../../environment-remote';
 import { asarRecipesPath } from '../../helpers/asar-helpers';
-import apiBase from '../apiBase';
+import apiBase, { needsToken } from '../apiBase';
 import {
   prepareAuthRequest,
   prepareLocalToken,
@@ -271,6 +271,10 @@ export default class ServerApi {
 
   // Features
   async getDefaultFeatures() {
+    if (needsToken()) {
+      return {};
+    }
+
     if (apiBase() === SERVER_NOT_LOADED) {
       throw new Error('Server not loaded');
     }
@@ -287,6 +291,10 @@ export default class ServerApi {
   }
 
   async getFeatures() {
+    if (needsToken()) {
+      return {};
+    }
+
     if (apiBase() === SERVER_NOT_LOADED) {
       throw new Error('Server not loaded');
     }

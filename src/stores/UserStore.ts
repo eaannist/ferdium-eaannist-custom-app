@@ -49,7 +49,11 @@ export default class UserStore extends TypedStore {
 
   private localResumeAttempted = false;
 
+  @observable localProfileChecked: boolean = false;
+
   @observable localProfileReady: boolean = false;
+
+  @observable localSessionReady: boolean = false;
 
   @observable canImportFromFerdium: boolean = false;
 
@@ -77,29 +81,30 @@ export default class UserStore extends TypedStore {
       .invoke('local-profile:get-state')
       .then((state: { hasProfile: boolean; canImportFromFerdium: boolean }) => {
         runInAction(() => {
+          this.localProfileChecked = true;
           this.localProfileReady = state.hasProfile;
           this.canImportFromFerdium = state.canImportFromFerdium;
         });
       })
       .catch(error => {
         debug('Unable to read local profile state', error);
+        runInAction(() => {
+          this.localProfileChecked = true;
+        });
       });
 
     reaction(
-      () => this.stores.settings.loaded,
-      loaded => {
-        if (
-          !loaded ||
-          !this.localProfileReady ||
-          this.localResumeAttempted ||
-          this.isLoggedIn ||
-          this.stores.settings.all.app.server !== LOCAL_SERVER
-        ) {
+      () =>
+        this.stores.settings.loaded &&
+        this.localProfileReady &&
+        this.stores.settings.all.app.server === LOCAL_SERVER,
+      shouldResume => {
+        if (!shouldResume || this.localResumeAttempted) {
           return;
         }
 
         this.localResumeAttempted = true;
-        this._resumeLocalProfile();
+        this._resumeLocalProfile().catch(() => {});
       },
       { fireImmediately: true },
     );
@@ -114,7 +119,10 @@ export default class UserStore extends TypedStore {
         'ferdium@localhost',
         'local',
       ).promise;
-      this._setUserData(authToken);
+      runInAction(() => {
+        this._setUserData(authToken);
+        this.localSessionReady = true;
+      });
       this.stores.router.push('/');
     } catch (error) {
       debug('Unable to resume the local profile', error);
@@ -138,7 +146,7 @@ export default class UserStore extends TypedStore {
   }
 
   @computed get data() {
-    if (!this.isLoggedIn) return {};
+    if (!this.localSessionReady || !this.isLoggedIn) return {};
 
     const newTokenNeeded = this._shouldRequestNewToken(this.authToken);
     if (newTokenNeeded) {
@@ -169,6 +177,7 @@ export default class UserStore extends TypedStore {
   }
 
   @action _logout(): void {
+    this.localSessionReady = false;
     localStorage.removeItem('authToken');
     window.localStorage.removeItem('authToken');
 
@@ -191,11 +200,19 @@ export default class UserStore extends TypedStore {
     const { router } = this.stores;
     const currentRoute = window.location.hash;
 
+    if (!this.localProfileChecked) {
+      return;
+    }
+
     if (!this.localProfileReady) {
       if (!currentRoute.includes(this.LOCAL_PROFILE_ROUTE)) {
         router.push(this.LOCAL_PROFILE_ROUTE);
       }
       return;
+    }
+
+    if (currentRoute.includes(this.LOCAL_PROFILE_ROUTE)) {
+      router.push('/');
     }
 
     if (this.isTokenExpired) {
@@ -204,7 +221,7 @@ export default class UserStore extends TypedStore {
   };
 
   async _getUserData(): Promise<void> {
-    if (this.isLoggedIn) {
+    if (this.localSessionReady && this.isLoggedIn) {
       let data;
       try {
         data = await this.getUserInfoRequest.execute().promise;

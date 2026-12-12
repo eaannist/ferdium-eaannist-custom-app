@@ -1,6 +1,6 @@
 import { outputJsonSync, pathExistsSync, readJsonSync } from 'fs-extra';
 import { isEqual } from 'lodash';
-import { makeObservable, observable, toJS } from 'mobx';
+import { makeObservable, observable, runInAction, toJS } from 'mobx';
 import { userDataPath } from '../environment-remote';
 
 const debug = require('../preload-safe-debug')('Ferdium:Settings');
@@ -33,7 +33,9 @@ export default class Settings {
     }
 
     this._writeFile(nextSettings);
-    this.store = nextSettings;
+    runInAction(() => {
+      this.store = nextSettings;
+    });
   }
 
   get all(): object {

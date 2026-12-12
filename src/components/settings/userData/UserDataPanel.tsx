@@ -4,7 +4,10 @@ import {
   defineMessages,
   injectIntl,
 } from 'react-intl';
-import Button from '../../ui/button';
+import type { ImportableService } from '../../../electron/profileImportTypes';
+import ProfileImportForm, {
+  type ProfileImportSelection,
+} from '../../auth/ProfileImportForm';
 import { H1 } from '../../ui/headline';
 
 const messages = defineMessages({
@@ -15,51 +18,95 @@ const messages = defineMessages({
   description: {
     id: 'settings.userData.description',
     defaultMessage:
-      'Import browser sessions from an existing Ferdium installation on this computer. Service settings in FerdiumECA are not replaced.',
+      'Bring services across from an existing Ferdium installation on this computer. You choose which services to add, and whether logged-in browser sessions come with them.',
   },
   importButton: {
     id: 'settings.userData.importButton',
-    defaultMessage: 'Import sessions from Ferdium',
+    defaultMessage: 'Choose services to import',
   },
   importUnavailable: {
     id: 'settings.userData.importUnavailable',
     defaultMessage:
       'No Ferdium profile was found. Install Ferdium or copy its data folder first.',
   },
-  working: {
-    id: 'settings.userData.working',
-    defaultMessage: 'Copying sessions…',
+  reading: {
+    id: 'settings.userData.reading',
+    defaultMessage: 'Reading the Ferdium profile...',
+  },
+  error: {
+    id: 'settings.userData.error',
+    defaultMessage: 'The Ferdium profile could not be read. Try again.',
   },
 });
 
 interface IProps extends WrappedComponentProps {
   canImportFromFerdium: boolean;
-  isWorking: boolean;
-  onImportSessions: () => void;
+  step: 'home' | 'reading' | 'import';
+  services: ImportableService[];
+  error: string | null;
+  onStartImport: () => void;
+  onCancelImport: () => void;
+  onImport: (selection: ProfileImportSelection) => void;
 }
 
 class UserDataPanel extends Component<IProps> {
   render(): ReactElement {
-    const { canImportFromFerdium, isWorking, onImportSessions, intl } =
-      this.props;
+    const {
+      canImportFromFerdium,
+      step,
+      services,
+      error,
+      onStartImport,
+      onCancelImport,
+      onImport,
+      intl,
+    } = this.props;
 
     return (
       <div className="settings__main">
-        <H1>{intl.formatMessage(messages.headline)}</H1>
-        <p>{intl.formatMessage(messages.description)}</p>
-        {!canImportFromFerdium && (
-          <p>{intl.formatMessage(messages.importUnavailable)}</p>
-        )}
-        <Button
-          buttonType="secondary"
-          disabled={!canImportFromFerdium || isWorking}
-          onClick={onImportSessions}
-          label={
-            isWorking
-              ? intl.formatMessage(messages.working)
-              : intl.formatMessage(messages.importButton)
-          }
-        />
+        <div className="settings__header">
+          <H1>{intl.formatMessage(messages.headline)}</H1>
+        </div>
+        <div className="settings__body">
+          <div className="profile-import-page">
+            {step === 'import' ? (
+              <ProfileImportForm
+                services={services}
+                allowMerge
+                onBack={onCancelImport}
+                onSubmit={onImport}
+              />
+            ) : (
+              <>
+                <p className="profile-import-page__description">
+                  {intl.formatMessage(messages.description)}
+                </p>
+                {!canImportFromFerdium && (
+                  <p className="profile-import__note">
+                    {intl.formatMessage(messages.importUnavailable)}
+                  </p>
+                )}
+                {error && (
+                  <p className="profile-import__error">
+                    {intl.formatMessage(messages.error)}
+                  </p>
+                )}
+                {step === 'reading' ? (
+                  <p>{intl.formatMessage(messages.reading)}</p>
+                ) : (
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={!canImportFromFerdium}
+                    onClick={onStartImport}
+                  >
+                    {intl.formatMessage(messages.importButton)}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
       </div>
     );
   }

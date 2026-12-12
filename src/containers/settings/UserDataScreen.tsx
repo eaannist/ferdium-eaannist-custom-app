@@ -3,13 +3,17 @@ import { runInAction } from 'mobx';
 import { inject, observer } from 'mobx-react';
 import { Component, type ReactElement } from 'react';
 import type { StoresProps } from '../../@types/ferdium-components.types';
+import type { ProfileImportSelection } from '../../components/auth/ProfileImportForm';
 import UserDataPanel from '../../components/settings/userData/UserDataPanel';
 import ErrorBoundary from '../../components/util/ErrorBoundary';
+import type { ImportableService } from '../../electron/profileImportTypes';
 
 interface IProps extends Partial<StoresProps> {}
 
 interface IState {
-  isWorking: boolean;
+  step: 'home' | 'reading' | 'import';
+  services: ImportableService[];
+  error: string | null;
 }
 
 @inject('stores')
@@ -18,7 +22,9 @@ class UserDataScreen extends Component<IProps, IState> {
   constructor(props: IProps) {
     super(props);
     this.state = {
-      isWorking: false,
+      step: 'home',
+      services: [],
+      error: null,
     };
   }
 
@@ -34,9 +40,27 @@ class UserDataScreen extends Component<IProps, IState> {
       .catch(() => {});
   }
 
-  importSessions = async (): Promise<void> => {
-    this.setState({ isWorking: true });
-    await ipcRenderer.invoke('local-profile:import-sessions');
+  startImport = async (): Promise<void> => {
+    this.setState({ step: 'reading', error: null });
+    try {
+      const services = (await ipcRenderer.invoke(
+        'local-profile:inspect',
+      )) as ImportableService[];
+      this.setState({ step: 'import', services });
+    } catch {
+      this.setState({ step: 'home', error: 'read-failed' });
+    }
+  };
+
+  importSelection = async (
+    selection: ProfileImportSelection,
+  ): Promise<void> => {
+    this.setState({ step: 'reading', error: null });
+    try {
+      await ipcRenderer.invoke('local-profile:import', selection);
+    } catch {
+      this.setState({ step: 'import', error: 'read-failed' });
+    }
   };
 
   render(): ReactElement {
@@ -46,8 +70,12 @@ class UserDataScreen extends Component<IProps, IState> {
       <ErrorBoundary>
         <UserDataPanel
           canImportFromFerdium={user.canImportFromFerdium}
-          isWorking={this.state.isWorking}
-          onImportSessions={this.importSessions}
+          step={this.state.step}
+          services={this.state.services}
+          error={this.state.error}
+          onStartImport={this.startImport}
+          onCancelImport={() => this.setState({ step: 'home', error: null })}
+          onImport={this.importSelection}
         />
       </ErrorBoundary>
     );

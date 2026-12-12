@@ -16,16 +16,15 @@ interface IProps extends StoresProps {}
 @observer
 class AppLayoutContainer extends Component<IProps> {
   render(): ReactElement {
-    const { app, features, services, ui, settings, requests, user, router } =
+    const { app, features, services, ui, settings, requests, user } =
       this.props.stores;
 
-    /* HOTFIX for:
-      [mobx] Encountered an uncaught exception that was thrown by a reaction or observer component, in: 'Reaction[bound ]' TypeError: Cannot read properties of null (reading 'push')
-      at RouterStore.push (store.js:25)
-      at UserStore._requireAuthenticatedUser
-    */
-    if (!user.isLoggedIn) {
-      router.push('/auth/welcome');
+    if (!user.localSessionReady) {
+      return (
+        <ThemeProvider theme={ui.theme}>
+          <AppLoader theme={ui.theme} />
+        </ThemeProvider>
+      );
     }
 
     const {

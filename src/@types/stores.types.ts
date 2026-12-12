@@ -287,7 +287,9 @@ interface UIStore extends TypedStore {
 interface UserStore extends TypedStore {
   LOCAL_PROFILE_ROUTE: string;
   canImportFromFerdium: boolean;
+  localProfileChecked: boolean;
   localProfileReady: boolean;
+  localSessionReady: boolean;
   authToken: () => void;
   getUserInfoRequest: CachedRequest;
   id: () => void;
