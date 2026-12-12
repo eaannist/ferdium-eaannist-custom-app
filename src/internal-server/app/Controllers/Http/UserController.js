@@ -5,6 +5,9 @@ const { validateAll } = use('Validator');
 
 const { v4: uuid } = require('uuid');
 const { DEFAULT_APP_SETTINGS } = require('../../../../config');
+const {
+  persistEcaServiceSettings,
+} = require('../../../../electron/ecaSettings');
 const { convertToJSON } = require('../../../../jsUtils');
 
 const LOGIN_SUCCESS_TOKEN =
@@ -151,7 +154,9 @@ class UserController {
       serviceId: newServiceId,
       name: service.name,
       recipeId: service.recipeId,
-      settings: JSON.stringify(service.settings || {}),
+      settings: JSON.stringify(
+        persistEcaServiceSettings(service.settings || {}),
+      ),
     });
   }
 }

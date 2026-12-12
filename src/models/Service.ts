@@ -6,6 +6,7 @@ import type ElectronWebView from 'react-electron-web-view';
 
 import { needsToken } from '../api/apiBase';
 import { DEFAULT_SERVICE_ORDER, DEFAULT_SERVICE_SETTINGS } from '../config';
+import { readEcaValue } from '../electron/ecaSettings';
 import { isMac } from '../environment';
 import { todosStore } from '../features/todos';
 import { getFaviconUrl } from '../helpers/favicon-helpers';
@@ -206,14 +207,20 @@ export default class Service {
     this.customUrl = ifUndefined<string>(data.customUrl, this.customUrl);
     this.iconUrl = ifUndefined<string>(data.iconUrl, this.iconUrl);
     this.useFavicon = ifUndefined<boolean>(data.useFavicon, this.useFavicon);
-    this.iconHue = ifUndefined<number>(data.iconHue, this.iconHue);
+    this.iconHue = ifUndefined<number>(
+      readEcaValue(data, 'iconHue') as number | undefined,
+      this.iconHue,
+    );
     this.iconSaturation = ifUndefined<number>(
-      data.iconSaturation,
+      readEcaValue(data, 'iconSaturation') as number | undefined,
       this.iconSaturation,
     );
-    this.iconTint = ifUndefined<number>(data.iconTint, this.iconTint);
-    this.groupId =
-      typeof data.groupId === 'string' ? data.groupId : this.groupId;
+    this.iconTint = ifUndefined<number>(
+      readEcaValue(data, 'iconTint') as number | undefined,
+      this.iconTint,
+    );
+    const groupId = readEcaValue(data, 'groupId');
+    this.groupId = typeof groupId === 'string' ? groupId : this.groupId;
     this.order = ifUndefined<number>(data.order, this.order);
     this.isEnabled = ifUndefined<boolean>(data.isEnabled, this.isEnabled);
     this.isNotificationEnabled = ifUndefined<boolean>(
@@ -221,7 +228,7 @@ export default class Service {
       this.isNotificationEnabled,
     );
     this.sleepModeEnabled = ifUndefined<boolean>(
-      data.sleepModeEnabled,
+      readEcaValue(data, 'sleepModeEnabled') as boolean | undefined,
       this.sleepModeEnabled,
     );
     this.isBadgeEnabled = ifUndefined<boolean>(

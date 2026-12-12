@@ -132,7 +132,6 @@ interface IProps extends IFormField, WithStylesProps<typeof styles> {
   type?: 'button' | 'reset' | 'submit';
   onClick?: MouseEventHandler<HTMLInputElement>;
   buttonType?: ButtonType;
-  loaded?: boolean;
   busy?: boolean;
   icon?: string;
   href?: string;
@@ -166,7 +165,6 @@ class ButtonComponent extends Component<IProps, IState> {
       // theme,
       id,
       label,
-      loaded,
       icon,
       href,
       target,
@@ -178,18 +176,7 @@ class ButtonComponent extends Component<IProps, IState> {
     } = this.props;
 
     const { busy } = this.state;
-    let showLoader = false;
-
-    if (loaded) {
-      showLoader = !loaded;
-      console.warn(
-        'Ferdium Button prop `loaded` will be deprecated in the future. Please use `busy` instead',
-      );
-    }
-
-    if (busy) {
-      showLoader = busy;
-    }
+    const showLoader = busy;
 
     const content = (
       <>

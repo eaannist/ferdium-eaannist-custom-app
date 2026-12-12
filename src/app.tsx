@@ -14,6 +14,7 @@ import TouchBarFactory from './lib/TouchBar';
 import storeFactory from './stores';
 
 import I18N from './I18n';
+import './helpers/installSortableHostLookup';
 import FerdiumRoutes from './routes';
 
 // Basic electron Setup

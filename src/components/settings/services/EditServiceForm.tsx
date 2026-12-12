@@ -297,7 +297,7 @@ class EditServiceForm extends Component<IProps, IState> {
     const deleteButton = isDeleting ? (
       <Button
         label={intl.formatMessage(messages.deleteService)}
-        loaded={false}
+        busy
         buttonType="secondary"
         className="settings__delete-button"
         disabled
@@ -589,7 +589,7 @@ class EditServiceForm extends Component<IProps, IState> {
             <Button
               type="submit"
               label={intl.formatMessage(messages.saveService)}
-              loaded={false}
+              busy
               buttonType="secondary"
               disabled
             />

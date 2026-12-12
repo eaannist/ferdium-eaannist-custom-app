@@ -466,9 +466,9 @@ class EditSettingsForm extends Component<IProps, IState> {
     let notCleared;
 
     if (this.state.activeSetttingsTab === 'advanced') {
-      const cacheSizeBytes = getCacheSize();
+      const cacheSizeBytes = getCacheSize() as unknown as number;
       debug('cacheSizeBytes:', cacheSizeBytes);
-      if (typeof cacheSizeBytes === 'number') {
+      if (Number.isFinite(cacheSizeBytes)) {
         cacheSize = prettyBytes(cacheSizeBytes);
         debug('cacheSize:', cacheSize);
         notCleared =
@@ -1004,7 +1004,7 @@ class EditSettingsForm extends Component<IProps, IState> {
                         .catch(console.error);
                     }}
                     disabled={isClearingAllCache}
-                    loaded={!isClearingAllCache}
+                    busy={isClearingAllCache}
                   />
                 </div>
 
@@ -1047,7 +1047,7 @@ class EditSettingsForm extends Component<IProps, IState> {
                             this.onClearCacheClicked();
                           }}
                           disabled={isClearingAllCache}
-                          loaded={!isClearingAllCache}
+                          busy={isClearingAllCache}
                         />
                         <Button
                           buttonType="secondary"
@@ -1157,7 +1157,7 @@ class EditSettingsForm extends Component<IProps, IState> {
                               isUpdateAvailable ||
                               !isOnline
                             }
-                            loaded={!isCheckingForUpdates || !isUpdateAvailable}
+                            busy={isCheckingForUpdates}
                           />
                         )}
                         {(isUpdateAvailable || updateIsReadyToInstall) && (

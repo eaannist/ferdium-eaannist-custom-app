@@ -126,7 +126,7 @@ class Locked extends Component<IProps> {
               className="auth__button is-loading"
               buttonType="secondary"
               label={`${submitButtonLabel} ...`}
-              loaded={false}
+              busy
               onClick={noop}
               disabled
             />

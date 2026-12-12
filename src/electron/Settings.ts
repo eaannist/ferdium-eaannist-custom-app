@@ -1,7 +1,13 @@
 import { outputJsonSync, pathExistsSync, readJsonSync } from 'fs-extra';
-import { isEqual } from 'lodash';
+import { isEqual, isPlainObject } from 'lodash';
 import { makeObservable, observable, runInAction, toJS } from 'mobx';
 import { userDataPath } from '../environment-remote';
+import {
+  ECA_APP_SETTING_KEYS,
+  hasLegacyEcaKeys,
+  hydrateEcaAppSettings,
+  persistEcaAppSettings,
+} from './ecaSettings';
 
 const debug = require('../preload-safe-debug')('Ferdium:Settings');
 
@@ -55,15 +61,31 @@ export default class Settings {
   }
 
   _hydrate(): void {
-    this.store = this._merge(readJsonSync(this.settingsFile));
+    const raw = readJsonSync(this.settingsFile);
+    const normalized =
+      this.type === 'app' && isPlainObject(raw)
+        ? hydrateEcaAppSettings(raw)
+        : raw;
+    this.store = this._merge(normalized);
+    if (
+      this.type === 'app' &&
+      isPlainObject(raw) &&
+      hasLegacyEcaKeys(raw, ECA_APP_SETTING_KEYS)
+    ) {
+      this._writeFile(this.store);
+    }
     debug('Hydrate store', this.type, this.allSerialized);
   }
 
   _writeFile(settings: object = this.store): void {
-    outputJsonSync(this.settingsFile, settings, {
+    const output =
+      this.type === 'app' && isPlainObject(settings)
+        ? persistEcaAppSettings(settings as Record<string, unknown>)
+        : settings;
+    outputJsonSync(this.settingsFile, output, {
       spaces: 2,
     });
-    debug('Write settings file', this.type, toJS(settings));
+    debug('Write settings file', this.type, toJS(output));
   }
 
   get settingsFile(): string {

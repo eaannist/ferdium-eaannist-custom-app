@@ -2,15 +2,27 @@ import { join } from 'node:path';
 import {
   chmod,
   copy,
+  ensureDir,
+  outputJson,
   pathExists,
   readFile,
+  readJson,
   readdir,
   remove,
   stat,
   writeFile,
 } from 'fs-extra';
 import sqlite3 from 'sqlite3';
+import { DEFAULT_APP_SETTINGS, LOCAL_SERVER } from '../config';
 import { isWindows } from '../environment';
+import {
+  ECA_SERVICE_SETTING_KEYS,
+  hasLegacyEcaKeys,
+  hydrateEcaAppSettings,
+  mergeImportedAppSettings,
+  persistEcaAppSettings,
+  storedServiceSettings,
+} from './ecaSettings';
 import type {
   ImportableService,
   ProfileImportPlan,
@@ -266,6 +278,8 @@ async function ensureTargetDatabase(targetRoot: string): Promise<string> {
     return targetPath;
   }
 
+  await ensureDir(targetRoot);
+
   const template = await readFile(templateDatabasePath());
   await writeFile(targetPath, template);
   if (isWindows) {
@@ -309,7 +323,7 @@ async function insertServices(
         service.serviceId,
         service.name,
         service.recipeId,
-        jsonColumn(service.settings),
+        storedServiceSettings(service.settings),
         service.created_at,
         service.updated_at,
       ],
@@ -381,6 +395,44 @@ async function mergeWorkspaces(
   }
 }
 
+export async function migrateStoredServiceSettings(
+  databasePath: string,
+): Promise<void> {
+  if (!(await pathExists(databasePath))) {
+    return;
+  }
+
+  await withDatabase(databasePath, false, async database => {
+    const rows = await all<{ serviceId: string; settings: string }>(
+      database,
+      'SELECT serviceId, settings FROM services',
+    );
+    for (const row of rows) {
+      let parsed: unknown = null;
+      try {
+        parsed = JSON.parse(row.settings);
+      } catch {
+        parsed = null;
+      }
+      if (
+        parsed &&
+        typeof parsed === 'object' &&
+        !Array.isArray(parsed) &&
+        hasLegacyEcaKeys(
+          parsed as Record<string, unknown>,
+          ECA_SERVICE_SETTING_KEYS,
+        )
+      ) {
+        await run(
+          database,
+          'UPDATE services SET settings = ? WHERE serviceId = ?',
+          [storedServiceSettings(parsed), row.serviceId],
+        );
+      }
+    }
+  });
+}
+
 /* eslint-enable no-await-in-loop */
 
 const partitionNamesFor = (serviceIds: string[]): string[] =>
@@ -446,11 +498,44 @@ export async function listLegacyServices(
   );
 }
 
+const isSettingsRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+async function importLegacyAppSettings(
+  legacyRoot: string,
+  targetRoot: string,
+  mergeGroups: boolean,
+): Promise<Record<string, unknown>> {
+  const sourcePath = join(legacyRoot, 'config', 'settings.json');
+  const targetPath = join(targetRoot, 'config', 'settings.json');
+  const source = (await pathExists(sourcePath))
+    ? await readJson(sourcePath)
+    : null;
+  const targetRaw = (await pathExists(targetPath))
+    ? await readJson(targetPath)
+    : {};
+  const target = hydrateEcaAppSettings(
+    isSettingsRecord(targetRaw) ? targetRaw : {},
+  );
+  const next = mergeImportedAppSettings(
+    {
+      ...DEFAULT_APP_SETTINGS,
+      ...target,
+      server: LOCAL_SERVER,
+    },
+    isSettingsRecord(source) ? source : null,
+    mergeGroups,
+  );
+  await ensureDir(join(targetRoot, 'config'));
+  await outputJson(targetPath, persistEcaAppSettings(next), { spaces: 2 });
+  return next;
+}
+
 export async function applyProfileImport(
   legacyRoot: string,
   targetRoot: string,
   plan: ProfileImportPlan,
-): Promise<void> {
+): Promise<Record<string, unknown>> {
   const sourcePath = join(legacyRoot, 'server.sqlite');
   if (!(await pathExists(sourcePath))) {
     throw new Error('Ferdium profile database is missing');
@@ -514,4 +599,6 @@ export async function applyProfileImport(
       plan.merge ? insertedIds : plan.serviceIds,
     );
   }
+
+  return importLegacyAppSettings(legacyRoot, targetRoot, plan.merge);
 }

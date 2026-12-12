@@ -20,6 +20,7 @@ import fold from '@adonisjs/fold';
 import { Ignitor, hooks } from '@adonisjs/ignitor';
 import { chmod, readFile, stat, writeFile } from 'fs-extra';
 import { LOCAL_HOSTNAME } from '../config';
+import { migrateStoredServiceSettings } from '../electron/profileImport';
 import { isWindows } from '../environment';
 
 process.env.ENV_PATH = join(__dirname, 'env.ini');
@@ -47,6 +48,7 @@ async function ensureDB(dbPath: string): Promise<void> {
 export const server = async (userPath: string, port: number, token: string) => {
   const dbPath = join(userPath, 'server.sqlite');
   await ensureDB(dbPath);
+  await migrateStoredServiceSettings(dbPath);
 
   // Note: These env vars are used by adonis as env vars
   process.env.DB_PATH = dbPath;

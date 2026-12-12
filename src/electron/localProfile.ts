@@ -151,15 +151,23 @@ export async function queueProfileImport(
   }
 }
 
-export async function applyPendingProfileImport(): Promise<void> {
+export async function applyPendingProfileImport(
+  settings: Settings,
+): Promise<boolean> {
   const pendingPath = pendingProfileImportPath();
   if (!(await pathExists(pendingPath))) {
-    return;
+    return false;
   }
 
   const plan = parseProfileImportPlan(
     await readJson(pendingPath),
   ) satisfies ProfileImportPlan;
-  await applyProfileImport(legacyFerdiumUserDataPath(), userDataPath(), plan);
+  const imported = await applyProfileImport(
+    legacyFerdiumUserDataPath(),
+    userDataPath(),
+    plan,
+  );
+  settings.set(imported);
   await remove(pendingPath);
+  return true;
 }

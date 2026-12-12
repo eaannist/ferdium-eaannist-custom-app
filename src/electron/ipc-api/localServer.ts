@@ -4,6 +4,7 @@ import { type BrowserWindow, ipcMain } from 'electron';
 import { LOCAL_HOSTNAME, LOCAL_PORT } from '../../config';
 import { userDataPath } from '../../environment-remote';
 import { server } from '../../internal-server/start';
+import type Settings from '../Settings';
 import {
   applyPendingProfileImport,
   hasLocalProfileFlag,
@@ -32,7 +33,10 @@ let localServerStarted = false;
 let port = LOCAL_PORT;
 let token = '';
 
-export default (params: { mainWindow: BrowserWindow }) => {
+export default (params: {
+  mainWindow: BrowserWindow;
+  settings: { app: Settings };
+}) => {
   ipcMain.on('startLocalServer', () => {
     (async () => {
       if (!(await hasLocalProfileFlag())) {
@@ -52,7 +56,13 @@ export default (params: { mainWindow: BrowserWindow }) => {
           'Starting local server at',
           `http://localhost:${port}/token/${token}`,
         );
-        await applyPendingProfileImport();
+        const imported = await applyPendingProfileImport(params.settings.app);
+        if (imported) {
+          params.mainWindow.webContents.send('appSettings', {
+            type: 'app',
+            data: params.settings.app.allSerialized,
+          });
+        }
         await server(userDataPath(), port, token);
         localServerStarted = true;
       }

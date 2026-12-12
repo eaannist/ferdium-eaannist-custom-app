@@ -6,8 +6,18 @@ const {
   DEFAULT_SERVICE_ORDER,
   DEFAULT_SERVICE_SETTINGS,
 } = require('../../../../config');
+const {
+  hydrateEcaServiceSettings,
+  persistEcaServiceSettings,
+} = require('../../../../electron/ecaSettings');
 const { convertToJSON } = require('../../../../jsUtils');
 const { deduceIconUrl, moveIcon } = require('../../ImageHelper');
+
+const clientSettings = settings =>
+  hydrateEcaServiceSettings(convertToJSON(settings));
+
+const storedSettings = settings =>
+  JSON.stringify(persistEcaServiceSettings(settings));
 
 class ServiceController {
   // Create a new service for user
@@ -41,7 +51,7 @@ class ServiceController {
       serviceId,
       name: data.name,
       recipeId: data.recipeId,
-      settings: JSON.stringify(data),
+      settings: storedSettings(data),
     });
 
     // TODO: Remove duplication
@@ -76,7 +86,7 @@ class ServiceController {
     const services = allServices.rows;
     // Convert to array with all data Franz wants
     const servicesArray = services.map(service => {
-      const settings = convertToJSON(service.settings);
+      const settings = clientSettings(service.settings);
 
       // TODO: Remove duplication
       return {
@@ -113,7 +123,7 @@ class ServiceController {
       const { id } = params;
       const serviceQuery = await Service.query().where('serviceId', id).fetch();
       const service = serviceQuery.rows[0];
-      const settings = convertToJSON(service.settings);
+      const current = clientSettings(service.settings);
 
       const icon = request.file('icon', {
         types: ['image'],
@@ -126,10 +136,10 @@ class ServiceController {
       }
 
       const newSettings = {
-        ...settings,
+        ...current,
         iconId,
-        customIconVersion: settings?.customIconVersion
-          ? settings.customIconVersion + 1
+        customIconVersion: current?.customIconVersion
+          ? current.customIconVersion + 1
           : 1,
       };
 
@@ -138,7 +148,7 @@ class ServiceController {
         .where('serviceId', id)
         .update({
           name: service.name,
-          settings: JSON.stringify(newSettings),
+          settings: storedSettings(newSettings),
         });
 
       return response.send({
@@ -165,10 +175,10 @@ class ServiceController {
       data.iconId = '';
     }
 
-    const settings = {
-      ...convertToJSON(serviceData.settings),
+    const settings = persistEcaServiceSettings({
+      ...clientSettings(serviceData.settings),
       ...data,
-    };
+    });
 
     // Update data in database
     await Service.query()
@@ -188,7 +198,7 @@ class ServiceController {
       data: {
         id,
         name: service.name,
-        ...settings,
+        ...hydrateEcaServiceSettings(settings),
         iconUrl: deduceIconUrl(settings.iconId),
         userId: 1,
       },
@@ -208,10 +218,10 @@ class ServiceController {
 
       const serviceData = serviceQuery.rows[0];
 
-      const settings = {
-        ...convertToJSON(serviceData.settings),
+      const settings = persistEcaServiceSettings({
+        ...clientSettings(serviceData.settings),
         order: data[service],
-      };
+      });
 
       // Update data in database
       await Service.query() // eslint-disable-line no-await-in-loop
@@ -226,7 +236,7 @@ class ServiceController {
     const services = allServices.rows;
     // Convert to array with all data Franz wants
     const servicesArray = services.map(service => {
-      const settings = convertToJSON(service.settings);
+      const settings = clientSettings(service.settings);
 
       // TODO: Remove duplication
       return {

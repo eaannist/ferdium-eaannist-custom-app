@@ -9,7 +9,12 @@ import {
 } from '@electron/remote';
 import AutoLaunch from 'auto-launch';
 import { ipcRenderer } from 'electron';
-import { readJsonSync, readdirSync, writeJsonSync } from 'fs-extra';
+import {
+  pathExistsSync,
+  readJsonSync,
+  readdirSync,
+  writeJsonSync,
+} from 'fs-extra';
 import {
   action,
   computed,
@@ -385,8 +390,13 @@ export default class AppStore extends TypedStore {
   _initializeSandboxes() {
     this._readSandboxes();
 
+    const partitionsDir = userDataPath('Partitions');
+    if (!pathExistsSync(partitionsDir)) {
+      return;
+    }
+
     // Check partitions of the sandboxes that no longer exist
-    const dir = readdirSync(userDataPath('Partitions'));
+    const dir = readdirSync(partitionsDir);
     dir
       .filter(d => d.startsWith('sandbox-'))
       .forEach(d => {
@@ -422,8 +432,19 @@ export default class AppStore extends TypedStore {
   }
 
   _readSandboxes() {
-    const data = readJsonSync(userDataPath('config', 'sandboxes.json'));
-    this.sandboxServices = Array.isArray(data) ? data : [];
+    const sandboxesFile = userDataPath('config', 'sandboxes.json');
+    if (!pathExistsSync(sandboxesFile)) {
+      this.sandboxServices = [];
+      return;
+    }
+
+    try {
+      const data = readJsonSync(sandboxesFile);
+      this.sandboxServices = Array.isArray(data) ? data : [];
+    } catch (error) {
+      console.error('Error while reading sandboxes -', error);
+      this.sandboxServices = [];
+    }
   }
 
   _writeSandboxes() {
